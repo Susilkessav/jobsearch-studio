@@ -1,0 +1,25 @@
+Riley Test
+riley.test@example.org
++1 555 010 0123
+Remote
+
+Experience
+
+Software Engineer at Fabrikam Inc
+2020 - Present, Remote
+Maintained the billing service and moved nightly jobs to Airflow so invoices go out before nine.
+Reviewed pull requests for a team of four engineers and wrote the on-call guide everybody uses.
+
+Tutor, Example Community College
+Sep 2018 - May 2020
+Taught introductory programming to 30 students each term with weekly labs in Java.
+
+Volunteer Experience
+Webmaster, Animal Shelter   Jan 2021 - Dec 2021
+Rebuilt the adoption page so that families can find a pet by size and age on a phone.
+
+Education
+B.S. Computer Science, Example State University, 2020
+
+Skills
+Java, Python, Airflow, Git

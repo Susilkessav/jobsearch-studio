@@ -22,6 +22,7 @@ import {ThemeButton, Appearance} from './theme.tsx';
 import {Fold} from './find.tsx';
 import {SourceYield} from './yield.tsx';
 import {BETA} from './beta.ts';
+import {call} from './call.ts';
 import {DailyCheck, HeldBack} from './flow.tsx';
 import {Boards, boardName} from './sources.tsx';
 import {SponsorLeads} from './leads.tsx';
@@ -43,6 +44,7 @@ const HiringPosts = React.lazy(() => posts().then(m => ({default: m.HiringPosts}
 const ApifyPanel = React.lazy(() => posts().then(m => ({default: m.ApifyPanel})));
 const BlueskyPanel = React.lazy(() => posts().then(m => ({default: m.BlueskyPanel})));
 // The resume studio pulls in CodeMirror, so it loads only when opened.
+const Setup=React.lazy(()=>import('./setup.tsx').then(m=>({default:m.Setup})));
 const Review=React.lazy(()=>import('./review.tsx').then(m=>({default:m.Review})));
 import {createRoot} from 'react-dom/client';
 import type {Job,Source} from '../../../packages/contracts/src/index.ts';
@@ -85,7 +87,7 @@ function AccountsTable(){const [a,setA]=useState<any[]|null>(null);useEffect(()=
   if(!a?.length)return null;
   const needs=a.filter(x=>ACCOUNT_STATE[x.state]==='Needs you').length;
   return <FoldRow label="Job-site accounts" title="Job-site accounts" say={`${a.length} site${a.length===1?'':'s'}${needs?` · ${needs} need${needs===1?'s':''} you`:''}`}><p className="provenance">New accounts use a separate password per employer site, kept in macOS Keychain. Older Workday accounts may still use your original shared login.</p><table><thead><tr><th>Site</th><th>Email</th><th>State</th><th>Note</th><th>Updated</th></tr></thead><tbody>{a.map(x=><tr key={x.host}><td>{x.host}</td><td>{x.email}</td><td>{ACCOUNT_STATE[x.state]||x.state}</td><td>{x.note||''}</td><td>{new Date(x.updatedAt).toLocaleString()}</td></tr>)}</tbody></table></FoldRow>;}
-const viewLabels: Record<string, string> = {today:'Today',deck:'To decide',inbox:'To decide',all:'All jobs',targets:'Companies to follow',startups:'Startups',posts:'Hiring posts',applications:'Pipeline',people:'People',insights:'Reports',answers:'Profile & answers',rules:'Auto-apply',outreach:'Outreach',sources:'Sources',settings:'System',activity:'Activity'};
+const viewLabels: Record<string, string> = {today:'Today',deck:'To decide',inbox:'To decide',all:'All jobs',targets:'Companies to follow',startups:'Startups',posts:'Hiring posts',applications:'Pipeline',people:'People',insights:'Reports',answers:'Profile & answers',rules:'Auto-apply',outreach:'Outreach',sources:'Sources',settings:'System',activity:'Activity',setup:'Setup'};
 // What each Jobs view is for, in one line under its tabs (the section was hard to understand).
 const VIEW_SAY: Record<string, string> = {
   deck: 'Five jobs the fit check picked for you. Apply prepares one; nothing is sent until you approve it.',
@@ -104,7 +106,7 @@ const viewGroups = [
   // Settings in two parts: yours (your answers, what Studio may do for you) and Studio's own (what it watches
   // and how it is running).
   // Reports (Insights) sit with Studio's own settings (phase 6): how it's going, not a place to act.
-  {label:'Settings', views:['answers','rules','outreach','sources','settings','insights'], headings:{answers:'You', sources:'Studio'} as Record<string,string>},
+  {label:'Settings', views:['answers','setup','rules','outreach','sources','settings','insights'], headings:{answers:'You', sources:'Studio'} as Record<string,string>},
   // Activity (phase 3): everything Studio is doing, opened from the sidebar's working chip, not a sidebar entry.
   {label:'Activity', views:['activity'], hidden:true},
 ].map(g=>BETA?{...g,views:g.views.filter(v=>!['posts','startups','outreach'].includes(v))}:g);
@@ -136,6 +138,8 @@ function App(){
   useEffect(listenRecent,[]);
   // The practice copy (ops/dev.ts) says what it is, so nobody works in it by mistake.
   const [hash,setHash]=useState(location.hash);
+  // Nothing entered yet: Studio opens on its setup page (once, so every other page can still be looked at).
+  useEffect(()=>{if(/^#?(today)?$/.test(location.hash))void call('/setup').then(d=>{if(d.entered===false&&/^#?(today)?$/.test(location.hash))location.hash='#setup';}).catch(()=>{});},[]);
   const [kind,part]=hash.slice(1).split('/');
   const detail=(kind==='application' || kind==='review') && !!part;
   const lastWorkspace=useRef({view:'today',hash:'#today'});
@@ -300,6 +304,7 @@ function Workspace({view,active,part,item,focus}:{view:string;active:boolean;par
     view==='startups'?<Startups key={part} focus={part||undefined}/>:
     view==='posts'?<HiringPosts key={part} postId={part==='x' ? undefined : part||undefined} xOnly={part==='x'}/>:
     view==='deck'?<Deck ways={ways} where={where} setWhere={setWhere}/>:
+    view==='setup'?<Setup step={part||undefined}/>:
     view==='today'?<Today part={part}/>:
     view==='answers'?<Columns>
     <Section title="Studio and new drafts">

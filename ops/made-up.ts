@@ -104,12 +104,12 @@ export type MadeUp = Awaited<ReturnType<typeof openMadeUp>>;
 export const PAGES: [address: string, shows: string][] = [
   ['today', 'Today'], ...['previous', 'check', 'replies', 'emails', 'submit', 'questions', 'resumes', 'finish', 'followups', 'quiet'].map((s): [string, string] => [`today/${s}`, 'Today']), ['inbox', 'To decide'], ['deck', 'To decide'], ['all', 'All jobs'], ['targets', 'Companies to follow'], ['posts', 'Hiring posts'],
   ...['needs', 'questions', 'resume', 'ready', 'preparing', 'yourself', 'submitted', 'interviewing', 'closed', 'twin'].map((t): [string, string] => [`applications/${t}`, 'Pipeline']),
-  ['people', 'People'], ['startups', 'Startups'], ['startups/outbox', 'Startups'], ['startups/yc-roles', 'Startups'], ['answers', ''], ['rules', ''], ['outreach', ''], ['sources', ''], ['settings', ''], ['insights', ''], ['activity', 'Activity'],
+  ['people', 'People'], ...['resume', 'facts', 'stronger', 'profile', 'sensitive', 'jobs', 'look'].map((t): [string, string] => [`setup/${t}`, 'Setup']), ['startups', 'Startups'], ['startups/outbox', 'Startups'], ['startups/yc-roles', 'Startups'], ['answers', ''], ['rules', ''], ['outreach', ''], ['sources', ''], ['settings', ''], ['insights', ''], ['activity', 'Activity'],
   ['saved', 'To decide'], ['tasks', 'Activity'], ['auto', 'Pipeline'], ['resumes', 'Pipeline']];
 export const JOB_SECTIONS = ['fit', 'resume', 'cover', 'answers', 'packet', 'people', 'tracking', 'interview'];
 
 // Ready when nothing says Loading and the page has stopped changing (Studio's live connection never goes quiet).
-const settled = (page: Page) => page.waitForFunction(() => { const w = window as any, t = document.body.innerText, s = `${t.length}:${document.querySelectorAll('*').length}`;
+const settled = (page: Page) => page.waitForFunction(() => { const w = window as any, t = document.body?.innerText || 'Loading', /* no page yet */ s = `${t.length}:${document.querySelectorAll('*').length}`;
   w.__same = s === w.__last && !/\bLoading\b|Working out/.test(t) ? (w.__same || 0) + 1 : 0; w.__last = s; return w.__same >= 3; }, null, {polling: 100, timeout: 20000});
 export async function goTo(page: Page, base: string, address: string) {
   await page.goto('about:blank'); await page.goto(`${base}/#${address}`);

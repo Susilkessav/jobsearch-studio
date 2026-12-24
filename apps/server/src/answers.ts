@@ -276,7 +276,7 @@ const SLOTS: Slot[] = [
   {slot: 'major', re: /discipline|major|field of study|area of study/, kb: p => p.education.latest.major},
   // As text, the level: Greenhouse's degree box searches as you type and lists "Master's Degree". Into a list read
   // ahead, your degree's own name first, then its other names (resolve, degreeNames).
-  {slot: 'degree', re: /degree|highest (level of )?education/, kb: p => `${p.education.latest.degreeLevel} Degree`},
+  {slot: 'degree', re: /degree|highest (level of )?education/, kb: p => { const l = p.education.latest.degreeLevel; return !l ? p.education.latest.degree || null : l === 'High School' ? 'High School Diploma' : `${l} Degree`; }},
   // "current or previous" / "most recent" employer is in the KB (Copperfern); "current employer" alone isn't (you're not employed there now).
   // A why question about it ("Why are you leaving your previous company?", OKX) is written, not the name.
   {slot: 'last_employer', re: /^(?!.*\b(why|reasons?)\b).*((previous|most recent|last) (company|employer)|current or previous employer|where (have|did) you (most recently|last) work)/, kb: p => p.experience.lastEmployer},
@@ -960,6 +960,7 @@ export const jobPrompt = (job: {company?: string; title?: string; description?: 
 // A graduate whose every role is an internship or co-op, from facts.json; anything else is left for you.
 function careerStage() {
   const f = kbJson('facts.json');
+  if (!f.facts.length) return null; // nothing entered yet says nothing about you
   // A volunteer role (Mapleroot) isn't full-time employment, so it doesn't change the stage.
   return Object.values(f.roles as Record<string, any>).filter(r => !r.volunteer).every(r => /\b(intern|internship|co-?op|trainee)\b/i.test(r.title)) ? 'Graduate (no full-time experience)' : null;
 }
@@ -976,6 +977,7 @@ function skillNo(f: Field, listed: Set<string>) {
   // Only a name ("Material UI", "Kubernetes"): "a fast-paced startup environment" is not a skill to answer No to.
   const raw = named.length ? '' : ((/\b(?:with|in|using|of)\s+(.+?)\??$/i.exec(f.label) || [])[1] || '').trim(), subject = norm(raw);
   if (!named.length && (!subject || subject.split(' ').length > 4 || !/^[A-Z0-9]/.test(raw))) return null;
+  if (!kbJson('facts.json').facts.length) return null;
   const ft = kbText('facts.json'); if (factsText?.src !== ft) factsText = {src: ft, norm: norm(ft)};
   if (subject && factsText!.norm.includes(subject)) return null;
   const v = pickOption('No', f.options); return v && /^no\b/.test(norm(v)) ? v : null;

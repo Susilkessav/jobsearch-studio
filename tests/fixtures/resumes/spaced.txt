@@ -1,0 +1,33 @@
+                                   MORGAN EXAMPLE
+             Austin, TX | (555) 010-0188 | morgan@example.com | linkedin.com/in/morganexample | morgan.dev
+
+PROFESSIONAL SUMMARY
+Results-driven engineer with a passion for data.
+
+PROFESSIONAL EXPERIENCE
+Northwind Traders                                                                    Austin, TX
+Senior Data Analyst                                                         January 2022 – Present
+  • Responsible for building weekly revenue dashboards in Tableau used by 40 regional managers, replacing a spreadsheet
+    that took two days to update.
+  • Developed SQL checks that caught 12% of orders missing a tax code before month end.
+Data Analyst                                                                06/2019 – 12/2021
+  • Developed a churn report in Python.
+Contoso Ltd. | Reporting Intern | Dallas, TX | Summer 2018 - Aug 2018
+- Helped with Excel models for the finance team
+
+PROJECTS
+Bus Tracker – live arrivals | github.com/morganexample/bus-tracker | Mar 2023
+• Built a Flask API over city GPS data.
+• Deployed with Docker on AWS.
+
+EDUCATION
+University of Example, Austin, TX                                             Aug 2015 – May 2019
+Bachelor of Science in Statistics, GPA: 3.6
+Relevant Coursework: Regression
+
+TECHNICAL SKILLS
+Languages: Python, SQL, R
+Tools: Tableau, Excel, Docker, AWS
+
+CERTIFICATIONS
+AWS Certified Cloud Practitioner, Amazon, 2023

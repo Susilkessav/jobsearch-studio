@@ -19,6 +19,21 @@ function readJson(name, fallback) {
 }
 const facts = () => readJson("facts.json");
 const profile = () => readJson("profile.json", {});
+// Every part of the profile a reader may look into, so a part you left out reads as "not said" and never as a crash.
+const PARTS = { name: {}, contact: {}, location: {}, links: {}, education: { latest: {} }, workAuthorization: { sensitive: true }, experience: {}, preferences: { sensitive: true }, eeo: { sensitive: true }, jobSearch: {}, resume: {} };
+const whole = (p = {}) => ({ ...p, ...Object.fromEntries(Object.entries(PARTS).map(([k, v]) => [k, { ...structuredClone(v), ...p[k] }])) });
+// Your folder before you have filled it in: valid and empty, so every screen opens. Never written over anything.
+function startEmpty(kb = KB) {
+  const put = (f, v) => fs.writeFileSync(path.join(kb, f), JSON.stringify(v, null, 2) + "\n", { mode: 0o600 });
+  if (fs.existsSync(path.join(kb, "facts.json"))) return false;
+  // Entry files you copied in by hand: only facts.json is left to build (npm run kb says what is wrong with one).
+  if (fs.existsSync(path.join(kb, "entries"))) { try { put("facts.json", require("./build.js").build(kb)); } catch {} return false; }
+  fs.mkdirSync(path.join(kb, "entries"), { recursive: true });
+  put("entries/_shared.json", { order: [], education: [], skills_only: { terms: [] } });
+  if (!fs.existsSync(path.join(kb, "profile.json"))) put("profile.json", whole());
+  put("facts.json", require("./build.js").build(kb));
+  return true;
+}
 
 const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 const yesNo = (v) => (/^\s*(yes|true)\b/i.test(String(v ?? "")) ? true : /^\s*(no|false)\b/i.test(String(v ?? "")) ? false : null);
@@ -36,6 +51,7 @@ function me(p = profile()) {
     clearance: yesNo(j.clearance),
     regulated: j.regulated === true, // your work was in health, finance, energy or another regulated field
     countries: Array.isArray(j.countries) && j.countries.length ? j.countries : ["US"],
+    families: Array.isArray(j.families) && j.families.length ? j.families : null, // the kinds of work you want; null: all
   };
 }
 
@@ -60,8 +76,8 @@ function headerTex(p = profile()) {
 
 // Your own LaTeX (template.tex beside your facts, with %%HEADER%% and %%SECTIONS%% where those go), or a built-in one.
 function template() {
-  const own = path.join(KB, "template.tex"), name = profile().resume?.template || "classic";
-  const file = fs.existsSync(own) ? own : path.join(__dirname, "..", "templates", `${name}.tex`);
+  const own = path.join(KB, "template.tex"), name = process.env.STUDIO_TEMPLATE || profile().resume?.template || "classic"; // STUDIO_TEMPLATE: the setup page's previews
+  const file = fs.existsSync(own) && !process.env.STUDIO_TEMPLATE ? own : path.join(__dirname, "..", "templates", `${name}.tex`);
   if (!fs.existsSync(file)) throw new Error(`No resume template called "${name}". Built in: compact, classic, roomy.`);
   const tex = fs.readFileSync(file, "utf8");
   for (const m of ["%%HEADER%%", "%%SECTIONS%%"]) if (!tex.includes(m)) throw new Error(`${file} needs a line with ${m}.`);
@@ -94,4 +110,4 @@ const fewestProjects = (F) => (me().years >= 5 && employers(F).length ? 0 : Math
 // Few entries leave room for more bullets in each.
 const mostBullets = (entries) => (entries <= 2 ? 8 : entries <= 4 ? 6 : 4);
 
-module.exports = { KB, readJson, facts, profile, me, texEsc, contact, headerTex, template, layout, lines, employers, leadJobs, projects, fewestProjects, mostBullets };
+module.exports = { KB, whole, startEmpty, readJson, facts, profile, me, texEsc, contact, headerTex, template, layout, lines, employers, leadJobs, projects, fewestProjects, mostBullets };

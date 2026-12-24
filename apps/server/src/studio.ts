@@ -13,7 +13,8 @@ import type {FastifyInstance} from 'fastify';
 import {id} from './db.ts';
 import {placeShown, type Store} from './store.ts';
 import {careerOf} from './classify.ts';
-import {KB} from './person.ts';
+import {KB, whole} from './person.ts';
+import {checkOwn, draftOwn, ownResume} from './own-resume.ts';
 import {BATCH_FIT} from '../../../packages/contracts/src/resume-batch.ts';
 import {approvalReceipt} from './checked-approval.ts';
 import {stageOf, stagesOf} from './stage.ts';
@@ -51,7 +52,7 @@ export function kbText(...path: string[]) {
   if (hit?.stamp === stamp) return hit.text;
   const text = readFileSync(file, 'utf8'); kbCache.set(file, {stamp, text}); return text;
 }
-export const kbJson = (...path: string[]) => JSON.parse(kbText(...path));
+export const kbJson = (...path: string[]) => { const v = JSON.parse(kbText(...path)); return path.join('/') === 'profile.json' ? whole(v) : v; };
 // A volunteer role always says so: its title on forms and to models (the resume prints
 // "<title> -- Volunteer"), and where a fact happened (an employer, or one of your projects).
 export const roleTitle = (r: {title: string; volunteer?: boolean}) => r.volunteer ? `${r.title} (Volunteer)` : r.title;
@@ -89,6 +90,7 @@ const fail = (msg: string, statusCode = 400): never => { const e: Fail = new Err
 // The resume checks (resume/checks): lint the source, compile + fit + keywords, then parse the PDF like an ATS.
 // net=false skips the dead-link probe (P-08), which takes up to 10 s per link; the review page saves use it.
 export async function gates(texPath: string, jdPath: string, net = true) {
+  const own = checkOwn(texPath); if (own) return own; // your own PDF: nothing to compile
   const env = {...process.env, ...(net ? {} : {NO_NET: '1'})};
   const node = async (script: string, ...args: string[]) => {
     try { const r = await run(process.execPath, [join(CHECKS, script), ...args], {cwd: ROOT, timeout: 180000, env}); return {ok: true, out: r.stdout + r.stderr}; }
@@ -240,10 +242,10 @@ function careerDraftAllowed(store: Store, job: ReturnType<typeof jobOf>) {
 }
 
 export async function tailor(store: Store, jobId: string, data = join(ROOT, 'data'),
-  generate: (input: string, output: string) => Promise<unknown> = (input, output) =>
+  generate: (input: string, output: string) => Promise<unknown> = async (input, output) => { const own = ownResume(); return own ? draftOwn(own, output) :
     // Its model calls go through Studio's stand-in for Ollama (models.ts): one queue on your Mac, and the Resume polish choice.
     withResumeWriter(token => run(process.execPath, [join(ROOT, 'resume', 'generate.js'), input, output], {cwd: ROOT, timeout: 900000,
-      env: {...process.env, OLLAMA_URL: `http://127.0.0.1:${process.env.PORT || 4328}/api/v1/model-proxy`, STUDIO_RESUME_WRITER: token}}))) {
+      env: {...process.env, OLLAMA_URL: `http://127.0.0.1:${process.env.PORT || 4328}/api/v1/model-proxy`, STUDIO_RESUME_WRITER: token}})); }) {
   const j = jobOf(store, jobId);
   if (!careerDraftAllowed(store, j)) fail('Held by your experience range.', 409);
   if (aiBan(j.description)) fail('Employer restricts AI-assisted applications.', 422);

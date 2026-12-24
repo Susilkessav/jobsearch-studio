@@ -325,7 +325,7 @@ export class Store {
 }
 const jobsRevision = tableRevision('studio_jobs_revision', ['jobs:revision,merged_into_id,first_seen_at,origin,yours_at', 'job_versions', 'job_user_state', 'assessments', 'job_listings', 'listings:availability,document_id', 'source_documents:source_id', 'sources:connector']);
 // The inbox rule: in your role families and scope, possibly open, not dismissed (api.ts counts; worker.ts auto-triage).
-export const relevantJob=(j:Job)=>placeShown(j)&&j.family!=='other'&&careerOf(j).status!=='out'&&(j.geography!=='explicit_conflict'||inYourPlaces(j))&&!(j.sponsorship==='explicit_no'&&needsVisa())&&j.availability!=='not_listed'&&j.availability!=='closed_confirmed'&&j.userState!=='dismissed';
+export const relevantJob=(j:Job)=>placeShown(j)&&j.family!=='other'&&(!me().families||j.yoursAt||me().families!.includes(j.family))&&careerOf(j).status!=='out'&&(j.geography!=='explicit_conflict'||inYourPlaces(j))&&!(j.sponsorship==='explicit_no'&&needsVisa())&&j.availability!=='not_listed'&&j.availability!=='closed_confirmed'&&j.userState!=='dismissed';
 // Where the job is: 'us', or anything else for every country you look in.
 // The Jobs list and the deck both use it.
 const INDIA=/\b(india|bengaluru|bangalore|hyderabad|pune|chennai|mumbai|gurugram|gurgaon|noida|delhi|kolkata|ahmedabad)\b/i;

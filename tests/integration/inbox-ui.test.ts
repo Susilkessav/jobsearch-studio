@@ -179,7 +179,7 @@ test('Inbox ignores old sort and pagination responses after the view changes',as
   await page.locator('.workspace-subnav .subnav-heading').first().waitFor();
   assert.deepEqual(await page.locator('.workspace-subnav .subnav-heading').allTextContents(),['You','Studio']);
   // Everything about applying is one tab, outreach its own.
-  assert.deepEqual((await page.locator('.workspace-subnav button').allTextContents()).map(t=>t.replace(/\s*\d+( [a-z ]+)?$/,'').trim()),['Profile & answers','Auto-apply','Outreach','Sources','System','Reports']);
+  assert.deepEqual((await page.locator('.workspace-subnav button').allTextContents()).map(t=>t.replace(/\s*\d+( [a-z ]+)?$/,'').trim()),['Profile & answers','Setup','Auto-apply','Outreach','Sources','System','Reports']);
   await page.getByRole('button',{name:'System',exact:true}).click();
   // Background work is on Activity (phase 3), opened from the sidebar's chip; System keeps its controls.
   await page.getByRole('heading',{name:'System status'}).waitFor();

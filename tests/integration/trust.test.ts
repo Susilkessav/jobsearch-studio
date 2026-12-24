@@ -57,7 +57,7 @@ test('Three clean submissions on Ashby, then you trust it', async () => {
     // The third clean one: suggested; only the dashboard may trust it.
     submitted(jobs[2].id, {sha: sha(3)});
     assert.equal((await listed()).sites[0].suggest, true);
-    assert.deepEqual((await app.inject('/api/v1/today')).json().trustSuggest, [{site: 'Ashby', clean: 3}], 'Today names it too (Dec 8)');
+    assert.deepEqual((await app.inject('/api/v1/today')).json().trustSuggest, [{site: 'Ashby', clean: 3}], 'Today names it too');
     assert.equal((await trust('Ashby', 'trust', {origin: 'chrome-extension://abc'})).statusCode, 403);
     assert.equal((await trust('Ashby')).statusCode, 200);
     assert.equal(testedSite('https://jobs.ashbyhq.com/other/1/application'), true, 'every Ashby form now');

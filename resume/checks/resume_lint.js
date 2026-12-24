@@ -265,20 +265,22 @@ const EMPTY = ["efficiently", "seamlessly", "effectively", "effortlessly", "robu
   "results-driven", "passionate", "detail-oriented", "instrumental", "pivotal", "transformative", "revolutionized",
   "revolutionizing", "game-changing", "harnessed", "harnessing", "elevated", "elevating", "fostered", "fostering", "honed",
   "adept", "unparalleled", "groundbreaking", "paramount", "invaluable", "exceptional"];
+// A line of yours, word for word as you approved it, may keep its style: these warn. Any other wording is stopped.
+const yours = (it) => it.ids.some((id) => (factById.get(id)?.bullets || []).some((b) => plain(b.text || b) === plain(it.tex)));
 for (const it of allItems) {
-  const low = plain(it.tex).toLowerCase();
-  for (const p of BANNED) if (low.includes(p)) fail(`[W-01] Generic/duty phrase "${p}": "${shorten(low)}"`);
+  const low = plain(it.tex).toLowerCase(), say = yours(it) ? warn : fail;
+  for (const p of BANNED) if (low.includes(p)) say(`[W-01] Generic/duty phrase "${p}": "${shorten(low)}"`);
   const padded = ` ${low.replace(/[^a-z0-9+#.\- ]/g, " ")} `;
-  for (const w of EMPTY) if (padded.includes(` ${w} `)) fail(`[W-02] Empty word "${w}" — name the specific thing: "${shorten(low)}"`);
+  for (const w of EMPTY) if (padded.includes(` ${w} `)) say(`[W-02] Empty word "${w}" — name the specific thing: "${shorten(low)}"`);
 }
 
 // ---- Readability ----
-const verbCounts = {};
+const verbCounts = {}, verbOwn = {};
 for (const it of allItems) {
   const v = (plain(it.tex).match(/^([A-Za-z-]+)/) || [])[1];
-  if (v) verbCounts[v.toLowerCase()] = (verbCounts[v.toLowerCase()] || 0) + 1;
+  if (v) { verbCounts[v.toLowerCase()] = (verbCounts[v.toLowerCase()] || 0) + 1; verbOwn[v.toLowerCase()] = (verbOwn[v.toLowerCase()] ?? true) && yours(it); }
 }
-for (const [v, c] of Object.entries(verbCounts)) if (c > 2) fail(`[W-03] Bullet-start verb "${v}" used ${c} times (max 2).`);
+for (const [v, c] of Object.entries(verbCounts)) if (c > 2) (verbOwn[v] ? warn : fail)(`[W-03] Bullet-start verb "${v}" used ${c} times (max 2).`);
 // W-24: one fact backs at most 2 bullets; a third reads as the same story told again.
 const factUse = {};
 for (const it of allItems) for (const id of it.ids) factUse[id] = (factUse[id] || 0) + 1;

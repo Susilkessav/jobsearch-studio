@@ -5,6 +5,7 @@ import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import type {Store} from './store.ts';
 import {KB, kbJson, ROOT, roleTitle} from './studio.ts';
+import {whole} from './person.ts';
 import {degreeNames, norm} from './answers.ts';
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
@@ -59,10 +60,10 @@ export function buildProfile(store: Store, jobId?: string) {
     const bullets = fromResume.get(key) || facts.facts.filter((f: any) => f.role === key).flatMap((f: any) => (f.bullets || []).map((b: any) => plain(b.text || b))).slice(0, 4);
     return {key, company: r.employer, title: roleTitle(r), location: r.location, start, end, current: end === null, summary: bullets.map((b: string) => `• ${b}`).join('\n'), locationChoice: choiceOf(store, r.location)};
   }).sort((a, b) => String(b.start).localeCompare(String(a.start)));
-  const education: EduEntry[] = (['latest', 'previous'] as const).filter(k => p.education[k]).map(k => {
+  const education: EduEntry[] = (['latest', 'previous'] as const).filter(k => p.education[k]?.school).map(k => {
     const e = p.education[k];
-    return {key: k, institution: e.school, degree: e.degree, degreeLevel: e.degreeLevel, area: e.major, location: e.location ?? null, start: monthOf(e.start), end: monthOf(e.end), gpa: e.gpa ?? null, areaChoice: choiceOf(store, e.major), degreeChoice: choiceOf(store, e.degree), institutionChoice: choiceOf(store, e.school),
-      degreeNames: degreeNames(e.degree, e.degreeLevel), degreeChoices: choicesOf(store, e.degree), areaChoices: choicesOf(store, e.major), institutionChoices: choicesOf(store, e.school), locationChoice: choiceOf(store, e.location ?? null)};
+    return {key: k, institution: e.school, degree: e.degree || '', degreeLevel: e.degreeLevel || '', area: e.major || '', location: e.location ?? null, start: monthOf(e.start), end: monthOf(e.end), gpa: e.gpa ?? null, areaChoice: choiceOf(store, e.major), degreeChoice: choiceOf(store, e.degree), institutionChoice: choiceOf(store, e.school),
+      degreeNames: degreeNames(e.degree || '', e.degreeLevel || ''), degreeChoices: choicesOf(store, e.degree), areaChoices: choicesOf(store, e.major), institutionChoices: choicesOf(store, e.school), locationChoice: choiceOf(store, e.location ?? null)};
   });
   return {work, education, source: fromResume.size ? 'linked resume' : 'facts'};
 }
@@ -92,7 +93,7 @@ export function profileBlanks() {
 }
 export function setProfileBlank(path: string, value: string | null, baseValue?:string|null) {
   if (!BLANKS.some(b => b.path === path)) throw Object.assign(new Error('Not an editable profile field.'), {statusCode: 400});
-  const file = join(KB, 'profile.json'), p = JSON.parse(readFileSync(file, 'utf8')), keys = path.split('.'), last = keys.pop()!;
+  const file = join(KB, 'profile.json'), p = whole(JSON.parse(readFileSync(file, 'utf8'))), keys = path.split('.'), last = keys.pop()!;
   const parent = at(p, keys.join('.')); if (!parent) throw Object.assign(new Error('That part of the profile is missing.'), {statusCode: 400});
   if(baseValue!==undefined && (parent[last]??null)!==baseValue)throw Object.assign(new Error('This profile value changed in another session. Reload before saving.'),{statusCode:409});
   parent[last] = value?.trim() ? value.trim() : null;

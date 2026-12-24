@@ -104,19 +104,19 @@ const sameResult = (a, b) => a.role === b.role && (
   || (a.id !== b.id && (factById.get(a.id)?.numbers || []).some((n) =>
     /%/.test(n.value) && (factById.get(b.id)?.numbers || []).some((m) =>
       n.value === m.value && [...wordSet(n.of)].filter((w) => wordSet(m.of).has(w)).length >= 2))));
-// May c join the bullets already picked? W-03 (a verb starts at most 2 bullets), no near-duplicate of the same fact,
-// and W-24: one fact behind at most 2 bullets (a third tells the same story again).
+// May c join the bullets already picked? No near-duplicate of the same fact, and W-24: one fact behind at most 2 bullets (a third tells the same story again).
 const factsOf = (c) => c.tag.split(",");
-const allowed = (c, picked) => !picked.some((p) => p.key === c.key || (p.id === c.id && similar(p, c)) || sameResult(p, c)) && picked.filter((p) => p.verb === c.verb).length < 2
+const allowed = (c, picked) => !picked.some((p) => p.key === c.key || (p.id === c.id && similar(p, c)) || sameResult(p, c))
   && factsOf(c).every((id) => picked.filter((p) => factsOf(p).includes(id)).length < 2);
-// Soft preferences: distinct percentages (W-12) and no term in too many bullets (W-09).
+// Soft preferences: distinct percentages (W-12), no term in too many bullets (W-09), no verb opening more than two.
 function penalty(c, picked) {
   const pcts = new Set(picked.flatMap((p) => p.text.match(/\d+%/g) || []));
   const use = {}; for (const p of picked) for (const t of p.terms) use[t] = (use[t] || 0) + 1;
   const repeated = factsOf(c).some((id) => picked.some((p) => factsOf(p).includes(id)));
   return (repeated ? 5 + (factById.get(c.id)?.resume_priority || 0) * 8 : 0)
     + ((c.text.match(/\d+%/g) || []).some((x) => pcts.has(x)) ? 3 : 0)
-    + [...c.terms].filter((t) => (use[t] || 0) >= 3).length;
+    + [...c.terms].filter((t) => (use[t] || 0) >= 3).length
+    + (picked.filter((p) => p.verb === c.verb).length >= 2 ? 60 : 0); // W-03: a third "Developed" only when nothing else is left
 }
 const byRole = (role) => cands.filter((c) => c.role === role && !banned.has(c.key));
 const roleHasHooks = (role) => FACTS.facts.some((f) => f.role === role && (f.hook || []).length);

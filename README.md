@@ -2,7 +2,7 @@
 
 A job search workspace that runs on your own Mac. It finds jobs, writes a résumé for each one from facts you approved, fills the application form in Chrome, and keeps track of what happened. You read every form and press Submit yourself.
 
-> **Early preview. Not ready for everyday use.** There is no setup page yet: using it with your own history means editing files, and the résumé writer and its checks still expect the made-up sample person's jobs and projects. You can try it with that sample today. Setup for people who don't code is the next thing being built.
+> **Early preview. Not ready for everyday use.** A setup page now takes you from your own résumé to a checked one without editing files. Installing Studio still takes a few Terminal commands; an installer for people who don't code is the next thing being built. It has mostly been tested with made-up people, so read every page before you send it.
 
 ## Who it's for
 
@@ -68,7 +68,7 @@ Everything is kept on your Mac, and Studio answers only to your own computer. It
 
 Your facts, your answers and everything Studio makes are in `data/`. Git ignores that folder; keep it that way.
 
-## Try it with the sample person
+## Start
 
 You need [Homebrew](https://brew.sh), Chrome and Node 24. The local AI model is a 9 GB download and is optional: without it, résumés use the facts' own wording.
 
@@ -76,13 +76,12 @@ You need [Homebrew](https://brew.sh), Chrome and Node 24. The local AI model is 
 brew install node@24 tectonic poppler
 npm ci
 npm run build
-npm run sample
 npm run up
 ```
 
-Then open [127.0.0.1:4328](http://127.0.0.1:4328) and [connect Chrome](docs/USING-STUDIO.md#2-connect-chrome). For AI rewording: `brew install ollama`, `brew services start ollama`, `ollama pull qwen3:14b`.
+Then open [127.0.0.1:4328](http://127.0.0.1:4328). The setup page reads your résumé (PDF, Word or pasted text), lets you check every line, asks what forms ask, and shows a sample résumé made from your facts. You can also keep your own PDF exactly as it is. For AI rewording: `brew install ollama`, `brew services start ollama`, `ollama pull qwen3:14b`.
 
-`npm run sample` puts Jane Doe, who doesn't exist, in `data/kb`, the folder for your own facts. **Never send an application with the sample's facts.**
+**Only want to look around?** Run `npm run sample` before `npm run up`. It puts Jane Doe, who doesn't exist, in `data/kb`, the folder for your own facts. **Never send an application with the sample's facts.**
 
 ## More
 

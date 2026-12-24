@@ -56,7 +56,7 @@ export function sameRole(a: string, b: string) { const x = words(a), y = words(b
 // doesn't conflict. A posting open to the whole US, or with no place to compare, still fits. When unsure, no: the ad
 // stays in Apply yourself instead of an application going to another city. Not for hiring posts (loosePick, posts.ts):
 // their place is loose, and their match is imported as its own job, with its own place.
-const STATES = new Map(('AL alabama,AK alaska,AZ arizona,AR arkansas,CA california,CO colorado,CT connecticut,DE delaware,FL florida,GA georgia,HI hawaii,ID idaho,'
+export const STATES = new Map(('AL alabama,AK alaska,AZ arizona,AR arkansas,CA california,CO colorado,CT connecticut,DE delaware,FL florida,GA georgia,HI hawaii,ID idaho,'
   + 'IL illinois,IN indiana,IA iowa,KS kansas,KY kentucky,LA louisiana,ME maine,MD maryland,MA massachusetts,MI michigan,MN minnesota,MS mississippi,MO missouri,'
   + 'MT montana,NE nebraska,NV nevada,NH new hampshire,NJ new jersey,NM new mexico,NY new york,NC north carolina,ND north dakota,OH ohio,OK oklahoma,OR oregon,'
   + 'PA pennsylvania,RI rhode island,SC south carolina,SD south dakota,TN tennessee,TX texas,UT utah,VT vermont,VA virginia,WA washington,WV west virginia,'

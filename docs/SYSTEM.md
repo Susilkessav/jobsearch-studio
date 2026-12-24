@@ -12,6 +12,7 @@ are refused by the server (`apps/server/src/beta.ts`) and not shown. Their code 
 | Part | Where | What it does |
 | --- | --- | --- |
 | Server | `apps/server` (Fastify on 127.0.0.1:4328, SQLite at `data/discovery.sqlite`) | Owns every record and decision: jobs, triage, resumes, answers, applications, packets, outreach, receipts. |
+| Setup page | `apps/server/src/setup.ts`, `read-resume.ts`, `own-resume.ts`, `apps/web/src/setup.tsx` | From an empty Studio to a checked resume. Reads your resume by rule (no model), keeps it as a proposal in `data/kb/setup.json`, and writes the entry files and `profile.json` when you save. "My own PDF" replaces the generated resume: a job's `main.tex` is then a note naming the PDF by its hash. |
 | Worker | `apps/server/src/worker.ts` | Background tasks with leases: collect job boards, import links, triage, draft resumes, company briefs, the SimplifyJobs list, an hourly sweep that triages any relevant job still without one. |
 | Dashboard | `apps/web` (React, built to `apps/web/dist`) | Today (what needs you, done in place), Jobs (Inbox, one at a time or as a list), Pipeline, People, Insights, Settings. A job opens as a card of steps beside the list. |
 | Runner | `apps/server/src/runner.ts`, `data/runner/` | Optional: Auto-apply runs in a Chromium Studio starts itself, with a copy of the extension, instead of in your Chrome. |

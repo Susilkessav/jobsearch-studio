@@ -13,7 +13,7 @@ import {accessSync, constants, existsSync, readFileSync, readdirSync} from 'node
 import {delimiter, join, resolve} from 'node:path';
 import {hash} from './db.ts';
 import {careerOf} from './classify.ts';
-import {me, needsVisa} from './person.ts';
+import {me, needsVisa, startEmpty} from './person.ts';
 import {Store,relevantJob,inWhere} from './store.ts';
 import {applicationStates} from './application-state.ts';
 import {appliedTwins, inboxSections} from './stage.ts';
@@ -68,6 +68,7 @@ import {apifyRoutes} from './apify.ts';
 import {reviewRoutes} from './insights.ts';
 import {modelStatus} from './model-queue.ts';
 import {tsentaListings} from './tsenta.ts';
+import {setupRoutes} from './setup.ts';
 const string=(maxLength=500)=>({type:'string',maxLength});
 const object=(properties:Record<string,unknown>,required:string[]=[])=>({type:'object',additionalProperties:false,properties,required});
 // The inbox and its counts use the same rules, so a sidebar number is the length of the list it opens.
@@ -98,7 +99,7 @@ export async function createApp(store:Store, readTsenta = tsentaListings()){
   });
   // Studio previews drafts, approved resumes and letters in its own frames.
   app.addHook('onSend', async (req, reply, payload) => {
-    const own = /^\/api\/v1\/(?:jobs\/[^/]+\/(?:draft\.pdf|cover\.pdf|linked\/[0-9a-f]{64}\/resume\.pdf)|artifacts\/[0-9a-f]{64}\/resume\.pdf)(\?|$)/.test(req.url);
+    const own = /^\/api\/v1\/(?:jobs\/[^/]+\/(?:draft\.pdf|cover\.pdf|linked\/[0-9a-f]{64}\/resume\.pdf)|artifacts\/[0-9a-f]{64}\/resume\.pdf|setup\/preview\/[a-z]+)(\?|$)/.test(req.url);
     reply.header('X-Content-Type-Options', 'nosniff').header('Referrer-Policy', 'no-referrer')
       .header('X-Frame-Options', own ? 'SAMEORIGIN' : 'DENY')
       .header('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; " +
@@ -122,7 +123,9 @@ export async function createApp(store:Store, readTsenta = tsentaListings()){
       const body=action();const status=202;store.db.prepare('INSERT INTO api_request_receipts VALUES (?,?,?,?,?,?,?,?)').run('local',`${route}:${JSON.stringify(req.params)}`,key,requestHash,status,JSON.stringify(body),Date.now(),Date.now()+7*86400000);return {status,body};})();
     return reply.code(result.status).send(result.body);
   }
+  startEmpty(); // your folder before you've filled it in: every screen opens, and #setup fills it
   taskRoutes(app,store);
+  setupRoutes(app,store);
   // The commit it runs (set by main.ts).
   app.get('/health',async()=>({ok:true,...(process.env.STUDIO_COMMIT?{commit:process.env.STUDIO_COMMIT}:{})}));
   app.post('/api/v1/extension/heartbeat', {schema:{body:object({version:string(32), jobSitePermission:{type:'boolean'}},['version','jobSitePermission'])}}, async req => {

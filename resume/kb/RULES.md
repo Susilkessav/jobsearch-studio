@@ -69,9 +69,9 @@ Primary context: [Greenhouse parsing](https://support.greenhouse.io/hc/en-us/art
 
 | ID | Rule | Checked by | Level |
 | --- | --- | --- | --- |
-| W-01 | No generic tails or duty phrases ("responsible for", "worked on", "for the team"…) | resume_lint | fail |
-| W-02 | No empty words (leverage, robust, scalable, seamless, streamlined, enhanced, ensured…) or stock phrases surveys name as AI tells (results-driven, passionate, instrumental, honed, team player, track record…) | resume_lint | fail |
-| W-03 | A verb starts at most two bullets | resume_lint | fail |
+| W-01 | No generic tails or duty phrases ("responsible for", "worked on", "for the team"…) | resume_lint | fail; a warning on your own approved wording |
+| W-02 | No empty words (leverage, robust, scalable, seamless, streamlined, enhanced, ensured…) or stock phrases surveys name as AI tells (results-driven, passionate, instrumental, honed, team player, track record…) | resume_lint | fail; a warning on your own approved wording |
+| W-03 | A verb starts at most two bullets | resume_lint | fail; a warning on your own approved wording |
 | W-04 | At most 2 bold spans per bullet | resume_lint | fail |
 | W-05 | Each entry opens with a bullet that carries its fact's `hook` (the specific problem or decision); an entry whose facts have no hook warns | resume_lint | fail / warn |
 | W-06 | A bullet under 10 words is too thin | resume_lint | warn |

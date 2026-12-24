@@ -784,3 +784,10 @@ input.short{width:80px}
 .row-inside .segmented+label{margin-left:12px}
 .locked-why{display:block;margin-top:4px;color:var(--ink-muted);font-size:var(--type-caption)}
 .sr-kinds li{justify-items:start}
+/* The setup page (setup.tsx) */
+.setup-drop{display:grid;gap:10px;justify-items:start;max-width:640px;padding:22px;border:1px dashed var(--line);border-radius:var(--r-card);background:var(--sunken)}
+.setup-line{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;margin-top:10px}.setup-line input{margin-top:10px}
+.setup-line textarea,.setup-wide,.profile-fields textarea{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:var(--r-tag);background:var(--panel);color:var(--ink);font:inherit}
+.profile-fields label{align-content:start}
+.setup-line p{margin:2px 0 0}.setup-line textarea{field-sizing:content}
+.setup-pdf{width:100%;height:78vh;margin-top:12px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--panel)}

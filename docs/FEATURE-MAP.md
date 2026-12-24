@@ -99,6 +99,19 @@ The job page's steps are tabs under its title; the next step, where each step st
 | Daily check, what holds jobs back `DailyCheck`, `HeldBack` | Settings → Auto-apply, one row each |
 | Your first check of a filled form `FieldCheck` | The job page, under its run |
 
+### Settings → Setup
+| Feature today | Place after the clean-up |
+|---|---|
+| The ten setup steps `Setup` | Settings → Setup (`#setup/<step>`); opens by itself while no facts are saved |
+| AI model, its download and an online key `Ai` | Settings → Setup → AI model |
+| Read a résumé, a file or pasted `Resume` | Settings → Setup → Your résumé |
+| Check, edit and save the facts `Facts` | Settings → Setup → Check the facts |
+| The story behind each bullet `Stronger` | Settings → Setup → Stronger facts |
+| Profile, sensitive answers, kinds of work `Answers` | Settings → Setup → About you, Sensitive answers, Jobs you want |
+| Look, sample résumé, your own PDF `Look` | Settings → Setup → Résumé look |
+| Connect the extension `Chrome` | Settings → Setup → Chrome |
+| What a made-up form would get `Practice` | Settings → Setup → Practice |
+
 ### Settings → Profile & answers
 | Feature today | Place after the clean-up |
 |---|---|
@@ -172,7 +185,7 @@ All stay with their screen.
 | Job page | `RunAgain` (a stop with no run record), `Timeline` |
 
 ## Checklist: every action the dashboard can take
-129 actions that change something, read from the code. After each phase, a test checks that every one still has a button
+139 actions that change something, read from the code. After each phase, a test checks that every one still has a button
 or control that reaches it.
 
 | Screen file | Actions |
@@ -211,6 +224,7 @@ or control that reaches it.
 | `samples.tsx` | `POST /samples/:id` |
 | `startups.tsx` | `POST /send-rule/sample/:id`, `POST /startups/:key/pick`, `POST /startups/capture`, `POST /startups/prepare`, `POST /startups/tune`, `PUT /send-rule`, `PUT /startups/formd`, `PUT /startups/hunter-auto`, `PUT /startups/resume-bank`, `PUT /startups/settings` |
 | `tasks.tsx` | `POST /imports/failed`, `POST /tasks/:id/:action` |
+| `setup.tsx` | `DELETE /setup/own`, `DELETE /setup/proposal`, `POST /setup/done`, `POST /setup/model`, `POST /setup/own`, `POST /setup/preview`, `POST /setup/read`, `PUT /setup/facts`, `PUT /setup/key`, `PUT /setup/profile` |
 | `tracking.tsx` | `POST /followups/looked-over`, `POST /jobs/:id/contacts`, `POST /jobs/:id/messages`, `POST /jobs/:id/outreach/import`, `POST /jobs/:id/status`, `POST /jobs/:id/submitted/undo`, `POST /learn-edits/:id/undo`, `POST /learn-edits`, `POST /mail-receipts/:id/answer`, `POST /mail-receipts/:id/settle`, `POST /mail-receipts/:id/suggestion`, `POST /mail-receipts/scan`, `POST /today/hide`, `PUT /learn-edits`, `PUT /mail-receipts/mode`, `PUT /notifications`, `PUT /profile/blanks` |
 | `workspace.tsx` | `POST /jobs/:id/reapply` |
 

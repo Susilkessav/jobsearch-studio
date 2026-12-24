@@ -1,7 +1,6 @@
 # Using JobSearch Studio
 
-**Early preview.** Until the setup page exists, use it with the made-up sample person, or edit the files under
-[Use your own history](#use-your-own-history).
+**Early preview.** The first time you open Studio, its [setup page](#2-fill-in-the-setup-page) takes you through what it needs.
 
 [From a job to an application](#from-a-job-to-an-application) · [Screens](#screens) · [Set up](#set-up) · [Back up](#back-up-and-restore)
 
@@ -47,21 +46,42 @@ Work authorization, sponsorship, demographics and salary are never guessed. Stud
 
 ### 1. Install
 
-Follow [Try it with the sample person](../README.md#try-it-with-the-sample-person). `npm run doctor` says what is missing. Studio opens at [127.0.0.1:4328](http://127.0.0.1:4328), only on your own Mac.
+Follow [Start](../README.md#start). `npm run doctor` says what is missing. Studio opens at [127.0.0.1:4328](http://127.0.0.1:4328), only on your own Mac.
 
-### 2. Connect Chrome
+### 2. Fill in the setup page
+
+It opens by itself while Studio is empty, and stays under **Settings → Setup**. Do the steps in any order; each one is saved on your Mac and can be changed later.
+
+| Step | What it does |
+| --- | --- |
+| **AI model** | Checks this Mac's memory and suggests a free model on your Mac or an online one. You can skip it |
+| **Your résumé** | Reads a PDF, Word or RTF file, or pasted text, on your Mac. It copies your lines and never rewrites them. Add several if you have them |
+| **Check the facts** | Every job, project and bullet, to fix, untick or add to. **Nothing is used until you press "These are true"** |
+| **Stronger facts** | Optional: what was wrong before, what you did yourself, how you knew it worked |
+| **About you** | Contact details, education, start date, relocation, salary. Filled from your résumé where it can be |
+| **Sensitive answers** | Work authorization, sponsorship, demographics. Never read from your résumé; leave any blank |
+| **Jobs you want** | Kinds of work, countries, years of experience |
+| **Résumé look** | A sample of each look made from your facts, or **your own PDF exactly as it is** |
+| **Chrome** | How to add the extension, with a tick once it is connected |
+| **Practice** | What Studio would put on a made-up form, and what it would leave for you |
+
+A résumé with two columns, or headings that are pictures, may be read wrongly. Fix the boxes, or paste the text instead. Studio has no place for awards, publications or languages yet; it names the ones it left out.
+
+**Your own PDF.** Studio sends it to every job unchanged, so it no longer picks bullets for each posting. You still approve it for each job.
+
+### 3. Connect Chrome
 
 1. Open `chrome://extensions` and turn on **Developer mode**.
 2. Choose **Load unpacked** and pick the [extension](../extension) folder.
 3. In Studio, open **Settings → Profile & answers → Chrome extension setup** and copy the token.
 4. Open the extension's side panel, paste the token and press **Pair**.
 
-### Use your own history
+### Use your own history: the files
 
-A setup page is planned. For now this means editing JSON files, all of them in `data/kb`, which git ignores.
+The setup page writes these files. You can edit them by hand instead, or as well: all of them are in `data/kb`, which git ignores.
 
-1. If you installed the sample, move `data/kb` somewhere else.
-2. Copy `tests/fixtures/people/veteran` (jobs only) or `tests/fixtures/kb` (jobs, projects and a paper) to `data/kb`, and replace **every** made-up detail with yours: one file per job or project in `entries/`; your degrees, certificates and the order of your jobs in `entries/_shared.json`; your contact details in `profile.json`.
+1. If you installed the sample, move `data/kb` somewhere else. Studio then starts empty.
+2. Use the setup page, or copy `tests/fixtures/people/veteran` (jobs only) or `tests/fixtures/kb` (jobs, projects and a paper) to `data/kb`, and replace **every** made-up detail with yours: one file per job or project in `entries/`; your degrees, certificates and the order of your jobs in `entries/_shared.json`; your contact details in `profile.json`.
 3. Run `npm run kb`. It names any line a résumé can't use, and why.
 
 You don't need projects, a paper or more than one job. A short history makes a short page.
