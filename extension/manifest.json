@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "JobSearch Studio",
-  "version": "0.17.132",
+  "version": "0.17.133",
   "version_name": "early preview",
   "description": "Fills supported job application forms from your own facts. You review each form and press Submit yourself.",
   "permissions": [

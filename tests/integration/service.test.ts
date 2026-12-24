@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync, writeFileSync} from 'node:fs';
+import {mkdirSync, mkdtempSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {LABEL, plist} from '../../ops/service.ts';
@@ -17,6 +17,10 @@ test('Login service plist: valid, the right program, restart only on failure, a 
   assert.match(d.EnvironmentVariables.PATH, /\/opt\/homebrew\/bin/);
   assert.deepEqual([d.RunAtLoad, d.KeepAlive], [true, {SuccessfulExit: false}]);
   assert.equal(d.StandardErrorPath, '/Users/me/Job & Studio/data/studio.log');
+  // Beside install.sh's own tools, those come before Homebrew's.
+  const root = mkdtempSync(join(tmpdir(), 'svc-')); mkdirSync(join(root, 'tools')); writeFileSync(join(root, 'tools', 'versions'), ''); writeFileSync(f, plist(join(root, 'app')));
+  const e = JSON.parse(execFileSync('plutil', ['-convert', 'json', '-o', '-', f], {encoding: 'utf8'})).EnvironmentVariables;
+  assert.ok(e.PATH.startsWith(`${root}/tools/env/bin:/opt/homebrew/bin:`)); assert.deepEqual([e.TECTONIC_CACHE_DIR, e.PLAYWRIGHT_BROWSERS_PATH], [`${root}/tools/tex`, `${root}/tools/browsers`]);
 });
 
 // the service started while a terminal's npm run up held the port, exited 0, and launchd never brought it back

@@ -10,6 +10,8 @@ How it works: [docs/SYSTEM.md](docs/SYSTEM.md). How it's used: [docs/USING-STUDI
 - A control moved on purpose: `npm run pages -- --accept`. A new part or action goes in
   [docs/FEATURE-MAP.md](docs/FEATURE-MAP.md).
 - A change under `extension/`: raise `version` in `extension/manifest.json`.
+- `install.sh` is what people who don't code run, and `docs/INSTALL.md` shows them how: a change to one checks the other.
+  GitHub runs the whole install on fresh Macs (`.github/workflows/install.yml`).
 - Every change that isn't trivial comes with one test in `tests/integration/`.
 - Never commit a real person's details: names, contacts, employers, résumés, saved employer pages. Use made-up ones.
 

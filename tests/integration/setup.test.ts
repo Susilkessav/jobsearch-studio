@@ -32,6 +32,11 @@ test('reads two layouts: marks and columns, or neither', () => {
   // A bullet that ends at the page's edge doesn't take in the next employer.
   const edge = 'Experience\nAcme                         Dayton, OH\nEngineer                 Jan 2020 - Jan 2021\n• Moved ten nightly jobs to one queue so the morning report is ready.\nZebra Tools                  Austin, TX\nAnalyst                  Jan 2019 - Dec 2019\n• Checked every order.';
   assert.deepEqual((m.readResume(edge) as Read).jobs.map(j => [j.employer, j.lines.length]), [['Acme', 1], ['Zebra Tools', 1]]);
+  // A place after a comma takes nothing from the name before it.
+  assert.deepEqual(a.education.map(e => e.school), ['University of Example']);
+  const named = (l: string, h: string) => { const r: Read = m.readResume(`${h}\n${l}\n`); return h === 'Education' ? r.education[0]?.school : [r.jobs[0]?.employer, r.jobs[0]?.location]; };
+  for (const [l, name] of [['University of Example, Austin, United States  2019', 'University of Example'], ['Example College, Boston, MA  2019', 'Example College'], ['University of Austin, TX  2019', 'University of Austin, TX'], ['Example Institute      Toronto, Ontario, Canada  2019', 'Example Institute']]) assert.equal(named(l, 'Education'), name);
+  for (const [l, was] of [['Northwind Traders, Austin, TX\nAnalyst  Jan 2020 - Jan 2021\n• Kept the books.', ['Northwind Traders', 'Austin, TX']], ['Contoso      Bengaluru, Karnataka, India\nAnalyst  Jan 2020 - Jan 2021\n• Kept the books.', ['Contoso', 'Bengaluru, Karnataka, India']]] as const) assert.deepEqual(named(l, 'Experience'), was);
   // Nothing is written by Studio: every bullet is in the source.
   const flat = (s: string) => s.replace(/\s+/g, ' ');
   for (const [r, src] of [[a, text('spaced')], [b, text('plain')]] as const) for (const l of [...r.jobs, ...r.projects].flatMap(e => e.lines)) assert.ok(flat(src).includes(l.text), l.text);

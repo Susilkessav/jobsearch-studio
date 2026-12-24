@@ -2,12 +2,22 @@
 
 A job search workspace that runs on your own Mac. It finds jobs, writes a résumé for each one from facts you approved, fills the application form in Chrome, and keeps track of what happened. You read every form and press Submit yourself.
 
-> **Early preview. Not ready for everyday use.** A setup page now takes you from your own résumé to a checked one without editing files. Installing Studio still takes a few Terminal commands; an installer for people who don't code is the next thing being built. It has mostly been tested with made-up people, so read every page before you send it.
+> **Early preview.** It has mostly been tested with made-up people, so read every page before you send it. If something breaks or confuses you, [tell us](https://github.com/Susilkessav/jobsearch-studio/issues).
+
+## Install
+
+You don't need to code. Open **Terminal** (`⌘ Space`, type `Terminal`), paste this line and press Return:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/Susilkessav/jobsearch-studio/main/install.sh | bash
+```
+
+It takes a few minutes, asks for no password, and opens a setup page that starts from your own résumé. **[The guide with pictures](docs/INSTALL.md)** shows every step, how to update or uninstall, and what to do if it fails.
 
 ## Who it's for
 
 - People looking for **software, data and AI jobs in the US**. The skill list and role guides cover only those fields.
-- A **Mac**. Studio uses the Mac's Keychain, notifications and start-at-login.
+- A **Mac** with macOS 13.5 or newer. Studio uses the Mac's Keychain, notifications and start-at-login.
 
 It can't promise interviews. It saves typing and keeps your applications honest and in order.
 
@@ -60,32 +70,11 @@ Some of that code is still in the repository, switched off in [one place](apps/s
 
 ## Where your data goes
 
-Everything is kept on your Mac, and Studio answers only to your own computer. It leaves your Mac when:
-
-- **You fill a form.** The employer's site may receive what is typed before you press Submit.
-- **Studio looks for jobs.** It starts by itself: it reads public new-graduate job lists on GitHub, then the job boards of employers it finds there. Those sites see an ordinary request.
-- **You choose an online AI model.** It then receives the text you ask it to work on, including parts of your résumé. The default model runs on your Mac.
-
-Your facts, your answers and everything Studio makes are in `data/`. Git ignores that folder; keep it that way.
-
-## Start
-
-You need [Homebrew](https://brew.sh), Chrome and Node 24. The local AI model is a 9 GB download and is optional: without it, résumés use the facts' own wording.
-
-```sh
-brew install node@24 tectonic poppler
-npm ci
-npm run build
-npm run up
-```
-
-Then open [127.0.0.1:4328](http://127.0.0.1:4328). The setup page reads your résumé (PDF, Word or pasted text), lets you check every line, asks what forms ask, and shows a sample résumé made from your facts. You can also keep your own PDF exactly as it is. For AI rewording: `brew install ollama`, `brew services start ollama`, `ollama pull qwen3:14b`.
-
-**Only want to look around?** Run `npm run sample` before `npm run up`. It puts Jane Doe, who doesn't exist, in `data/kb`, the folder for your own facts. **Never send an application with the sample's facts.**
+Everything is kept on your Mac. There is no account and no Studio server. Something leaves your Mac when you fill an employer's form, when Studio looks for public job postings (it starts doing that by itself), and if you choose an online AI model. [The privacy page](docs/PRIVACY.md) lists who receives what.
 
 ## More
 
-[User guide](docs/USING-STUDIO.md) · [How it works](docs/SYSTEM.md) · [Rules for contributors and coding agents](AGENTS.md)
+[Install guide](docs/INSTALL.md) · [User guide](docs/USING-STUDIO.md) · [Privacy](docs/PRIVACY.md) · [How it works](docs/SYSTEM.md) · [Contribute or run it from the code](CONTRIBUTING.md)
 
 ## License
 

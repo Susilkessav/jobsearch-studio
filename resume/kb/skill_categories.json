@@ -242,6 +242,7 @@
     "on-call"
   ],
   "display": {
+    "r": "R", "scala": "Scala", "c++": "C++", "c#": "C#", "rust": "Rust", "dbt": "dbt", "dagster": "Dagster", "prefect": "Prefect", "fivetran": "Fivetran", "clickhouse": "ClickHouse", "weaviate": "Weaviate", "unity catalog": "Unity Catalog", "spark streaming": "Spark Streaming", "mysql": "MySQL", "ssis": "SSIS", "ssas": "SSAS", "azure data factory": "Azure Data Factory", "stream analytics": "Stream Analytics", "olap": "OLAP", "redshift": "Redshift", "bigquery": "BigQuery", "mongodb": "MongoDB", "redis": "Redis", "cassandra": "Cassandra", "nosql": "NoSQL", "aws glue": "AWS Glue", "gcp": "GCP", "bedrock": "Bedrock", "vertex ai": "Vertex AI", "terraform": "Terraform", "grafana": "Grafana", "prometheus": "Prometheus", "datadog": "Datadog", "opentelemetry": "OpenTelemetry", "pytorch": "PyTorch", "xgboost": "XGBoost", "mlflow": "MLflow", "vllm": "vLLM", "crewai": "CrewAI", "autogen": "AutoGen", "mcp": "MCP", "llm observability": "LLM observability", "django": "Django", "spring": "Spring", "grpc": "gRPC", "node.js": "Node.js", "jwt": "JWT", "rbac": "RBAC", "selenium": "Selenium", "looker": "Looker", "a/b testing": "A/B testing",
     "python": "Python",
     "sql": "SQL",
     "pl/sql": "PL/SQL",

@@ -1,0 +1,40 @@
+# The whole install on a Mac that has never seen Studio: Apple silicon and Intel, with only what macOS brings on PATH.
+name: Install on a fresh Mac
+on:
+  push:
+    paths: [install.sh, package-lock.json, ops/service.ts, .github/workflows/install.yml]
+  pull_request:
+    paths: [install.sh, package-lock.json, ops/service.ts, .github/workflows/install.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install
+        run: |
+          git archive --prefix=studio/ -o "$RUNNER_TEMP/studio.tgz" HEAD
+          env -i HOME="$HOME" USER="$USER" TMPDIR="$TMPDIR" PATH=/usr/bin:/bin:/usr/sbin:/sbin STUDIO_NO_OPEN=1 STUDIO_SOURCE="file://$RUNNER_TEMP/studio.tgz" /bin/bash < install.sh
+      - name: It answers, and the setup page is there
+        run: |
+          curl -fsS http://127.0.0.1:4328/health
+          curl -fsS http://127.0.0.1:4328/ | grep -q 'JobSearch Studio'
+      - name: Update, then uninstall and keep the data
+        run: |
+          echo mine > ~/JobSearchStudio/app/data/mine.txt
+          env -i HOME="$HOME" USER="$USER" TMPDIR="$TMPDIR" PATH=/usr/bin:/bin:/usr/sbin:/sbin STUDIO_NO_OPEN=1 STUDIO_SOURCE="file://$RUNNER_TEMP/studio.tgz" /bin/bash < install.sh
+          curl -fsS http://127.0.0.1:4328/health
+          grep mine ~/JobSearchStudio/app/data/mine.txt
+          echo | bash ~/JobSearchStudio/app/install.sh uninstall
+          grep mine ~/JobSearchStudio/saved-data/data/mine.txt
+          ! curl -fs -m 2 http://127.0.0.1:4328/health
+      - name: What went wrong
+        if: failure()
+        run: tail -60 ~/JobSearchStudio/install.log; tail -40 ~/JobSearchStudio/app/data/studio.log

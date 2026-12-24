@@ -566,7 +566,7 @@ async function refresh() {
     if (!BETA) void showTemplates(tab, state.match?.id).catch(() => {});
     learnUntil = state.learnUntil || null; // sent with the match
     await autoReceipt(tab).catch(() => {});
-  } catch (e) { say(e.message.includes('Failed to fetch') ? 'Dashboard not running. Start it with npm run up.' : e.message); if (/not paired/i.test(e.message)) showPair(); }
+  } catch (e) { say(e.message.includes('Failed to fetch') ? 'Studio is not running. Double-click Open Studio in the JobSearchStudio folder (or: npm run up).' : e.message); if (/not paired/i.test(e.message)) showPair(); }
 }
 
 // What kind of page the panel is beside: a job page (any site but LinkedIn and X), a LinkedIn profile, another LinkedIn
@@ -1673,7 +1673,10 @@ $('copyprofile').onclick = async () => {
 };
 
 function showPair() { $('pair').hidden = false; $('main').hidden = true; }
-$('savetoken').onclick = async () => { token = $('token').value.trim(); await chrome.storage.local.set({token}); $('pair').hidden = true; $('main').hidden = false; refresh(); };
+$('savetoken').onclick = async () => { token = $('token').value.trim(); await chrome.storage.local.set({token}); $('pair').hidden = true; $('main').hidden = false; refresh();
+  // The background says it is here once a minute; the setup page is waiting for its tick now.
+  const jobSitePermission = await chrome.permissions.contains({origins: ['https://*/*']}).catch(() => false);
+  await api('/extension/heartbeat', {version: chrome.runtime.getManifest().version, jobSitePermission}).catch(() => {}); };
 $('tpljob').onchange = () => renderTemplate(true); $('tplkind').onchange = () => renderTemplate(false); $('tpllen').onchange = () => renderTemplate(false);
 $('tplfill').onclick = () => fillTemplate().catch(e => { $('tplmsg').textContent = e.message; }); $('tplcopy').onclick = async () => { $('tplmsg').textContent = await copyText(($('tplsubject').hidden || !$('tplsubject').value ? '' : `Subject: ${$('tplsubject').value}\n\n`) + $('tpltext').value) ? 'Copied. Paste it, send it yourself, then press I sent it.' : 'Copy failed: select the text and copy it yourself.'; }; $('tplfirst').oninput = () => renderTemplate(false); $('tplwrite').onclick = () => void writeTemplates(); $('tplsent').onclick = () => sentTemplate().catch(e => { $('tplmsg').textContent = e.message; });
 $('stopwait').onclick = () => endWait(); $('allowall').onclick = async () => { if (await chrome.permissions.request({origins: ['https://*/*']})) { $('allowall').hidden = true; say('Auto-apply can now open your queued jobs while you are away.'); } }; $('fill').onclick = () => fillAll().catch(e => say(e.message)); $('allowframe').onclick = async () => { if (await chrome.permissions.request({origins: frameNeed})) { $('allowframe').hidden = true; await fillAll(); } else say('Not allowed, so the embedded form can\'t be read. You can still fill it yourself.'); }; $('emailcode').onclick = async () => { $('emailcode').disabled = true; try { const tab = await activeTab(), j = job(); if (await sitePermission(tab.url)) { const free = j && await take(j, tab.url); try { await emailCode(tab); } finally { await free?.(); } } } catch (e) { say(e.message); } finally { $('emailcode').disabled = false; } }; $('snapshot').onclick = snapshot; $('sample').onclick = saveSample; $('refresh').onclick = refresh; $('receipt').onclick = receipt; $('edits').onclick = rememberEdits;

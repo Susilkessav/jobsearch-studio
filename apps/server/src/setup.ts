@@ -6,8 +6,8 @@ import {createHash} from 'node:crypto';
 import {execFile} from 'node:child_process';
 import {cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-import {totalmem, tmpdir} from 'node:os';
-import {join} from 'node:path';
+import {homedir, totalmem, tmpdir} from 'node:os';
+import {join, resolve} from 'node:path';
 import {promisify} from 'node:util';
 import type {Store} from './store.ts';
 import {KB, kbJson, ROOT} from './studio.ts';
@@ -251,7 +251,7 @@ export function setupRoutes(app: FastifyInstance, store: Store) {
     return {steps: STEPS, done: STEPS.filter(k => s.done.includes(k) || k === 'chrome' && !!loaded), entered, facts: s.proposal || facts, proposed: !!s.proposal, version: factsVersion(),
       fields: FIELDS.map(f => ({...f, value: at(p, f.path) ?? null})), suggested: suggested(s.read), families: FAMILIES,
       ai: {gb, recommend: gb >= 16 ? 'mac' : 'online', running: !!tags, ready: !!tags?.models?.some((m: any) => m.name === MODEL), pull, key: !!models.key(), level: modelSettings(store).level},
-      extension: loaded, own: own && {name: own.name, pages: own.pages}, looks: LOOKS.map(k => ({look: k, ...(existsSync(shot(k)) ? s.checked[k] : {}), stale: s.checked[k] && s.checked[k].facts !== factsVersion()}))};
+      extension: loaded, folder: resolve('extension').replace(homedir(), '~'), own: own && {name: own.name, pages: own.pages}, looks: LOOKS.map(k => ({look: k, ...(existsSync(shot(k)) ? s.checked[k] : {}), stale: s.checked[k] && s.checked[k].facts !== factsVersion()}))};
   });
   app.post('/api/v1/setup/read', {bodyLimit: BIG, schema: {body: FILE}}, async req => {
     const b = req.body as {file?: string; text?: string}, r = b.file ? await fromFile(Buffer.from(b.file, 'base64')) : b.text?.trim() ? readResume(b.text) : fail('Choose a file or paste the text.');

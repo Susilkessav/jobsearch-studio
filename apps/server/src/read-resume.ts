@@ -48,10 +48,12 @@ function takeDates(s: string): [string, string] {
   return ['', s];
 }
 // A place ends in a state's code or name or a country; "Webmaster, Animal Shelter" doesn't.
-const REGION = `(?:[A-Z]{2}|USA|U\\.S\\.|${('Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming|'
-  + 'United States|India|Canada|Mexico|Brazil|United Kingdom|England|Scotland|Ireland|Germany|France|Spain|Portugal|Italy|Netherlands|Belgium|Switzerland|Austria|Sweden|Norway|Denmark|Finland|Poland|Ukraine|Israel|Turkey|Egypt|Nigeria|Kenya|Ghana|South Africa|Pakistan|Bangladesh|Nepal|Sri Lanka|China|Taiwan|Japan|South Korea|Singapore|Malaysia|Vietnam|Philippines|Indonesia|Australia|New Zealand|Colombia|Argentina|Chile|Peru')})`;
-const PLACE = new RegExp(`(?:^|[\\s,|(–—-])((?:[A-Z][\\w.'’-]+ ){0,2}[A-Z][\\w.'’-]+, (?:[A-Z][\\w ]+, )?${REGION}|Remote)\\)?\\s*$`);
+const STATE = '(?:[A-Z]{2}|Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming)';
+const COUNTRY = '(?:USA|U\\.S\\.|United States|India|Canada|Mexico|Brazil|United Kingdom|England|Scotland|Ireland|Germany|France|Spain|Portugal|Italy|Netherlands|Belgium|Switzerland|Austria|Sweden|Norway|Denmark|Finland|Poland|Ukraine|Israel|Turkey|Egypt|Nigeria|Kenya|Ghana|South Africa|Pakistan|Bangladesh|Nepal|Sri Lanka|China|Taiwan|Japan|South Korea|Singapore|Malaysia|Vietnam|Philippines|Indonesia|Australia|New Zealand|Colombia|Argentina|Chile|Peru)';
+// City, state, country; or two of them. "Northwind Traders, Austin, TX" is a company and then a place.
+const PLACE = new RegExp(`(?:^|[\\s,|(–—-])((?:[A-Z][\\w.'’-]+ ){0,2}[A-Z][\\w.'’-]+, (?:${STATE}(?:, ${COUNTRY})?|(?:[A-Z][\\w ]+, )?${COUNTRY})|Remote)\\)?\\s*$`);
 const TITLE = /\b(engineer|developer|programmer|analyst|scientist|manager|director|intern|internship|co-?op|coordinator|specialist|teacher|tutor|assistant|associate|consultant|designer|administrator|architect|technician|lead|officer|representative|supervisor|researcher|fellow|instructor|clerk|nurse|accountant|editor|writer|president|founder|owner|head|trainee|apprentice|volunteer|mentor|advisor|strategist|operator|professor|lecturer|webmaster|cashier|server|driver|captain)s?\b/i;
+const SCHOOL = /\b(university|college|institute|school|academy|polytechnic|universit\w+)\b/i;
 const BULLET = /^\s*(?:[•●▪◦‣∙·○■□➢►»❖✓*§\uf0b7\uf0a7\u25aa]|[-–—](?=\s))\s*/;
 const clean = (s: string) => s.replace(/[\u200b\ufeff]/g, '').replace(/\s+/g, ' ').replace(/^[\s,|–—•-]+|[\s,|–—•-]+$/g, '').trim();
 const words = (s: string) => s.split(/\s+/).filter(w => /[A-Za-z]/.test(w)).length;
@@ -85,7 +87,11 @@ function parts(head: string[]) {
     const cells = left.split(/\s{3,}|\t|\s+[|•·]\s+/).map(c => c.trim()).filter(Boolean);
     for (const c of cells) {
       const m = PLACE.exec(c); let t = c;
-      if (m && !location) { location = m[1]; t = c.slice(0, m.index); }
+      if (m && !location) {
+        // "University of Example, Austin, United States": a name that would be cut short keeps its next word.
+        const cut = /\b(?:of|at|the|and|for|&)$/i.test(c.slice(0, m.index).trim()) || SCHOOL.test(m[1].split(',')[0]), at = cut ? m[1].slice(m[1].indexOf(',') + 1).trim() : m[1];
+        if (!cut || PLACE.test(at)) { location = at; t = c.slice(0, c.lastIndexOf(at)); }
+      }
       if (clean(t)) rest.push(clean(t));
     }
   }
@@ -127,7 +133,7 @@ export function readResume(source: string): Read {
     return {name, dates, repo: repo ? (/^https?:/.test(repo) ? repo : `https://${repo}`) : '', lines: e.lines.map(text => ({text: clean(text)})).filter(x => x.text)};
   }).filter(p => p.name);
 
-  const SCHOOL = /\b(university|college|institute|school|academy|polytechnic|universit\w+)\b/i, DEGREE = /\b(bachelor|master|doctor|associate|diploma|ph\.?\s?d|mba|b\.?\s?(?:s|a|sc|tech|e|eng|com)\b|m\.?\s?(?:s|a|sc|tech|eng)\b|minor|major|certificate)/i;
+  const DEGREE = /\b(bachelor|master|doctor|associate|diploma|ph\.?\s?d|mba|b\.?\s?(?:s|a|sc|tech|e|eng|com)\b|m\.?\s?(?:s|a|sc|tech|eng)\b|minor|major|certificate)/i;
   const education: School[] = [];
   for (const raw of sec.education) {
     const text = raw.replace(BULLET, '').trim(); if (!text || /^(gpa|relevant|coursework|honou?rs|dean|thesis|activities|awards?)\b/i.test(text)) continue;

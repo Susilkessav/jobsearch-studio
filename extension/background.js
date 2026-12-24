@@ -169,7 +169,7 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
     const {token} = await chrome.storage.local.get('token'); if (!token) return reply({error: 'Pair the extension first (open the side panel).'});
     const r = await fetch(API + p, {method: 'POST', headers: {'x-studio-token': token, 'content-type': 'application/json'}, body: JSON.stringify(m.body || {})});
     const d = await r.json().catch(() => ({})); reply(r.ok ? d : {error: d.error || d.message || `Dashboard error ${r.status}`});
-  })().catch(e => reply({error: /fetch/i.test(e.message) ? 'The dashboard is not running (npm run up).' : e.message}));
+  })().catch(e => reply({error: /fetch/i.test(e.message) ? 'Studio is not running. Double-click Open Studio in the JobSearchStudio folder (or: npm run up).' : e.message}));
   return true;
 });
 chrome.commands?.onCommand.addListener(async c => {

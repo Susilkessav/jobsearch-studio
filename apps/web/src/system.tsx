@@ -32,7 +32,7 @@ function SystemStatus() {
         {s.gmail.error && ` · ${s.gmail.error}`} · {s.gmail.unknown} email(s) not known whether sent · <a href="#people">Open People</a></SettingRow>}
       <SettingRow name="Sources and imports">{s.sources.total} employer board(s){s.sources.paused ? ` · ${s.sources.paused} paused` : ''} · last successful read {when(s.sources.lastSuccess)} · {s.importsFailed} failed import(s)</SettingRow>
       <SettingRow name="Writing and exports">{s.model.running ? s.model.running.label : 'Model queue idle'} · {s.model.waiting.length} queued · {s.pendingReceiptExports} receipt export(s) pending</SettingRow>
-      <SettingRow name="Compiler">{s.missingTools.length ? `Missing ${s.missingTools.join(', ')}. Run npm run doctor.` : 'Tectonic and Poppler tools found'}</SettingRow>
+      <SettingRow name="Compiler">{s.missingTools.length ? `Missing ${s.missingTools.join(', ')}. Install Studio again: the line in its README gets them.` : 'Tectonic and Poppler tools found'}</SettingRow>
       <SettingRow name="Last local backup">{s.lastBackup || 'No backup found'} · <code>npm run backup</code></SettingRow>
       <h3>Recent activity</h3>
       {s.recent?.length ? s.recent.map((r: any, i: number) => <Row key={i} title={r.job ? <a href={`#application/${r.jobId}`}>{r.job}</a> : 'A job'} say={r.what}><time>{when(r.at)}</time></Row>) : <p>Nothing yet</p>}

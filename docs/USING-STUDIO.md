@@ -46,7 +46,16 @@ Work authorization, sponsorship, demographics and salary are never guessed. Stud
 
 ### 1. Install
 
-Follow [Start](../README.md#start). `npm run doctor` says what is missing. Studio opens at [127.0.0.1:4328](http://127.0.0.1:4328), only on your own Mac.
+[The install guide](INSTALL.md) has a picture for each step, and how to update and uninstall. Studio opens at [127.0.0.1:4328](http://127.0.0.1:4328), only on your own Mac.
+
+The commands on this page are optional. To use them after the installer, open Terminal and paste these first:
+
+```sh
+cd ~/JobSearchStudio/app
+export PATH="$HOME/JobSearchStudio/tools/env/bin:$PATH"
+```
+
+`npm run doctor` says what is missing or not working.
 
 ### 2. Fill in the setup page
 
@@ -71,10 +80,7 @@ A résumé with two columns, or headings that are pictures, may be read wrongly.
 
 ### 3. Connect Chrome
 
-1. Open `chrome://extensions` and turn on **Developer mode**.
-2. Choose **Load unpacked** and pick the [extension](../extension) folder.
-3. In Studio, open **Settings → Profile & answers → Chrome extension setup** and copy the token.
-4. Open the extension's side panel, paste the token and press **Pair**.
+The setup page's **Chrome** step shows the folder and the code to paste. [With pictures](INSTALL.md#3-connect-chrome).
 
 ### Use your own history: the files
 
@@ -100,7 +106,7 @@ In `profile.json`, these decide which jobs fit you. One you leave out never coun
 
 ### Start at login (optional)
 
-`npm run service install` starts Studio when you log in. `npm run service status` and `npm run service uninstall` do what they say. Its log is `data/studio.log`.
+The installer sets this up. From the code, `npm run service install` starts Studio when you log in. `npm run service status` and `npm run service uninstall` do what they say. Its log is `data/studio.log`.
 
 ## Back up and restore
 
