@@ -8,7 +8,7 @@
 
 1. **Find a job.** Press **Import a job** and paste its link, or follow an employer's board under **Settings → Sources**.
 2. **Check the fit.** Open the job. **Fit** compares each requirement with your facts. A gap stays a gap: add a fact only if you did the work.
-3. **Get a résumé.** Press **Prepare**. Read the PDF, not only the text, then approve it. If you edit it later, it is checked again.
+3. **Get a résumé.** Press **Apply** on the job, or **Write a résumé anyway** if the fit check says SKIP. Read the PDF, not only the text, then approve it. If you edit it later, it is checked again.
 4. **Fill the form.** Open the application in Chrome and press **Fill this form** in the side panel. Studio attaches the approved résumé, fills what it knows and lists what it doesn't.
 5. **Check and submit.** Read every field on the page. Then press the site's own Submit button.
 6. **Keep track.** On the confirmation page, press **Save this confirmation page**. When an employer replies, change the stage on the job yourself.

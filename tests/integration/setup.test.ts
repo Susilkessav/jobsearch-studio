@@ -42,6 +42,16 @@ test('reads two layouts: marks and columns, or neither', () => {
   for (const [r, src] of [[a, text('spaced')], [b, text('plain')]] as const) for (const l of [...r.jobs, ...r.projects].flatMap(e => e.lines)) assert.ok(flat(src).includes(l.text), l.text);
 });
 
+test('reads the layouts people use: a side column, Google Docs, and one job cut in two', async () => {
+  // A side column comes first in the text, so "Contact" isn't the name.
+  const side: Read = m.readResume('CONTACT\n(555) 010-0199\njordan.sample@example.com\nColumbus, OH\nSKILLS\nPython\nEDUCATION\nB.S. Computer Science\nExample State University\nJORDAN SAMPLE\nWORK EXPERIENCE\nAnalyst\nContoso | June 2023 - Present\n• Kept the books.');
+  assert.deepEqual([side.person.first, side.person.last, side.person.location, side.jobs[0].employer], ['Jordan', 'Sample', 'Columbus, OH', 'Contoso']);
+  const docs: Read = m.readResume('Jordan Sample\nColumbus, OH 43004\n(555) 010-0199\njordan.sample@example.com\nEXPERIENCE\nFabrikam Insurance, Columbus — Software Engineer\nJUNE 2023 - PRESENT\n● Kept the books.');
+  assert.deepEqual([docs.person.phone, docs.person.location, docs.jobs[0].employer, docs.jobs[0].title, docs.jobs[0].location], ['(555) 010-0199', 'Columbus, OH', 'Fabrikam Insurance', 'Software Engineer', 'Columbus']);
+  const job = {employer: 'Contoso', title: 'Intern', dates: '2022', location: '', lines: []}, of = (jobs: object[]) => m.understood({...docs, jobs});
+  assert.ok(of([job]) > of([{...job, dates: ''}, {...job, title: ''}]), 'one whole job beats the same job cut in two');
+});
+
 test('an empty Studio opens, and says nothing about you', async () => {
   const s = (await api('GET', '/setup')).body;
   assert.equal(s.entered, false); assert.deepEqual(s.done, []);
@@ -115,4 +125,9 @@ test('your own PDF goes to a job byte for byte, and still needs your approval', 
   assert.ok(readFileSync(join(home, 'main.pdf')).equals(mine));
   rmSync(join(process.env.STUDIO_KB!, 'own'), {recursive: true});
   assert.equal((await m.gates(join(home, 'main.tex'), join(home, 'jd.txt'), false)).ok, false, 'your PDF is gone: say so, never send something else');
+});
+
+test('a PDF in two columns is read in the order it was written', async () => { // last: a reading adds to the facts
+  const r = await api('POST', '/setup/read', {name: 'r.pdf', file: readFileSync('tests/fixtures/resumes/two-columns.pdf').toString('base64')});
+  assert.deepEqual([r.code, r.body.jobs, r.body.lines], [200, 2, 5], JSON.stringify(r.body));
 });

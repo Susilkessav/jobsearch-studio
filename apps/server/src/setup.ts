@@ -178,15 +178,15 @@ const setState = (change: Partial<State>) => put(join(KB, 'setup.json'), {...sta
 const did = (...steps: string[]) => setState({done: [...new Set([...state().done, ...steps])]});
 
 const kindOf = (b: Buffer) => b.subarray(0, 5).toString() === '%PDF-' ? 'pdf' : b.subarray(0, 2).toString() === 'PK' ? 'docx' : b.subarray(0, 4).toString('hex') === 'd0cf11e0' ? 'doc' : b.subarray(0, 5).toString() === '{\\rtf' ? 'rtf' : null;
-// A file's text by the tools already on the Mac. A PDF is read two ways (as printed, and in reading order), since a page
-// in two columns only makes sense in the second; the one Studio understood more of wins.
+// A file's text by the tools already on the Mac. A PDF is read three ways (as printed, in reading order, and in the order
+// it was written), since a page in columns only makes sense in some; the one Studio understood most of wins.
 async function fromFile(b: Buffer): Promise<Read> {
   const kind = kindOf(b) || fail('Studio reads PDF, Word and RTF files. For anything else, paste the text.', 415);
   const dir = mkdtempSync(join(tmpdir(), 'studio-read-')), file = join(dir, `resume.${kind}`);
   try {
     writeFileSync(file, b, {mode: 0o600});
     const opts = {timeout: 30000, maxBuffer: 8e6};
-    const texts = await Promise.all(kind === 'pdf' ? [['-layout'], []].map(a => run('pdftotext', [...a, file, '-'], opts)) : [run('textutil', ['-convert', 'txt', '-stdout', file], opts)])
+    const texts = await Promise.all(kind === 'pdf' ? [['-layout'], [], ['-raw']].map(a => run('pdftotext', [...a, file, '-'], opts)) : [run('textutil', ['-convert', 'txt', '-stdout', file], opts)])
       .catch(() => fail('Studio couldn’t open that file. Is it password-protected? You can paste the text instead.', 422));
     if (!texts.some(t => t.stdout.trim().length > 100)) fail('That file has no text in it: it may be a scan or a picture. Paste the text instead.', 422);
     return texts.map(t => readResume(t.stdout)).sort((x, y) => understood(y) - understood(x))[0];

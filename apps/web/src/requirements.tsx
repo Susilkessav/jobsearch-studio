@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from 'react';
+import {BETA} from './beta.ts';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
 
@@ -64,7 +65,7 @@ function Sponsorship({jobId}: {jobId: string}) {
   const [d, setD] = useState<any>(null);
   useEffect(() => { void fetch(`/api/v1/jobs/${jobId}/sponsorship`).then(x => x.json()).then(setD).catch(() => null); }, [jobId]);
   if (!d) return null;
-  if (!d.loaded) return <p className="provenance">Sponsorship history: not loaded yet. Download the Labor Department's LCA file into data/lca/ and run npm run sponsors.</p>;
+  if (!d.loaded) return BETA ? null : <p className="provenance">Sponsorship history: not loaded yet. Download the Labor Department's LCA file into data/lca/ and run npm run sponsors.</p>;
   const s = d.sponsor, money = (n: number | null) => n ? ` ${'$'}${Math.round(n / 1000)}k` : '';
   const span = d.loaded.quarters.join(', ');
   if (!s?.found) return <p className="provenance">Sponsorship history ({span}): no H-1B filings under this employer's name in those months. Check the posting or ask before applying.</p>;

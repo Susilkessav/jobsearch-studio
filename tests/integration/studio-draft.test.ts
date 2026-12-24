@@ -60,6 +60,6 @@ test('Studio draft: optional written questions are drafted on click and automati
     assert.equal(s.statusCode, 400, 'a sensitive question never goes to the model'); assert.equal(prompts.length, 3);
     process.env.OLLAMA_URL = 'http://127.0.0.1:9';
     const failed = (await app.inject({method:'POST', url:`/api/v1/jobs/${jobId}/application/draft`, payload:{id:INTEREST_ID}})).json();
-    assert.match(failed.note, /offline/);
+    assert.match(failed.note, /No AI model is running/);
   } finally { srv.close(); await app.close(); db.close(); delete process.env.OLLAMA_URL; }
 });

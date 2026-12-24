@@ -160,7 +160,8 @@ const sentCopy = (me: Posting, sent: ReturnType<typeof sentPostings>, openings: 
 const copySay = (c: {open: boolean}) => c.open ? 'another listing of this posting is still awaiting confirmation' : 'another listing of this posting was already submitted';
 // Prepare a job (resume draft, form read, Auto-apply queue, company brief) after every APPLY triage ('auto'), or only
 // when you ask for that job ('ask': what a fresh start switches to, so drafts stop piling up).
-export const autoPrepare = (store: Store): boolean => (setting(store, 'prepare') || 'auto') === 'auto';
+// A new person's Studio reads hundreds of public postings on its first day: a résumé is drafted when they ask for one.
+export const autoPrepare = (store: Store): boolean => (setting(store, 'prepare') || (beta() ? 'ask' : 'auto')) === 'auto';
 // Applications per company: at most this many in 30 days (submitted, or scheduled/running/trial-filled), 0 = no limit.
 // More looks unfocused to a recruiter; "Apply anyway" on a job lets it through.
 export const companyCap = (store: Store): number => setting(store, 'company_cap') ?? 2;
@@ -200,7 +201,7 @@ const limitReason = (l: ReturnType<typeof companyLoad>) => `${LIMIT_REASON} you 
 const DAY = 86400000;
 // 10–12 hours after you reached out, at a random minute, so applications don't all land at once.
 export const dueAfterOutreach = (at: number, rnd = Math.random) => at + 10 * H + Math.floor(rnd() * 2 * H);
-const TRIAGE_SKIP = 'Triage says SKIP: review the job before running it.';
+const TRIAGE_SKIP = 'The fit check says SKIP: review the job before running it.';
 const latestVerdict = (store: Store, jobId: string) => (store.db.prepare(
   "SELECT json_extract(details_json,'$.verdict') verdict FROM job_events WHERE job_id=? AND kind='triage' ORDER BY rowid DESC LIMIT 1"
 ).get(jobId) as {verdict: string} | undefined)?.verdict;

@@ -69,7 +69,7 @@ The last step, **Practice**, shows what Studio would put on a made-up form.
 ## 4. Your first application
 
 1. Press **Import a job** and paste a job's link.
-2. Open the job and press **Prepare**. Read the PDF, then approve it.
+2. The job opens. Press **Apply**, and Studio writes a résumé for it. If the fit check says **SKIP** and you want the job anyway, press **Write a résumé anyway**. Read the PDF, then press **Approve resume**.
 3. Open the application form in Chrome and press **Fill this form** in the side panel.
 4. Read every field. Press the site's own Submit button yourself. Studio never does.
 

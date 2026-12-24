@@ -72,7 +72,7 @@ test('preparation summaries follow a later fit check instead of the original bat
     const id = store.jobs()[0].id;
     store.event(id, 'triage', {verdict: 'SKIP'});
     const [r] = await statusOf(app, store, [{job_id: id, d: JSON.stringify({batch: 'original', verdict: 'APPLY'})}]);
-    assert.deepEqual([r.verdict, r.status, r.why], ['SKIP', 'skipped', ['Triage says SKIP']]);
+    assert.deepEqual([r.verdict, r.status, r.why], ['SKIP', 'skipped', ['The fit check says SKIP']]);
   } finally { await app.close(); db.close(); }
 });
 

@@ -1411,7 +1411,7 @@ function renderReview() {
       ${written(r) ? `<div class="row"><button class="small" data-draft="${esc(r.id)}">✦ Studio draft</button></div>` : ''}
       ${r.eeo ? `<div class="row"><button class="small" data-decline="${esc(r.id)}">Decline to self-identify</button></div>` : ''}
     </li>`).join('')}</ul>
-    <div class="row"><button class="primary" id="fillmore" ${open.every(r => r.slot === 'signature') ? 'hidden' : ''}>Fill these</button>${open.some(r => r.status === 'ask' && !r.sensitive) ? '<button id="suggest">Suggest from my KB</button>' : ''}${sheetMode ? `<a href="${DASH}/#application/${esc(jobId)}/answers" target="_blank">Answer in Studio ↗</a>` : ''}</div>`;
+    <div class="row"><button class="primary" id="fillmore" ${open.every(r => r.slot === 'signature') ? 'hidden' : ''}>Fill these</button>${open.some(r => r.status === 'ask' && !r.sensitive) ? '<button id="suggest">Suggest from my facts</button>' : ''}${sheetMode ? `<a href="${DASH}/#application/${esc(jobId)}/answers" target="_blank">Answer in Studio ↗</a>` : ''}</div>`;
   for (const b of document.querySelectorAll('[data-decline]')) b.onclick = () => {
     const r = rows.find(x => x.id === b.dataset.decline), el = document.querySelector(`[data-id="${CSS.escape(r.id)}"]`);
     const opt = (r.options || []).find(o => /decline|prefer not|don.t wish|not to (say|disclose|answer|self)|choose not/i.test(o));

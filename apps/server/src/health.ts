@@ -43,14 +43,15 @@ function runBackup(): Promise<{ok: boolean; error?: string}> {
 }
 
 // What Today should say, or null.
-export function healthNotice(store: Store, now = Date.now(), disk = () => statfsSync(ROOT)) {
+export function healthNotice(store: Store, now = Date.now(), disk = () => statfsSync(ROOT), up = process.uptime()) {
   const out: string[] = [];
   try {
-    const d = disk(), free = d.bavail * d.bsize, total = d.blocks * d.bsize;
-    if (free < 20e9 || free / total < 0.1) out.push(`The disk has ${(free / 1e9).toFixed(0)} GB free (${Math.round(100 * (1 - free / total))}% full); each backup takes about 1 GB.`);
+    const d = disk(), free = d.bavail * d.bsize;
+    if (free < 5e9) out.push(`This Mac has ${(free / 1e9).toFixed(0)} GB free. Studio needs room for its daily backups.`); // 5 GB: what the installer asks for
   } catch { /* no disk figures: nothing to say */ }
   const last = latestBackupAt();
-  if (!last || now - last > 36 * HOUR) out.push(last ? `No backup since ${new Date(last).toLocaleString()}.` : 'No backup yet.');
+  // The first backup comes within an hour or so of the first start: a new Studio isn't in trouble yet.
+  if (last ? now - last > 36 * HOUR : up > 2 * 3600) out.push(last ? `No backup since ${new Date(last).toLocaleString()}.` : 'No backup yet.');
   const b = setting(store, 'backup_last');
   if (b && !b.ok && (!last || b.at > last)) out.push(`The last automatic backup failed: ${b.error}`);
   const stuck = store.db.prepare("SELECT count(*) n, min(due_at) oldest FROM tasks WHERE state='queued' AND due_at<?").get(now - 6 * HOUR) as {n: number; oldest: number | null};

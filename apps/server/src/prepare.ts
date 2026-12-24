@@ -79,7 +79,7 @@ export async function statusOf(app: FastifyInstance, store: Store, rows: {job_id
     const verdict = latest(r.job_id, 'triage')?.verdict || b.verdict || null;
     const base = {jobId: r.job_id, company: j?.company || '?', title: j?.title || '?', verdict};
     if (b.error || !/^APPLY/.test(verdict || '')) {
-      jobs.push({...base, status: 'skipped', steps: {resume: '', questions: [], cover: ''}, why: [b.error || `Triage says ${verdict}`]});
+      jobs.push({...base, status: 'skipped', steps: {resume: '', questions: [], cover: ''}, why: [b.error || `The fit check says ${verdict}`]});
       continue;
     }
     const task = db.prepare("SELECT state, last_error_json e FROM tasks WHERE kind='tailor' AND entity_id=? ORDER BY created_at DESC LIMIT 1").get(r.job_id) as {state: string; e: string | null} | undefined;

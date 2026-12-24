@@ -1263,7 +1263,7 @@ async function writeAnswers(rows: Resolved[], asks: {id: string; question: strin
     const reason = String(error);
     const note = /queue|busy|capacity/i.test(reason) ? 'Model queue busy. Try again shortly.'
       : /timeout|timed out|abort/i.test(reason) ? 'Ollama timed out. Try again.'
-      : /fetch failed|refused|offline|connect/i.test(reason) ? 'Ollama offline. Check the local model service.'
+      : /fetch failed|refused|offline|connect/i.test(reason) ? 'No AI model is running. Write this one yourself, or set one up under Settings → Setup.'
       : 'The model returned an unreadable response. Try again.';
     for (const r of rows) if (asks.some(q => q.id === r.id)) r.note = note;
     return;

@@ -1,0 +1,19 @@
+name: Something stopped me
+description: An error, a step that didn't work, or anything confusing
+body:
+  - type: markdown
+    attributes:
+      value: "**Everyone can read this.** Leave out your résumé, your answers, and pictures that show your name, email, phone or address."
+  - type: textarea
+    id: what
+    attributes:
+      label: What were you doing, and what happened?
+      description: The step you were on, and the words on the screen.
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Your Mac
+      description: "Apple menu → About This Mac: the chip and the macOS version."
+      placeholder: Apple M2, macOS 15.6

@@ -1,4 +1,5 @@
 import React, {useEffect, useRef, useState} from 'react';
+import {BETA} from './beta.ts';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
 import {taskAction, taskHref, taskStatus, type Task} from './tasks.tsx';
@@ -103,7 +104,7 @@ export function ImportBox({onImported, openJob, close}: {onImported: () => void;
       <button className="primary submit" disabled={busy}>{busy ? 'Queuing…' : 'Import job'}</button>
       <button type="button" className="text-button" onClick={() => setPaste(false)}>Back to links</button>
     </form>}
-    <button type="button" className="text-button" disabled={busy} onClick={() => void importTsenta(1)}>
+    {!BETA && <><button type="button" className="text-button" disabled={busy} onClick={() => void importTsenta(1)}>
       Import recent Tsenta matches
     </button>
     {tsentaNextPage !== null && <button type="button" className="text-button" disabled={busy}
@@ -114,7 +115,7 @@ export function ImportBox({onImported, openJob, close}: {onImported: () => void;
         the <a href="https://tsenta.com/agents#by-hand" target="_blank" rel="noreferrer">two Tsenta verification requests</a>.
         In macOS Keychain Access, create a password item named <code>jobsearch-studio-app.tsenta</code>.
         Use the client ID as the account name and the refresh token as the password.</p>
-    </details>
+    </details></>}
     {tsentaStatus && <p role="status">{tsentaStatus}</p>}
     {connection && <p role="status">{connection}</p>}
     {failedLinks.length > 0 && <ul>{failedLinks.map(f => <li key={f.url}>{f.url} · {f.error}</li>)}</ul>}

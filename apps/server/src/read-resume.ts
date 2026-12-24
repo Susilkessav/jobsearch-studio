@@ -17,7 +17,8 @@ const {skillsIn, SKILL_DICT} = requireCjs('../../../resume/kb/skill_dict.js') as
 const SHOWN = Object.entries(requireCjs('../../../resume/kb/skill_categories.json').display as Record<string, string>);
 // One item of a Skills list, by the name the list or the page uses ("Excel" alone is a verb in a sentence, not here).
 export const skillNamed = (t: string) => { const w = t.trim().toLowerCase(); return w in SKILL_DICT ? w : SHOWN.find(([, n]) => n.toLowerCase() === w)?.[0] ?? [...skillsIn(t)][0]; };
-const HEADS: [keyof Omit<Read, 'person' | 'unknown' | 'left'> | 'skip', RegExp][] = [
+const HEADS: [keyof Omit<Read, 'person' | 'unknown' | 'left'> | 'skip' | 'top', RegExp][] = [
+  ['top', /^((contact|personal)( (info|information|details|me))?)$/], // a side column's own heading, not a name
   ['jobs', /^((work|professional|relevant|industry|research|teaching|volunteer|leadership|other|additional) )*(experiences?|employment( history)?|work history|career history|internships?|volunteering|volunteer work)( (and|&) (leadership|volunteering|internships?|employment))?$/],
   ['projects', /^((personal|academic|selected|key|technical|side|notable|course|relevant) )*(projects?)( experience| work)?$/],
   ['education', /^(education|academic background|academics?)( (and|&) (training|certifications?|honou?rs|awards))?$/],
@@ -99,7 +100,7 @@ function parts(head: string[]) {
 }
 
 export function readResume(source: string): Read {
-  const lines = source.replace(/\r/g, '').replace(/\f/g, '\n').split('\n'), sec: Record<string, string[]> = {top: [], jobs: [], projects: [], education: [], certifications: [], skills: [], skip: []};
+  const lines = source.replace(/\r/g, '').replace(/[\f\v\u2028\u2029]/g, '\n').split('\n'), sec: Record<string, string[]> = {top: [], jobs: [], projects: [], education: [], certifications: [], skills: [], skip: []};
   const volunteer = new Set<string>(); let at = 'top', unpaid = false; const left: string[] = [];
   for (const l of lines) {
     const h = headOf(l.trim());
@@ -108,17 +109,23 @@ export function readResume(source: string): Read {
   }
   const top = sec.top.join('\n'), all = lines.join('\n'), find = (re: RegExp, t = top) => (re.exec(t) || re.exec(all) || [])[0] || '';
   const link = (re: RegExp) => { const u = find(re).replace(/[.,;)]+$/, ''); return u ? (/^https?:/i.test(u) ? u : `https://${u}`) : ''; };
-  const name = sec.top.map(l => clean(l.trim().split(/\s{3,}|[|•]/)[0])).find(l => l && !/[@\d/]|resume|curriculum/i.test(l) && l.split(' ').length <= 5) || '';
-  const n = (name === name.toUpperCase() ? name.toLowerCase().replace(/(^|[\s'’-])\p{L}/gu, c => c.toUpperCase()) : name).split(' ').filter(Boolean);
   const email = find(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/), linkedin = link(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[\w%-]+/i), github = link(/(?:https?:\/\/)?(?:www\.)?github\.com\/[\w-]+/i);
+  // The name is the first line, unless a side column comes first: then the line that shares a word with the email address.
+  const names = (ls: string[]) => ls.map(l => clean(l.trim().split(/\s{3,}|[|•]/)[0])).filter(l => l && !/[@\d/]|resume|curriculum/i.test(l) && l.split(' ').length <= 5 && !PLACE.test(l));
+  const box = email.split('@')[0].toLowerCase(), mine = (l: string) => l.includes(' ') && l.toLowerCase().split(' ').some(w => w.length > 2 && box.includes(w));
+  const name = names(sec.top).find(mine) || names(sec.top)[0] || names(lines).find(mine) || '';
+  const n = (name === name.toUpperCase() ? name.toLowerCase().replace(/(^|[\s'’-])\p{L}/gu, c => c.toUpperCase()) : name).split(' ').filter(Boolean);
   const site = (top.match(/(?:https?:\/\/)?(?:www\.)?[\w-]+(?:\.[\w-]+)*\.(?:com|io|dev|me|net|org|ai|co|app)(?:\/[\w./-]*)?/gi) || []).find(u => !/linkedin|github\.com/i.test(u) && !email.includes(u.replace(/^www\./, '')));
-  const place = sec.top.flatMap(l => l.split(/\s{3,}|[|•·]/)).map(c => PLACE.exec(clean(c))?.[1]).find(Boolean) || '';
-  const person: Person = {first: n[0] || '', last: n.slice(1).join(' '), email, phone: find(/(?:\+?\d{1,3}[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}/).trim(), linkedin, github, website: site ? (/^https?:/i.test(site) ? site : `https://${site}`) : '', location: place};
+  const place = sec.top.flatMap(l => l.split(/\s{3,}|[|•·]/)).map(c => PLACE.exec(clean(c).replace(/ \d{5}(-\d{4})?$/, ''))?.[1]).find(Boolean) || '';
+  const person: Person = {first: n[0] || '', last: n.slice(1).join(' '), email, phone: find(/(?<!\d)(?:\+?\d{1,3}[ \u00a0.-]?)?\(?\d{3}\)?[ \u00a0.-]?\d{3}[ \u00a0.-]?\d{4}(?!\d)/).trim(), linkedin, github, website: site ? (/^https?:/i.test(site) ? site : `https://${site}`) : '', location: place};
 
   let last = '';
   const jobs: JobEntry[] = entries(sec.jobs).map(e => {
     let {dates, location, rest} = parts(e.head);
     // One line holds both: "Data Analyst, Acme", "Acme - Data Analyst", "Data Analyst at Acme".
+    // "Acme, Columbus — Data Analyst", as Google Docs' own templates have it.
+    const g = rest.length === 1 && /^([^,]+), (.+?)\s+[–—]\s+(.+)$/.exec(rest[0]);
+    if (g && TITLE.test(g[3]) && !TITLE.test(g[1])) { rest = [g[1], g[3]]; location ||= g[2]; }
     if (rest.length === 1) rest = (rest[0].match(/^(.*?)(?:\s+(?:at|@)\s+|\s+[–—-]+\s+|,\s+)(.*)$/) || [0, rest[0]]).slice(1).map(x => clean(String(x))).filter(Boolean);
     const t = rest.findIndex(x => TITLE.test(x)), title = t >= 0 ? rest[t] : rest[1] || '', employer = rest.find((_, i) => i !== (t >= 0 ? t : 1)) || '';
     // A second job at the same employer carries only its title.
@@ -153,6 +160,7 @@ export function readResume(source: string): Read {
   const skills = new Set([...skillsIn(sec.skills.join('\n')), ...listed.map(skillNamed).filter(Boolean) as string[]]);
   return {person, jobs, projects, education: education.filter(e => e.school || e.degree), certifications, skills: [...skills], unknown: [...new Set(listed.filter(x => !skillNamed(x)))], left};
 }
-// How much was understood, to choose between two readings of the same file.
-export const understood = (r: Read) => r.jobs.reduce((n, j) => n + (j.employer ? 2 : 0) + (j.title ? 2 : 0) + (j.dates ? 2 : 0) + j.lines.length, 0)
+// How much was understood, to choose between readings of the same file. A job missing a part counts against: it is
+// usually one job cut in two.
+export const understood = (r: Read) => r.jobs.reduce((n, j) => n + (j.employer ? 2 : -2) + (j.title ? 2 : -2) + (j.dates ? 2 : -2) + j.lines.length, 0)
   + r.projects.reduce((n, p) => n + 1 + p.lines.length, 0) + r.education.reduce((n, e) => n + (e.school ? 1 : 0) + (e.degree ? 1 : 0) + (e.dates ? 1 : 0), 0) + (r.person.email ? 2 : 0) + (r.skills.length ? 2 : 0);

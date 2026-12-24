@@ -24,10 +24,11 @@ test('Today: a full disk, a failed backup and stuck tasks are named; a daily bac
     const disk = (freeGb: number) => () => ({bavail: freeGb * 1e9 / 4096, bsize: 4096, blocks: 460e9 / 4096}) as any;
     const now = Date.now();
     store.enqueue('import', 'manual', 'old'); db.prepare('UPDATE tasks SET due_at=?').run(now - 7 * 3600000);
-    const said = healthNotice(store, now, disk(15))!;
-    assert.match(said, /15 GB free/);
+    const said = healthNotice(store, now, disk(4))!;
+    assert.match(said, /4 GB free/);
     assert.match(said, /1 background task has waited over 6 hours/);
     assert.doesNotMatch(healthNotice(store, now, disk(200))!, /GB free/, 'plenty of room: no disk line');
+    if (!latestBackupAt()) assert.deepEqual([60, 9000].map(up => /No backup yet/.test(healthNotice(store, now, disk(200), up) || '')), [false, true], 'a Studio started a minute ago is not in trouble');
     let runs = 0; const result = {ok: false, error: 'disk full'};
     const run = () => { runs++; return new Promise<typeof result>(r => setTimeout(() => r(result), 20)); };
     // An empty folder of its own: the checkout's data folder is the owner's real one, with today's backup in it.

@@ -58,11 +58,14 @@ export function ResumePanel({jobId, label}: {jobId: string; label: string}) {
         catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }}>{name}</button>)}</div>
     <div className="detail-actions">
       <button className="secondary" disabled={busy} onClick={async () => { setBusy(true); setMsg(''); try { if (prepare) setMsg(preparationMessage(await prepareApplication(jobId)));
-        else { const r = await call(`/jobs/${jobId}/triage`, 'POST', {}); setMsg(`Triage: ${r.verdict}${r.tailorTaskId ? ' · draft queued' : ''}`); } await load(); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }}>{busy ? 'Working…' : prepare ? 'Prepare this job (resume draft, form answers, Auto-apply queue)' : t ? 'Re-run triage' : 'Triage (jd_fit)'}</button>
+        else { const r = await call(`/jobs/${jobId}/triage`, 'POST', {}); setMsg(`Fit check: ${r.verdict}${r.tailorTaskId ? ' · draft queued' : ''}`); } await load(); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }}>{busy ? 'Working…' : prepare ? 'Prepare this job (resume draft, form answers, Auto-apply queue)' : t ? 'Check the fit again' : 'Check the fit'}</button>
+      {/* The fit check advises; the choice is yours. */}
+      {t?.verdict === 'SKIP' && !d && !s.draftTask && !s.dismissed && !t.aiBan && <button className="primary" disabled={busy} onClick={async () => { setBusy(true); setMsg('');
+        try { await call(`/jobs/${jobId}/draft/regenerate`, 'POST', {}); await load(); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }}>Write a résumé anyway</button>}
     </div>
     {t && <div className="evidence"><div><strong>{t.verdict}</strong><span>Tier {t.tier} · {t.priority} · coverage {t.poolCoverage}</span></div><blockquote>{t.action}{t.blockers?.length ? ` Blockers: ${t.blockers.join('; ')}` : ''}{t.honestGaps?.length ? ` Gaps: ${t.honestGaps.join(', ')}` : ''}</blockquote></div>}
-    {!t && ['queued', 'running'].includes(s.triageTask?.state) && <p role="status" className="provenance">Triaging this job (jd_fit)…</p>}
-    {!t && s.triageTask?.state === 'failed' && <div role="alert" className="banner error">Automatic triage failed: {s.triageTask.error}. Click Triage to try again.</div>}
+    {!t && ['queued', 'running'].includes(s.triageTask?.state) && <p role="status" className="provenance">Checking the fit…</p>}
+    {!t && s.triageTask?.state === 'failed' && <div role="alert" className="banner error">The fit check failed: {s.triageTask.error}. Press Check the fit to try again.</div>}
     {t?.aiBan && <div role="alert" className="banner error">This employer forbids AI tools in applications: “{t.aiBan}”. No draft is generated; write the resume yourself, or skip the job.</div>}
     {['queued', 'running'].includes(s.draftTask?.state) && <p role="status" className="provenance">Writing the resume draft from your facts… (about 15–60 s)</p>}
     {s.draftTask?.state === 'failed' && <div role="alert" className="banner error">The resume draft failed: {s.draftTask.error}</div>}
