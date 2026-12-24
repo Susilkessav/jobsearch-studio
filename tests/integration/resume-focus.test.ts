@@ -8,7 +8,7 @@ import {promisify} from 'node:util';
 
 test('focused resumes keep relevant skills and distinct results without losing work history', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'resume-focus-'));
-  const facts = JSON.parse(readFileSync('resume/kb/facts.json', 'utf8'));
+  const facts = JSON.parse(readFileSync('tests/fixtures/kb/facts.json', 'utf8'));
   const roleOf = new Map(facts.facts.map((f: any) => [f.id, f.role]));
   try {
     writeFileSync(join(dir, 'mode.json'), '"truthful"');

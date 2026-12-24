@@ -11,7 +11,14 @@
     ],
     "repo": "https://github.com/janedoe/kiln-lab",
     "dates": "Nov 2025",
-    "status": "ready"
+    "status": "ready",
+    "roles": [
+      "data_scientist",
+      "data_engineer",
+      "market_analyst",
+      "data_analyst",
+      "ml_engineer"
+    ]
   },
   "items": [
     {

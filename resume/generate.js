@@ -6,7 +6,7 @@
  *
  * 1. Draft (no model): pick proven bullets for the posting's work and terms, choose the lead section
  *    (K-01), build SKILLS from truthful JD terms + the
- *    role's must-haves, and render template.tex.
+ *    role's must-haves, and render the template you chose.
  * 2. Fit loop: compile + run every check; react to each failure by its rule id (swap a bullet, drop a
  *    term, move \setstretch, add or drop a bullet) until all pass or attempts run out.
  * 3. Polish (local model, optional): for lead-entry bullets missing a JD term their fact backs, ask
@@ -16,11 +16,12 @@ const fs = require("fs");
 const path = require("path");
 const { spawnSync } = require("child_process");
 const { SKILL_DICT, KNOWN_GAPS, skillsIn, withImplied } = require("./kb/skill_dict.js");
-const { rankTerms, split, top3: topTerms, RP, roleFor, hookHit, roleGuide, subjectHits, responsibilities, responsibilityHits, bulletEvidence, CONTEXT } = require("./checks/jd_terms.js");
+const { rankTerms, split, top3: topTerms, RP, roleFor, hookHit, roleGuide, subjectHits, responsibilities, responsibilityHits, bulletEvidence, CONTEXT, mayName, mustHaves, fewestRows } = require("./checks/jd_terms.js");
 const { fitResumeSpacing } = require("./spacing.js");
-const FACTS = require("./kb/facts.json");
+const you = require("./kb/where.js");
+const FACTS = you.facts();
 const CAT = require("./kb/skill_categories.json");
-const SUMMARIES = require("./kb/summaries.json");
+const SUMMARIES = you.readJson("summaries.json", {});
 
 const [jdPath, outDir] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const POLISH = !process.argv.includes("--no-polish");
@@ -43,8 +44,7 @@ const { weight, ranked } = rankTerms(jd);
 const { gaps, coverable } = split(ranked, FACTS);
 const title = jd.split(/\r?\n/).slice(0, 4).join(" ");
 const roleType = roleFor(title, jd);
-const mustHave = RP.profiles[roleType]?.terms || [];
-const mustLiteral = RP.profiles[roleType]?.literal || []; // phrases like "data structures" that aren't skill_dict terms (K-02)
+const { terms: mustHave, literal: mustLiteral } = mustHaves(RP.profiles[roleType], FACTS); // literal: phrases like "data structures" that aren't skill_dict terms (K-02)
 // Keywords you ticked in the resume studio (must.json beside the JD). Only terms your facts prove can be placed;
 // they lead the ranking, so bullets that carry them are picked first and they head their SKILLS row.
 const MUST_FILE = path.join(path.dirname(jdPath), "must.json");
@@ -105,7 +105,7 @@ const sameResult = (a, b) => a.role === b.role && (
     /%/.test(n.value) && (factById.get(b.id)?.numbers || []).some((m) =>
       n.value === m.value && [...wordSet(n.of)].filter((w) => wordSet(m.of).has(w)).length >= 2))));
 // May c join the bullets already picked? W-03 (a verb starts at most 2 bullets), no near-duplicate of the same fact,
-// and W-24: one fact behind at most 2 bullets (a third told the same Copperfern incident again in half the drafts).
+// and W-24: one fact behind at most 2 bullets (a third tells the same story again).
 const factsOf = (c) => c.tag.split(",");
 const allowed = (c, picked) => !picked.some((p) => p.key === c.key || (p.id === c.id && similar(p, c)) || sameResult(p, c)) && picked.filter((p) => p.verb === c.verb).length < 2
   && factsOf(c).every((id) => picked.filter((p) => factsOf(p).includes(id)).length < 2);
@@ -137,30 +137,29 @@ function entryScore(pool) {
   return score;
 }
 
-// Bullets per entry are fixed: Mapleroot 2, Intern 4, Co-op 3, Quillon 3, Brightkelp 3, every project 3. The page fits
-// by \setstretch, then by dropping the last project; never by a shorter entry. A project with only 2 proven bullets
-// (MSD) shows both, so a data scientist page keeps its forecasting project until it has a third.
-const WORK = [
-  { role: "copperfern-intern", n: 4 },
-  { role: "copperfern-coop", n: 3 },
-  { role: "quillon", n: 3 },
-  { role: "brightkelp", n: 3 },
-  { role: "mapleroot", n: 2 }, // listed last so the older roles pick their verbs first; rendered first (newest)
-];
+// Bullets per entry follow how much you have. A full history: 4 for your newest job, 3 for the others, 2 for volunteer
+// work, 3 a project. A short one gets more in each, and the fit loop adds or removes to fill one page. Jobs are listed
+// your newest paid employer first, volunteer work last, so the paid work picks its verbs first; the page is newest first.
+const LEAD = you.leadJobs(FACTS), jobs = you.employers(FACTS).flatMap((e) => e.roles);
+const projectKeys = you.projects(FACTS).filter((k) => byRole(`project:${k}`).length >= 2);
+const short = jobs.length + Math.min(2, projectKeys.length) <= 4;
+const WORK = [...LEAD, ...jobs.filter((r) => !LEAD.includes(r) && !FACTS.roles[r].volunteer), ...jobs.filter((r) => !LEAD.includes(r) && FACTS.roles[r].volunteer)]
+  .map((role) => ({ role, n: (FACTS.roles[role].volunteer ? 2 : role === LEAD[0] ? 4 : 3) + (short ? 1 : 0) }));
 const PER_PROJECT = 3;
-const projectKeys = Object.entries(FACTS.projects).filter(([k, p]) => p.status !== "unavailable" && (p.repo || p.private) && byRole(`project:${k}`).length >= 2).map(([k]) => k);
+if (!WORK.length && !projectKeys.length) { console.error("Your facts have no approved lines yet, so there is nothing to put on a resume."); process.exit(2); }
 // Prefer a project that proves the posting's breadth over unrelated accomplishments with many measurements.
 const projScore = (k) => entryScore(byRole(`project:${k}`)) + 3 * new Set(FACTS.facts
   .filter((f) => f.role === `project:${k}`).flatMap((f) => f.skills).filter((t) => W(t) > 0)).size;
-// The role's own projects come first (role_profiles.json), the posting ordering them; others fill only after. Scored by
+// The projects you marked for this role ("roles" in the project's entry) come first, the posting ordering them; others fill only after. Scored by
 // the posting's words alone, an iPhone app with many generic terms outranked the forecasting projects on a data
 // scientist resume. A project from outside the pool joins it when the posting is about that project's subject:
 // a health company's product analyst page shows the health app, not only the role's forecasting projects.
 const PROFILE = RP.profiles[roleType] || {};
 const onSubject = (k) => subjectHits(jd, FACTS.projects[k].subject) >= 5;
-const prefRank = (k) => ((PROFILE.projects || []).includes(k) || onSubject(k) ? 0 : Infinity);
+const prefRank = (k) => ((FACTS.projects[k].roles || []).includes(roleType) || onSubject(k) ? 0 : Infinity);
 // ---- choose the lead, keeping the first entry's required keyword coverage (K-01) ----
 const reach = (roles) => {
+  if (!roles[0]) return { t3: [], hits: 0 };
   const t3 = topTerms(coverable, FACTS, roles);
   const can = new Set(cands.filter((c) => c.role === roles[0]).flatMap((c) => [...c.terms]));
   if (roles[0].startsWith("project:")) for (const f of FACTS.facts.filter((x) => x.role === roles[0])) for (const s of f.skills) if (CAT.tools.includes(s)) can.add(s);
@@ -170,10 +169,11 @@ const reach = (roles) => {
 const projOrder = () => [...projectKeys].sort((a, b) => prefRank(a) - prefRank(b)
   || reach([`project:${b}`]).hits - reach([`project:${a}`]).hits || projScore(b) - projScore(a));
 const bestProject = projOrder()[0];
-const workReach = reach(["copperfern-intern", "copperfern-coop"]), projReach = reach([`project:${bestProject}`]);
-const workScore = entryScore([...byRole("copperfern-intern"), ...byRole("copperfern-coop")]), projLeadScore = projScore(bestProject);
+const workReach = reach(LEAD), projReach = reach(bestProject ? [`project:${bestProject}`] : []);
+const workScore = entryScore(LEAD.flatMap(byRole)), projLeadScore = bestProject ? projScore(bestProject) : 0;
 const projectsFirstByType = RP.profiles[roleType]?.lead === "projects";
-let lead = projReach.hits !== workReach.hits ? (projReach.hits > workReach.hits ? "projects" : "work")
+const both = WORK.length && bestProject;
+let lead = !both ? (bestProject ? "projects" : "work") : projReach.hits !== workReach.hits ? (projReach.hits > workReach.hits ? "projects" : "work")
   : projLeadScore !== workScore ? (projLeadScore > workScore ? "projects" : "work") : projectsFirstByType ? "projects" : "work";
 
 // ---- display spelling: a curated name per term (kb/skill_categories.json), in the JD's own casing when
@@ -187,6 +187,7 @@ function display(term) {
 
 // ---- pick bullets ----
 let plan; // {work: {role: [cand]}, projects: [{key, bullets:[cand], stack:[term]}]}
+const leftOut = new Set(); // your oldest jobs, when they don't fit one page
 function pick(firstProject) {
   const picked = [], leadPicked = []; // leadPicked: bullets already in the K-01 first entry
   const choose = (role, n, t3) => {
@@ -209,11 +210,12 @@ function pick(firstProject) {
   const order = projOrder();
   const projKeys = prev ? prev.projects.map((p) => p.key)
     : (firstProject ? [firstProject, ...order.filter((k) => k !== firstProject)] : order).slice(0, 2);
-  const leadT3 = lead === "work" ? workReach.t3 : topTerms(coverable, FACTS, [`project:${projKeys[0]}`]);
+  const leadT3 = lead === "work" || !projKeys.length ? workReach.t3 : topTerms(coverable, FACTS, [`project:${projKeys[0]}`]);
   const fill = () => {
-    if (lead === "work") { work["copperfern-intern"] = choose("copperfern-intern", 4, leadT3); work["copperfern-coop"] = choose("copperfern-coop", 3, leadT3); }
+    const shown = WORK.filter((w) => !leftOut.has(w.role));
+    if (lead === "work") for (const w of shown) if (LEAD.includes(w.role)) work[w.role] = choose(w.role, w.n, leadT3);
     projKeys.forEach((k, i) => projects.push({ key: k, bullets: choose(`project:${k}`, PER_PROJECT, i === 0 && lead === "projects" ? leadT3 : null) }));
-    for (const w of WORK) if (!work[w.role]) work[w.role] = choose(w.role, w.n, null);
+    for (const w of shown) if (!work[w.role]) work[w.role] = choose(w.role, w.n, null);
   };
   fill();
   for (const p of projects) p.stack = stackFor(p.key, prev?.projects.find((q) => q.key === p.key)?.stack?.length);
@@ -247,10 +249,17 @@ function pickFeasibleLead() {
 
 // Keep SKILLS focused on the posting and role; secondary bullets already show their own tools.
 // ---- SKILLS rows ----
-const dropped = new Set();
+const dropped = new Set(), mine = mayName(FACTS);
 function skillRows() {
   const terms = [...new Set([...coverable, ...mustHave])].filter((t) => !KNOWN_GAPS.has(t) && !CAT.never.includes(t) && !dropped.has(t));
   let rows = CAT.rows.map((r) => ({ label: r.label, into: r.into, terms: terms.filter((t) => r.terms.includes(t)) })).filter((r) => r.terms.length);
+  // A posting that asks for little you have still gets a full SKILLS section: your own most-used skills fill it.
+  if (rows.length < fewestRows(FACTS)) {
+    const uses = (t) => FACTS.facts.filter((f) => f.skills.includes(t)).length;
+    rows.push(...CAT.rows.filter((r) => !rows.some((x) => x.label === r.label))
+      .map((r) => ({ label: r.label, into: r.into, terms: r.terms.filter((t) => mine.has(t) && !CAT.never.includes(t) && !dropped.has(t)).sort((a, b) => uses(b) - uses(a)).slice(0, 6) }))
+      .filter((r) => r.terms.length).sort((a, b) => b.terms.length - a.terms.length).slice(0, fewestRows(FACTS) - rows.length));
+  }
   const uncategorized = terms.filter((t) => !CAT.rows.some((r) => r.terms.includes(t)));
   if (uncategorized.length) (rows.find((r) => r.label === "Software Engineering") || rows[rows.length - 1]).terms.push(...uncategorized);
   // Merge small groups rather than spend a full row on one or two terms.
@@ -276,22 +285,25 @@ function skillRows() {
 }
 
 // ---- render ----
-const template = fs.readFileSync(path.join(__dirname, "kb", "template.tex"), "utf8");
-const head = template.slice(0, template.indexOf("\\section{SKILLS}"));
-const tail = template.slice(template.indexOf("\\section{PUBLICATIONS}"));
-let stretch = 1.46; // owner's default; lowered only when the page runs over
+const template = you.template().replace("%%HEADER%%", () => you.headerTex());
+const page = you.layout(template);
+let stretch = page.stretch; // the template's own; lowered only when the page runs over
 const items = (list) => ["\\begin{itemize}", ...list.map((c) => `\\item ${highlight(c.tex)} % f:${c.tag}`), "\\end{itemize}"];
 function render() {
-  const R = FACTS.roles;
-  // Newest first: Mapleroot, then Copperfern (Intern above Co-op), Quillon, Brightkelp.
-  const work = ["\\section{WORK EXPERIENCE}", "\\vspace{1pt}",
-    `\\textbf{${R.mapleroot.employer}} \\hfill ${R.mapleroot.location} \\\\`, `\\textit{${R.mapleroot.title}}${R.mapleroot.volunteer ? " -- Volunteer" : ""} \\hfill \\textbf{${R.mapleroot.dates}}`,
-    ...items(plan.work.mapleroot), "\\vspace{0pt}",
-    `\\textbf{Copperfern} -- \\textit{Regional freight network} \\hfill ${R["copperfern-intern"].location} \\\\`,
-    `\\textit{${R["copperfern-intern"].title}} -- extended from Co-op \\hfill \\textbf{${R["copperfern-intern"].dates}}`, ...items(plan.work["copperfern-intern"]),
-    `\\textit{${R["copperfern-coop"].title}} \\hfill \\textbf{${R["copperfern-coop"].dates}}`, ...items(plan.work["copperfern-coop"])];
-  for (const role of ["quillon", "brightkelp"]) work.push("\\vspace{0pt}", `\\textbf{${R[role].employer}} \\hfill ${R[role].location} \\\\`, `\\textit{${R[role].title}} \\hfill \\textbf{${R[role].dates}}`, ...items(plan.work[role]));
-  const projects = ["\\section{PROJECTS}"];
+  const work = [];
+  // Newest first, one header line per employer with each job there under it.
+  for (const e of you.employers(FACTS)) {
+    const roles = e.roles.filter((r) => plan.work[r]?.length);
+    if (!roles.length) continue;
+    const about = FACTS.roles[roles[0]].employer_line;
+    work.push(work.length ? "\\vspace{0pt}" : "\\section{WORK EXPERIENCE}\n\\vspace{1pt}",
+      `\\textbf{${texEsc(e.employer)}}${about ? ` -- \\textit{${texEsc(about)}}` : ""} \\hfill ${texEsc(FACTS.roles[roles[0]].location || "")} \\\\`);
+    for (const role of roles) {
+      const r = FACTS.roles[role], note = r.volunteer ? "Volunteer" : r.title_note;
+      work.push(`\\textit{${texEsc(r.title)}}${note ? ` -- ${texEsc(note)}` : ""} \\hfill \\textbf{${r.dates}}`, ...items(plan.work[role]));
+    }
+  }
+  const projects = plan.projects.length ? ["\\section{PROJECTS}"] : [];
   plan.projects.forEach((p, i) => {
     const P = FACTS.projects[p.key];
     const parts = [`\\textbf{${texEsc(P.name)}}${P.descriptor ? ` -- ${texEsc(P.descriptor)}` : ""}`];
@@ -303,13 +315,22 @@ function render() {
     projects.push(parts.join(" \\;|\\; ") + (P.dates ? ` \\hfill \\textbf{${P.dates}}` : ""), ...items(p.bullets));
   });
   const skills = ["\\section{SKILLS}", "\\begin{tabularx}{\\textwidth}{@{} >{\\itshape}l @{\\hspace{5pt}:\\hspace{5pt}} X @{}}", ...skillRows(), "\\end{tabularx}"];
-  // SUMMARY above SKILLS: the role family's fixed text, only once the owner approved it (L-02).
+  // SUMMARY above SKILLS: the role family's fixed text, only once you approved it (L-02).
   const sum = SUMMARIES[roleType];
   const summary = sum?.approved && sum.text ? ["\\section{SUMMARY}", texEsc(sum.text)] : [];
   const body = [...summary, ...(lead === "work" ? [...skills, ...work, ...projects] : [...skills, ...projects, ...work])];
-  // No headline under the contact line: the owner removed it (L-16).
-  return head.replace(/\\setstretch\{[\d.]+\}/, `\\setstretch{${stretch.toFixed(2)}}`)
-    + body.join("\n") + "\n" + tail;
+  // No headline under the contact line (L-16).
+  return template.replace(/\\setstretch\{[\d.]+\}/, `\\setstretch{${stretch.toFixed(2)}}`).replace("%%SECTIONS%%", () => [...body, ...closing()].join("\n"));
+}
+// The last sections, each only when you have it: a line per item, as your entries/_shared.json words it.
+function closing() {
+  const row = (name, rest, dates) => `\\textbf{${texEsc(name)}}${rest ? ` -- ${texEsc(rest)}` : ""}${dates ? ` \\hfill \\textbf{${dates}}` : ""}`;
+  const section = (title, rows) => (rows.length ? [`\\section{${title}}`, rows.join(" \\\\\n")] : []);
+  return [
+    ...section("PUBLICATIONS", (FACTS.publications || []).map((p) => `\\textbf{${texEsc(p.title)}} --- ${texEsc(p.venue)} (${p.year})`)),
+    ...section("CERTIFICATIONS", (FACTS.certifications || []).map((c) => row(c.name, c.issuer, c.dates))),
+    ...section("EDUCATION", (FACTS.education || []).map((e) => row(e.school, e.degree, e.dates))),
+  ];
 }
 
 // ---- checks ----
@@ -330,11 +351,28 @@ const findBullet = (line) => {
     .map((s) => s.slice(1, -1).replace(/\.\.\.$/, "").replace(/^•\s*/, "")).pop();
   return q && allPicked().find((c) => c.text.startsWith(q) || plain(c.tex).toLowerCase().startsWith(q.toLowerCase()) || c.text.includes(q.slice(0, 50)));
 };
-const entries = () => [...WORK.map((w) => ({ list: plan.work[w.role], role: w.role, lead: lead === "work" && w.role === "copperfern-intern" })),
+const entries = () => [...WORK.filter((w) => plan.work[w.role]).map((w) => ({ list: plan.work[w.role], role: w.role, lead: lead === "work" && w.role === LEAD[0] })),
   ...plan.projects.map((p, i) => ({ list: p.bullets, role: `project:${p.key}`, lead: lead === "projects" && i === 0 }))];
-// Too long at the tightest spacing: the last project goes (2 at least, L-12).
-function dropProject() { if (plan.projects.length <= 2) return false; plan.projects.pop(); return true; }
-const leadRoles = () => (lead === "work" ? ["copperfern-intern", "copperfern-coop"] : [`project:${plan.projects[0].key}`]);
+// Too long at the tightest spacing: the last project goes first, then the last bullet of the longest entry, then your
+// oldest job outside the first entry.
+function shorten() {
+  if (plan.projects.length > you.fewestProjects(FACTS) && plan.projects.length > (lead === "projects" ? 1 : 0)) { plan.projects.pop(); return true; }
+  const long = entries().filter((e) => e.list.length > 3).sort((a, b) => b.list.length - a.list.length)[0];
+  if (long) { long.list.pop(); return true; }
+  const old = jobs.filter((r) => plan.work[r] && !LEAD.includes(r)).pop();
+  if (!old || jobs.filter((r) => plan.work[r]).length <= 3) return false;
+  leftOut.add(old); delete plan.work[old];
+  return true;
+}
+// Too short at the loosest: the best bullet not used yet goes to the entry that can take one more.
+function lengthen() {
+  const all = entries(), picked = allPicked(), covered = new Set(picked.flatMap((x) => x.asks)), most = you.mostBullets(all.length);
+  const next = all.filter((e) => e.list.length < most).flatMap((e) => byRole(e.role).filter((c) => allowed(c, picked)).map((c) => ({ e, c, s: evidenceScore(c, covered) - penalty(c, picked) - 4 * e.list.length })))
+    .sort((a, b) => b.s - a.s)[0];
+  if (next) next.e.list.push(next.c);
+  return !!next;
+}
+const leadRoles = () => (lead === "work" ? LEAD : [`project:${plan.projects[0].key}`]);
 const leadBullets = () => entries().filter((e) => leadRoles().includes(e.role)).flatMap((e) => e.list);
 function replaceBullet(c) {
   banned.add(c.key);
@@ -348,7 +386,8 @@ function replaceBullet(c) {
   const covered = new Set(picked.flatMap((x) => x.asks));
   const rank = (x) => keeps.filter((t) => x.terms.has(t)).length * 1000 + evidenceScore(x, covered) - penalty(x, picked);
   const next = pool.sort((a, b) => rank(b) - rank(a))[0];
-  if (!next) return false;
+  // Nothing left to swap in: the entry goes on without it, as long as two bullets stay.
+  if (!next) { if (e.list.length <= 2) return false; e.list.splice(i, 1); return true; }
   e.list[i] = next;
   return true;
 }
@@ -357,6 +396,7 @@ function replaceBullet(c) {
 pickFeasibleLead();
 const log = [];
 const leadHits = {}; // top terms found with each lead tried (K-01)
+let good = null; // the last page that passed every check
 let res, attempt = 0, triedOtherLead = false, leadSettled = false;
 const switchLead = () => { lead = lead === "work" ? "projects" : "work"; plan = undefined; pickFeasibleLead(); };
 for (; attempt < 24; attempt++) {
@@ -364,7 +404,13 @@ for (; attempt < 24; attempt++) {
   res = checks();
   const f = ids(res.fails);
   log.push({ attempt, stretch: +stretch.toFixed(2), pages: res.pages, pageFill: res.pageFill, fails: [...f] });
-  if (res.ok) break;
+  if (res.ok) {
+    // One page that passes. Room left and more to tell: try one more bullet, keeping this page in case it doesn't fit.
+    good = { stretch, lead, work: Object.fromEntries(Object.entries(plan.work).map(([k, v]) => [k, [...v]])), projects: plan.projects.map((p) => ({ ...p, bullets: [...p.bullets], stack: [...p.stack] })) };
+    if (res.pageFill < 90 && lengthen()) continue;
+    break;
+  }
+  if (good) break;
   let acted = false;
   // Content first: a bullet the checks reject is swapped for the next best proven one.
   for (const line of res.fails) {
@@ -375,17 +421,27 @@ for (; attempt < 24; attempt++) {
   }
   // K-01: try the other lead once. If it fails too, go back unless it shows more of the top terms: the first choice
   // matches the posting better, and it is picked again without the bullets rejected meanwhile.
-  if (f.has("K-01") && !leadSettled) {
+  if (f.has("K-01") && both && !leadSettled) {
     leadHits[lead] = ((res.out.match(/-> found \[([^\]]*)\]/) || [])[1] || "").split(",").filter((t) => t.trim()).length;
     const other = lead === "work" ? "projects" : "work";
-    if (!triedOtherLead) { triedOtherLead = true; switchLead(); acted = true; }
+    const could = { work: workReach.hits, projects: projReach.hits };
+    // K-01 asks less of an entry that could never show two top terms, so that one would pass while saying less: stay
+    // with this lead and pick it again without the rejected bullets.
+    if (!triedOtherLead && could[other] < 2 && could[lead] >= 2) { leadSettled = true; plan = undefined; pickFeasibleLead(); acted = true; }
+    else if (!triedOtherLead) { triedOtherLead = true; switchLead(); acted = true; }
     else { leadSettled = true; if (leadHits[other] >= leadHits[lead]) { switchLead(); acted = true; } }
   }
   if (acted) continue;
   // Then fit: one page (P-02), 90%+ full (P-06).
-  if (f.has("P-02") || res.pages > 1) { if (stretch > 1.0) stretch = Math.max(0.98, stretch - 0.08); else if (!dropProject()) break; continue; }
-  if (f.has("P-06") && stretch < 1.5) { stretch = Math.min(1.5, stretch + 0.06); continue; }
+  if (f.has("P-02") || res.pages > 1) { if (stretch > page.min + 0.02) stretch = Math.max(page.min, stretch - 0.08); else if (!shorten()) break; continue; }
+  if (f.has("P-06") && stretch < page.max) { stretch = Math.min(page.max, stretch + 0.06); continue; }
+  if (f.has("P-06") && lengthen()) continue;
   break; // a failure the loop has no move for (e.g. P-03, A-02): report it
+}
+
+if (good && !res.ok) {
+  ({ stretch, lead } = good); plan = { work: good.work, projects: good.projects };
+  fs.writeFileSync(TEX, render()); res = checks();
 }
 
 function improveSpacing() {
@@ -395,7 +451,7 @@ function improveSpacing() {
     const trial = checks();
     log.push({ phase: "spacing", stretch, pages: trial.pages, pageFill: trial.pageFill, fails: [...ids(trial.fails)] });
     return trial;
-  });
+  }, page.max);
   if (stretch !== fit.stretch) {
     stretch = fit.stretch;
     fs.writeFileSync(TEX, render());

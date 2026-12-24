@@ -1,0 +1,131 @@
+{
+  "kind": "role",
+  "entry": {
+    "employer": "Maple & Main School District",
+    "title": "Attendance and Data Coordinator",
+    "dates": "Aug 2014 -- Present",
+    "location": "Akron, OH"
+  },
+  "items": [
+    {
+      "id": "maple.absences",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Found that 1 in 5 absences were bus delays by joining attendance and route records in SQL, and the district moved 2 start times.",
+      "why": "Families were getting truancy letters for late buses.",
+      "numbers": [
+        {
+          "value": "1",
+          "of": "of every 5 absences"
+        },
+        {
+          "value": "5",
+          "of": "absences"
+        },
+        {
+          "value": "2",
+          "of": "start times"
+        }
+      ],
+      "skills": [
+        "sql",
+        "data analysis"
+      ],
+      "hook": [
+        "absences were bus delays"
+      ],
+      "approved_lines": [
+        "Found that \\textbf{1 in 5} absences were bus delays by joining attendance and route records in SQL, and the district moved \\textbf{2} start times."
+      ]
+    },
+    {
+      "id": "maple.dashboard",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Built the attendance dashboard that 11 principals open on Monday, replacing a packet that took 2 days to print.",
+      "why": "The numbers were a week old.",
+      "numbers": [
+        {
+          "value": "11",
+          "of": "principals"
+        },
+        {
+          "value": "2",
+          "of": "days to print"
+        }
+      ],
+      "skills": [
+        "data visualization",
+        "dashboards"
+      ],
+      "hook": [
+        "a packet that took days to print"
+      ],
+      "approved_lines": [
+        "Built the attendance dashboard that \\textbf{11} principals open on Monday, replacing a packet that took \\textbf{2} days to print."
+      ]
+    },
+    {
+      "id": "maple.cleanup",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Matched 3,400 student records that two systems spelled differently, and wrote the data quality rules the clerks still follow.",
+      "why": "Siblings were being merged.",
+      "numbers": [
+        {
+          "value": "3,400",
+          "of": "student records"
+        }
+      ],
+      "skills": [
+        "data quality",
+        "sql"
+      ],
+      "hook": [
+        "two systems spelled students differently"
+      ],
+      "approved_lines": [
+        "Matched \\textbf{3,400} student records that two systems spelled differently, and wrote the data quality rules the clerks still follow."
+      ]
+    },
+    {
+      "id": "maple.survey",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Wrote a yearly family survey and its data analysis, which showed that text messages reached homes that letters never did.",
+      "why": "Letters came back unopened.",
+      "numbers": [],
+      "skills": [
+        "data analysis"
+      ],
+      "hook": [
+        "text messages reached homes that letters never did"
+      ],
+      "approved_lines": [
+        "Wrote a yearly family survey and its data analysis, which showed that text messages reached homes that letters never did."
+      ]
+    },
+    {
+      "id": "maple.training",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Taught 25 office staff to check their own entries, using the real mistakes of the month instead of a manual.",
+      "why": "The same mistakes came back.",
+      "numbers": [
+        {
+          "value": "25",
+          "of": "office staff"
+        }
+      ],
+      "skills": [
+        "documentation"
+      ],
+      "hook": [
+        "the real mistakes of the month"
+      ],
+      "approved_lines": [
+        "Taught \\textbf{25} office staff to check their own entries, using the real mistakes of the month instead of a manual."
+      ]
+    }
+  ]
+}

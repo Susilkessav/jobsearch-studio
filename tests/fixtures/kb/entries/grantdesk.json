@@ -12,7 +12,13 @@
     "repo": "https://github.com/janedoe/grant-desk",
     "dates": "Nov 2026",
     "descriptor": "Local Grant Application Workspace",
-    "status": "ready"
+    "status": "ready",
+    "roles": [
+      "fde",
+      "ai_engineer",
+      "full_stack",
+      "software_engineer"
+    ]
   },
   "items": [
     {

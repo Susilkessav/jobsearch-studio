@@ -15,6 +15,7 @@ import type {Store} from './store.ts';
 import {labelled, modelStatus} from './model-queue.ts';
 import {announce} from './live.ts';
 import {createRequire} from 'node:module';
+import {headerTex} from './person.ts';
 import {CHECKS, DOCS, kbJson, kbText, ROOT, aiBan, documentNames, resumeName, writingRevision} from './studio.ts';
 import {family} from './classify.ts';
 import {CLICHES, factBacked, factOwners, jobPrompt, norm, ollamaJson, reviewDraft, skillsIn, topFacts, wordsOf} from './answers.ts';
@@ -163,7 +164,7 @@ const tex = (s: string) => s.replace(/\\/g, '\\textbackslash{}').replace(/([&%$#
 export const requisition = (jd: string) => /\b(?:req(?:uisition)?|job|posting|reference|ref)\.?\s*(?:id|#|no\.?|number|code)\s*[:#]?\s*([A-Z0-9][A-Z0-9_-]{2,19})\b/i.exec(jd || '')?.[1] || null;
 // Layout rules C-24–C-27: your resume's header, date, company, Re: line, salutation, sign-off.
 export function letterTex(text: string, job: {company: string; title: string; description?: string}, name: string, to: string | null = null, today = new Date()) {
-  const header = /\\begin\{center\}[\s\S]*?\\end\{center\}/.exec(kbText('template.tex'))?.[0].replace(/\\footnotesize/g, '\\scriptsize') || `\\begin{center}{\\Large\\textbf{${tex(name)}}}\\end{center}`;
+  const header = headerTex().replace(/\\footnotesize/g, '\\scriptsize');
   const body = text.trim().split(/\n\s*\n/).map(p => tex(p.replace(/\s+/g, ' ').trim())).join('\n\n'), req = requisition(job.description || '');
   return `\\documentclass[letterpaper,11pt]{article}
 \\usepackage[top=0.7in,bottom=0.7in,left=0.75in,right=0.75in]{geometry}\\usepackage{xcolor}\\usepackage{hyperref}\\usepackage{iftex}

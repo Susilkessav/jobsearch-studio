@@ -188,7 +188,7 @@ test('a skill you list (confirmed exposure, no fact) can get a model Yes on a fo
 
 test('undergraduate questions answer from your Bachelor\'s entry; "undergraduate" is not a graduation date; latest-degree saves are not reused', async () => {
   const {readFileSync} = await import('node:fs');
-  const edu = JSON.parse(readFileSync('resume/kb/profile.json', 'utf8')).education;
+  const edu = JSON.parse(readFileSync('tests/fixtures/kb/profile.json', 'utf8')).education;
   const bachelor = [edu.latest, edu.previous].find((e: any) => /bachelor/i.test(e?.degreeLevel || '')), latest = edu.latest;
   const dir = mkdtempSync(join(tmpdir(), 'undergrad-')), db = database(join(dir, 'd.sqlite')), store = new Store(db);
   try {
@@ -213,7 +213,7 @@ test('address and phone parts: city alone, no street guessed, extension and devi
     db.prepare('INSERT INTO profile_answers (id,question_key,question_text,answer_text,source,confirmed,updated_at) VALUES (?,?,?,?,?,?,?)').run('p1', 'phone', 'Phone', '+1 555-010-0100', 'user', 1, Date.now());
     db.prepare('INSERT INTO profile_answers (id,question_key,question_text,answer_text,source,confirmed,updated_at) VALUES (?,?,?,?,?,?,?)').run('p2', 'location city', 'Location (City)', 'Boston, MA', 'user', 1, Date.now());
     const v = (label: string, id = 'q', options?: string[]) => resolve(store, [{id, label, type: options ? 'select' : 'text', ...(options ? {options} : {})}], {company: 'Cisco'})[0];
-    const loc = JSON.parse(readFileSync('resume/kb/profile.json', 'utf8')).location;
+    const loc = JSON.parse(readFileSync('tests/fixtures/kb/profile.json', 'utf8')).location;
     assert.equal(v('Address Line 1').value, loc.street ?? null, 'the street from your profile, never "Boston, MA"');
     assert.equal(v('Postal Code').value, loc.postalCode ?? null);
     assert.equal(v('Address Line 2').value, loc.street2 || null);

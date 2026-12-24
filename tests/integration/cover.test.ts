@@ -151,7 +151,7 @@ test('a delayed cover draft cannot overwrite a manual edit', async () => {
 
 test('Cover checker: an employer\'s work called "another project", and overclaiming words, fail the letter', async () => {
   const {checkLetter} = await import('../../apps/server/src/cover.ts');
-  const facts = JSON.parse((await import('node:fs')).readFileSync('resume/kb/facts.json', 'utf8')), roles = facts.roles;
+  const facts = JSON.parse((await import('node:fs')).readFileSync('tests/fixtures/kb/facts.json', 'utf8')), roles = facts.roles;
   const g = facts.facts.find((f: any) => roles[f.role]?.employer === 'Copperfern');
   const sentence = `In another project, I ${g.how.replace(/^[A-Z]/, (c: string) => c.toLowerCase())}.`;
   const r = checkLetter(`Dear team,\n\nAcme builds data pipelines.\n\n${sentence}\n\nThank you; I'd welcome a conversation.`, 'Data engineer, Python, Airflow', 'Acme');

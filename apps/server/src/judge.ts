@@ -18,7 +18,7 @@ type Scored = {bullet: string; total: number; why: string} & Record<(typeof RUBR
 type Ask = (prompt: string) => Promise<any>;
 
 const prompt = (bullets: string[], reader: string[]) => [
-  'You are reading a new graduate\'s resume as the hiring manager described below. Score every bullet, 0, 1 or 2 on each:',
+  'You are reading a resume as the hiring manager described below. Score every bullet, 0, 1 or 2 on each:',
   '- specific: names a concrete system, dataset, tool or artifact (2), a category like "pipelines" or "the model" (0)',
   '- hard: says what was difficult, found or decided (2), or only what was done (0)',
   '- owned: the writer\'s own action with a precise verb (2), or "worked on", "helped", "responsible for" (0)',

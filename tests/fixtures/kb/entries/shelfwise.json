@@ -12,7 +12,16 @@
     "repo": "https://github.com/janedoe/shelfwise",
     "dates": "Feb 2025",
     "descriptor": "Reader Review Analysis and Release Pipeline",
-    "status": "ready"
+    "status": "ready",
+    "roles": [
+      "mlops",
+      "data_scientist",
+      "data_engineer",
+      "market_analyst",
+      "data_analyst",
+      "ml_engineer",
+      "ai_engineer"
+    ]
   },
   "items": [
     {

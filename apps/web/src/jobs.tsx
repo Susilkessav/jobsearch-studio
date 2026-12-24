@@ -35,8 +35,8 @@ export function JobControls({inbox, f, set, search, setSearch, way}: {inbox: boo
         <div className="chips">{(inbox ? [...KINDS, ['skips', 'Fit-check skips'] as [string, string]] : KINDS).map(([k, name]) => chip('tab', k, name, 'all'))}</div>
         <div className="chips">{['data', 'ai', 'backend', 'analytics'].map(r => chip('role', r, label(r)))}</div>
         <div className="chips">{['remote', 'hybrid', 'onsite'].map(a => chip('arrangement', a, a[0].toUpperCase() + a.slice(1)))}</div>
-        {/* Where the job is: US by default, or US and India; strictly those two, remembered in this browser. */}
-        <div className="segmented where-switch" role="group" aria-label="Where the job is">{([['us', 'US'], ['us_india', 'US + India']] as const).map(([v, l]) =>
+        {/* Where the job is: the US, or every country you look in, remembered in this browser. */}
+        <div className="segmented where-switch" role="group" aria-label="Where the job is">{([['us', 'US'], ['us_india', 'All my countries']] as const).map(([v, l]) =>
           <button key={v} type="button" aria-pressed={f.where === v || (v === 'us_india' && f.where === 'any')} onClick={() => set('where', v)}>{l}</button>)}</div>
         <select aria-label="Filter by posting date" title="When the employer posted it, or when Studio found it if the posting has no date" value={f.posted} onChange={e => set('posted', e.target.value)}>
           <option value="">Posted any time</option><option value="1d">Last 24 hours</option><option value="3d">Last 3 days</option><option value="7d">Last week</option><option value="30d">Last month</option></select>

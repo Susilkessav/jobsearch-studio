@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {createApp} from '../../apps/server/src/api.ts';
 import {database} from '../../apps/server/src/db.ts';
-import {Store, inUs, relevantJob, usOrIndia} from '../../apps/server/src/store.ts';
+import {Store, inUs, relevantJob, inYourPlaces} from '../../apps/server/src/store.ts';
 import {Worker} from '../../apps/server/src/worker.ts';
 
 const JD = 'About Acme. We build data pipelines in Python and SQL. You will own ETL jobs and dashboards for our teams.';
@@ -30,7 +30,7 @@ test('An imported job stays visible from Import to Pipeline; a failed Deck says 
     const one = (await app.inject(`/api/v1/imports/yours/${taskId}`)).json();
     assert.equal(one.stage, 'To decide'); assert.match(one.note, /Location unclear/);
     const job = store.job(one.jobId);
-    assert.ok(!usOrIndia(job), 'Studio acting on its own still keeps to the US and India'); assert.ok(relevantJob(job));
+    assert.ok(!inYourPlaces(job), 'Studio acting on its own still keeps to the US and India'); assert.ok(relevantJob(job));
     assert.equal((await app.inject('/api/v1/jobs?view=relevant&where=us&limit=10')).json().jobs.length, 1, 'in To decide');
     // The same place from a list, not from you, stays hidden.
     store.enqueue('import', 'simplify', 'x', {title: 'Data Engineer', company: 'Beta', location: 'Proving Ground', text: JD}); await run();

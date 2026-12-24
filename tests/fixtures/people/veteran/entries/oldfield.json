@@ -1,0 +1,52 @@
+{
+  "kind": "role",
+  "entry": {
+    "employer": "Oldfield Software",
+    "title": "Junior Developer",
+    "dates": "Jul 2016 -- Jul 2017",
+    "location": "Fort Collins, CO"
+  },
+  "items": [
+    {
+      "id": "oldfield.reports",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Rebuilt 12 customer reports in SQL after finding that two of them counted cancelled orders as sales.",
+      "why": "The numbers disagreed.",
+      "numbers": [
+        {
+          "value": "12",
+          "of": "customer reports"
+        }
+      ],
+      "skills": [
+        "sql",
+        "data analysis"
+      ],
+      "hook": [
+        "cancelled orders counted as sales"
+      ],
+      "approved_lines": [
+        "Rebuilt \\textbf{12} customer reports in SQL after finding that two of them counted cancelled orders as sales."
+      ]
+    },
+    {
+      "id": "oldfield.imports",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Added checks to the JavaScript import screen so a bad file names its broken row instead of failing the whole upload.",
+      "why": "One bad row lost an hour of work.",
+      "numbers": [],
+      "skills": [
+        "javascript",
+        "data quality"
+      ],
+      "hook": [
+        "a bad file names its broken row"
+      ],
+      "approved_lines": [
+        "Added checks to the JavaScript import screen so a bad file names its broken row instead of failing the whole upload."
+      ]
+    }
+  ]
+}

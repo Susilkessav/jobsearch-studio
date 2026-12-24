@@ -6,7 +6,7 @@
 // team, contact), a company brief when there is none or it's over 60 days old, and a draft to the person the playbook
 // names. Nothing is sent, and no job is Prepared: Prepare counts as your Apply (AGENTS.md), so that stays your press.
 import type {Store} from './store.ts';
-import {usOrIndia} from './store.ts';
+import {inYourPlaces} from './store.ts';
 import {EMAIL} from './posts.ts';
 import {ROLE_MAILBOX, addPerson, draftMessage, realHeadline, sharedInboxOk, type DraftAsk} from './outreach.ts';
 import {companyKey} from './briefs.ts';
@@ -56,8 +56,8 @@ export function peopleInHand(store: Store) {
   const db = store.db; let added = 0;
   for (const p of db.prepare("SELECT author, headline, profile_url, text, details_json FROM hiring_posts WHERE status='hiring'").all() as any[]) {
     const d = JSON.parse(p.details_json || '{}'), email = typeof d.email === 'string' && p.text.includes(d.email) ? d.email : null;
-    if (d.company && !d.noSponsorship && usOrIndia({location:d.location,description:p.text})) rememberSite(store, d.company, p.text);
-    if (!email || !d.company || d.noSponsorship || !usOrIndia({location: d.location, description: p.text})) continue;
+    if (d.company && !d.noSponsorship && inYourPlaces({location:d.location,description:p.text})) rememberSite(store, d.company, p.text);
+    if (!email || !d.company || d.noSponsorship || !inYourPlaces({location: d.location, description: p.text})) continue;
     if (ROLE_MAILBOX.test(email)) { added += tryShared(store, d.company, email, 'post'); continue; }
     const local = email.split('@')[0].toLowerCase(), author = String(p.author || '').trim();
     const theirs = !!author && author.toLowerCase().split(/\s+/).some((w: string) => w.length >= 3 && local.includes(w.replace(/[^a-z]/g, '')));

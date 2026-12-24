@@ -1,0 +1,41 @@
+{
+  "_readme": "A made-up person. Nothing here is real.",
+  "name": {
+    "first": "Sam",
+    "last": "Placeholder",
+    "full": "Sam Placeholder"
+  },
+  "contact": {
+    "email": "sam@example.org",
+    "phone": "+1 555-010-0177"
+  },
+  "location": {
+    "display": "Akron, OH"
+  },
+  "education": {
+    "latest": {
+      "school": "Example Teachers College",
+      "degree": "Bachelor of Arts",
+      "degreeLevel": "Bachelor's",
+      "major": "History and Education",
+      "start": "2010",
+      "end": "2014",
+      "graduationYear": "2014"
+    }
+  },
+  "workAuthorization": {
+    "sensitive": true,
+    "authorizedNow": "Yes",
+    "sponsorshipNowOrFuture": "No"
+  },
+  "experience": {
+    "yearsProfessional": "12"
+  },
+  "jobSearch": {
+    "years": 0,
+    "usPerson": "citizen"
+  },
+  "resume": {
+    "template": "roomy"
+  }
+}

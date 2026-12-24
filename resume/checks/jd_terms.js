@@ -1,6 +1,7 @@
 // JD term ranking shared by keyword_gap.js (the check) and ../generate.js (the writer), so the generator
 // optimizes exactly what the check measures. Rules K-01, K-06 in ../kb/RULES.md.
-const { SKILL_DICT, KNOWN_GAPS, skillsIn, withImplied } = require("../kb/skill_dict.js");
+const DICT = require("../kb/skill_dict.js"), { SKILL_DICT, skillsIn, withImplied } = DICT;
+const KNOWN = () => DICT.KNOWN_GAPS; // read when asked: the server keeps this file loaded while your facts change
 
 // Context terms (practices, domains) are real asks but never the JD's headline skill, so they
 // don't compete for the top-3 slots; they still show up in the missing/search-only lists.
@@ -87,9 +88,20 @@ function bulletEvidence(text, facts) {
 // Split ranked terms into honest gaps and the ones a fact or skills_only entry makes truthful.
 function split(ranked, FACTS) {
   const truthful = new Set([...FACTS.facts.flatMap((f) => f.skills), ...FACTS.skills_only.terms]);
-  const gaps = ranked.filter((t) => KNOWN_GAPS.has(t) || !truthful.has(t));
+  const gaps = ranked.filter((t) => KNOWN().has(t) || !truthful.has(t));
   return { gaps, coverable: ranked.filter((t) => !gaps.includes(t)) };
 }
+
+// Everything you may name: what your facts show (and imply), plus the skills you listed, less those you never used.
+const mayName = (FACTS) => { const gaps = KNOWN(); return new Set([...withImplied(FACTS.facts.flatMap((f) => f.skills)), ...FACTS.skills_only.terms].filter((t) => !gaps.has(t))); };
+// A role's must-haves that you have (K-02): its terms, and its phrases ("data structures") you listed or a fact says.
+function mustHaves(spec, FACTS) {
+  const ok = mayName(FACTS), said = FACTS.facts.map((f) => f.how).join(" ").toLowerCase(), listed = FACTS.skills_only.phrases || [];
+  return { terms: (spec?.terms || []).filter((t) => ok.has(t)), literal: (spec?.literal || []).filter((l) => listed.includes(l) || said.includes(l)) };
+}
+// SKILLS has at least 3 rows, or as many as you have skills for (S-01).
+const CAT = require("../kb/skill_categories.json");
+const fewestRows = (FACTS) => { const ok = mayName(FACTS); return Math.min(3, CAT.rows.filter((r) => r.terms.some((t) => ok.has(t))).length); };
 
 // The JD's top 3 terms the lead entry's facts can prove (K-01).
 function top3(coverable, FACTS, leadRoles) {
@@ -119,7 +131,7 @@ function hookHit(text, facts) {
 
 // How often a posting talks about a project's subject (facts.json projects.<key>.subject, word starts), leaving out
 // sentences about perks and benefits: "health and wellness benefits" says nothing about the work. At 5 or more the
-// posting is about that subject (one employer, Arul Health, BCBS; one employer's wellness perks stay at 3). Calibrated on
+// posting is about that subject (one employer's wellness perks stay at 3). Calibrated on
 // every stored posting.
 const PERK = /benefit|perk|employee|insurance|dental|vision|401|paid time|pto|well-?being|families|parental|leave|reimburse|stipend|gym|coverage|medical|spending|savings|accommodat|disabilit|equal opportunity/i;
 function subjectHits(jd, words) {
@@ -145,7 +157,7 @@ function roleFor(title, jd = "") {
 // F-02: the posting's top 3 asks (practices and domains aside) and the fact that proves each. A SKILLS-only term or a
 // known gap proves nothing: there's no job or project behind it ("statistics" is tagged on a fact only by an alias).
 function topAsks(jd, FACTS) {
-  const factOf = (t) => KNOWN_GAPS.has(t) ? null : FACTS.facts.find((f) => withImplied(f.skills).has(t))?.id || null;
+  const factOf = (t) => KNOWN().has(t) ? null : FACTS.facts.find((f) => withImplied(f.skills).has(t))?.id || null;
   return rankTerms(jd).ranked.filter((t) => !CONTEXT.has(t)).slice(0, 3).map((term) => {
     const fact = factOf(term), alt = fact ? null : alternativeOf(jd, term, factOf);
     return alt ? { term, fact: factOf(alt), via: alt } : { term, fact };
@@ -181,7 +193,10 @@ function alternativeOf(jd, term, factOf) {
 // hiring-manager read (apps/server/src/judge.ts).
 function roleGuide(role) {
   const md = require("fs").readFileSync(require("path").join(__dirname, "..", "kb", "ROLE_GUIDES.md"), "utf8");
-  const sec = md.split(/^## /m).find((s) => s.startsWith(`${role}\n`)) || "";
+  // Lead options and Angles name one person's facts, so they come from that person's folder, when they wrote any.
+  const angles = require("path").join(require("../kb/where.js").KB, "ROLE_ANGLES.md");
+  const own = require("fs").existsSync(angles) ? require("fs").readFileSync(angles, "utf8") : "";
+  const sec = [md, own].map((t) => t.split(/^## /m).find((s) => s.startsWith(`${role}\n`)) || "").join("\n");
   const readItems = (text) => {
     const items = []; // markdown list items, wrapped lines joined
     for (const l of text.split("\n")) {
@@ -201,4 +216,4 @@ function roleGuide(role) {
   return { general, avoid, leadOptions, about: (id) => items.filter((t) => t.includes(`\`${id}\``) && !general.includes(clean(t))).map(clean) };
 }
 
-module.exports = { CONTEXT, rankTerms, split, top3, titleCore, RP, roleFor, topAsks, hookHit, roleGuide, subjectHits, responsibilities, responsibilityHits, bulletEvidence };
+module.exports = { mayName, mustHaves, fewestRows, CONTEXT, rankTerms, split, top3, titleCore, RP, roleFor, topAsks, hookHit, roleGuide, subjectHits, responsibilities, responsibilityHits, bulletEvidence };

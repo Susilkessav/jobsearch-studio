@@ -6,7 +6,7 @@ import {inboxSections, stagesOf} from './stage.ts';
 // form here, you review it in the studio next to the resume, and the extension applies the approved sheet by id.
 import type {FastifyInstance} from 'fastify';
 import {careerOf} from './classify.ts';
-import {usOrIndia, type Store} from './store.ts';
+import {inYourPlaces, type Store} from './store.ts';
 import {labelled} from './model-queue.ts';
 import {atsIdentity, greenhouseIdentity, safeFetch} from './fetch.ts';
 import {FIELD_ID_MAX, FIELD_LABEL_MAX, silentLabel, allowConflict, answerLimit, approvalKey, isWritten, OPINION, optIn, OPINION_NOTE, jobAnswerHeld, jobAnswers, modelMay, OLD_ANSWER, norm, pickOption, placeQuestions, PREVIOUS, resolve, sensitiveQuestion, slotOf, suggest, unbackedClaims, unlabeledMention, type Field, type Resolved} from './answers.ts';
@@ -386,8 +386,8 @@ export const openPool = (store: Store) => {
   LEFT JOIN job_user_state u ON u.job_id=e.job_id WHERE e.kind='triage' AND e.rowid=(SELECT max(rowid) FROM job_events WHERE job_id=e.job_id AND kind='triage')
   AND json_extract(e.details_json,'$.verdict') LIKE 'APPLY%' AND coalesce(u.state,'unread')<>'dismissed'
   AND NOT EXISTS (SELECT 1 FROM job_events s WHERE s.job_id=e.job_id AND s.kind='submitted')`).all() as {job_id: string}[]).map(r => r.job_id)
-  .filter(id => { const j = store.job(id); return !!j && careerOf(j).status === 'target' && usOrIndia(j) && !['not_listed', 'closed_confirmed'].includes(j.availability)
-    && !['submitted', 'interviewing', 'offer', 'rejected', 'withdrawn', 'archived'].includes(stages.get(id)?.stage || 'discovered'); }); // strictly the US or India
+  .filter(id => { const j = store.job(id); return !!j && careerOf(j).status === 'target' && inYourPlaces(j) && !['not_listed', 'closed_confirmed'].includes(j.availability)
+    && !['submitted', 'interviewing', 'offer', 'rejected', 'withdrawn', 'archived'].includes(stages.get(id)?.stage || 'discovered'); }); // strictly your countries
 };
 // Reading the pool's forms: one at a time in the background (each may open a page), so the sweep's list fills in as
 // they arrive. Only jobs with no form read yet; a form already read is reused.

@@ -83,7 +83,7 @@ test('knowledge-base answers on a saved Greenhouse form: facts fill, sensitive a
     const rows = resolveFields(store, scan.fields, {company: 'Flexport'});
     const row = (label: string) => rows.find(r => r.label.startsWith(label))!;
     assert.equal(row('First Name').status, 'fill'); assert.equal(row('First Name').source, 'kb');
-    assert.equal(row('Email').value, JSON.parse(readFileSync('resume/kb/profile.json', 'utf8')).contact.email, 'the application email is the profile\'s');
+    assert.equal(row('Email').value, JSON.parse(readFileSync('tests/fixtures/kb/profile.json', 'utf8')).contact.email, 'the application email is the profile\'s');
     assert.equal(row('LinkedIn Profile').status, 'fill');
     assert.equal(row('Are you authorized').status, 'confirm', 'sensitive: offered from the KB, filled only after your OK');
     assert.equal(row('Are you authorized').value, 'Yes');
@@ -92,7 +92,7 @@ test('knowledge-base answers on a saved Greenhouse form: facts fill, sensitive a
     const values = Object.fromEntries(rows.filter(r => r.status === 'fill').map(r => [r.id, r.value]));
     const r: any = await page.evaluate(v => (window as any).studioFill({values: v, settleMs: 300}), values);
     assert.equal(await page.inputValue('#first_name'), 'Jane');
-    assert.equal(await page.inputValue('#email'), JSON.parse(readFileSync('resume/kb/profile.json', 'utf8')).contact.email);
+    assert.equal(await page.inputValue('#email'), JSON.parse(readFileSync('tests/fixtures/kb/profile.json', 'utf8')).contact.email);
     assert.ok(r.summary.filled >= 5, `facts fill from the KB (filled ${r.summary.filled})`);
     assert.equal(r.fields.find((f: any) => f.label.startsWith('Are you authorized')).status, 'needs_you', 'not filled before your OK');
 

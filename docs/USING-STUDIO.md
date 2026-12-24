@@ -58,13 +58,25 @@ Follow [Try it with the sample person](../README.md#try-it-with-the-sample-perso
 
 ### Use your own history
 
-This is for people who are comfortable editing JSON, and it isn't finished: the résumé writer and its checks still name the sample's jobs and projects, so a résumé from other facts can fail until the code is changed.
+A setup page is planned. For now this means editing JSON files, all of them in `data/kb`, which git ignores.
 
-1. Remove the sample if you installed it: delete `entries`, `examples`, `profile`, `facts.json`, `profile.json` and `summaries.json` from `resume/kb`.
-2. Copy `tests/fixtures/kb` into `resume/kb` and replace **every** made-up detail with yours: one file per job or project in `entries/`, your contact details in `profile.json`.
-3. Run `npm run kb`.
+1. If you installed the sample, move `data/kb` somewhere else.
+2. Copy `tests/fixtures/people/veteran` (jobs only) or `tests/fixtures/kb` (jobs, projects and a paper) to `data/kb`, and replace **every** made-up detail with yours: one file per job or project in `entries/`; your degrees, certificates and the order of your jobs in `entries/_shared.json`; your contact details in `profile.json`.
+3. Run `npm run kb`. It names any line a résumé can't use, and why.
 
-Git ignores these files. Keep it that way.
+You don't need projects, a paper or more than one job. A short history makes a short page.
+
+In `profile.json`, these decide which jobs fit you. One you leave out never counts against a job; Studio says what to check instead.
+
+| Setting | What it means |
+| --- | --- |
+| `workAuthorization.sponsorshipNowOrFuture` | `"Yes"` skips jobs that say they don't sponsor visas |
+| `jobSearch.usPerson` | `"citizen"`, `"permanent resident"` or `"no"`, for jobs that require one |
+| `jobSearch.clearance` | Whether you hold a security clearance |
+| `jobSearch.years` | Years of work that count for the jobs you want, if not all of them do |
+| `jobSearch.countries` | Where you're looking, such as `["US"]` |
+
+`resume.template` picks the page: `classic` (the default), `roomy` (larger, for a short history) or `compact` (every bullet on one line). To use your own LaTeX, put it in `data/kb/template.tex`, with `%%HEADER%%` and `%%SECTIONS%%` where your details go.
 
 ### Start at login (optional)
 
@@ -79,7 +91,7 @@ npm run backup
 npm run restore -- "/path/to/backup" "/path/to/new-empty-folder"
 ```
 
-Restore never writes over your data. Stop Studio, look at the restored folder, then copy `data/`, `artifacts/` and `resume/kb/` back together.
+Restore never writes over your data. Stop Studio, look at the restored folder, then copy `data/` and `artifacts/` back together.
 
 ## Check a change you made
 

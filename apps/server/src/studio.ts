@@ -13,6 +13,7 @@ import type {FastifyInstance} from 'fastify';
 import {id} from './db.ts';
 import {placeShown, type Store} from './store.ts';
 import {careerOf} from './classify.ts';
+import {KB} from './person.ts';
 import {BATCH_FIT} from '../../../packages/contracts/src/resume-batch.ts';
 import {approvalReceipt} from './checked-approval.ts';
 import {stageOf, stagesOf} from './stage.ts';
@@ -36,13 +37,17 @@ export const keywordsOf = (store: Store, jobId: string): string[] => {
 };
 const sha = (b: Buffer | string) => createHash('sha256').update(b).digest('hex');
 export const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
-export const KB = join(ROOT, 'resume', 'kb'), CHECKS = join(ROOT, 'resume', 'checks');
+// RULES: the rule files shipped with Studio. KB: your own files (data/kb; resume/kb/where.js), never beside the code.
+export const RULES = join(ROOT, 'resume', 'kb'), CHECKS = join(ROOT, 'resume', 'checks');
+export {KB};
 // Your KB files, read once and again only when the file changes (its time or size), instead of from disk on every
 // call; a facts edit is seen on the next call. kbJson parses a fresh copy each time, so a caller may change it.
 const kbCache = new Map<string, {stamp: string; text: string}>();
 // Tests set STUDIO_PROFILE to a made-up profile.json, so no test rests on your own details.
 export function kbText(...path: string[]) {
-  const file = (path.join('/') === 'profile.json' && process.env.STUDIO_PROFILE) || join(KB, ...path), st = statSync(file), stamp = `${st.mtimeMs}:${st.size}`, hit = kbCache.get(file);
+  const file = (path.join('/') === 'profile.json' && process.env.STUDIO_PROFILE) || [join(KB, ...path), join(RULES, ...path)].find(f => existsSync(f)) || join(KB, ...path);
+  if (file.endsWith('.md') && !existsSync(file)) return ''; // notes about you are optional; your facts and profile aren't
+  const st = statSync(file), stamp = `${st.mtimeMs}:${st.size}`, hit = kbCache.get(file);
   if (hit?.stamp === stamp) return hit.text;
   const text = readFileSync(file, 'utf8'); kbCache.set(file, {stamp, text}); return text;
 }
@@ -165,9 +170,9 @@ export async function triage(store: Store, jobId: string, data = join(ROOT, 'dat
     ? asked || await import('./auto.ts').then(m => m.autoPrepare(store))
     : career.status === 'stretch' && asked && manualCareerPick(store, jobId));
   if (prepare && /^APPLY/.test(fit.verdict) && !details.aiBan) {
-    // Same JD + same facts + same mode = same draft, so re-triage doesn't regenerate; a job picked again in another mode
+    // Same JD + same facts and profile + same mode = same draft, so re-triage doesn't regenerate; a job picked again in another mode
     // (your Deck Apply drafts Truthful) gets its draft in that mode.
-    const key = sha(readFileSync(jd)).slice(0, 16) + ':' + sha(readFileSync(join(KB, 'facts.json'))).slice(0, 8) + ':' + resumeMode(store, jobId);
+    const key = sha(readFileSync(jd)).slice(0, 16) + ':' + sha(kbText('facts.json') + kbText('profile.json')).slice(0, 8) + ':' + resumeMode(store, jobId);
     details.tailorTaskId = store.enqueue('tailor', jobId, key);
   }
   store.event(jobId, 'triage', details);
@@ -205,7 +210,7 @@ export function resumeMode(store: Store, jobId?: string): string {
 // as one you have not used (KNOWN_GAPS), never an unknown fact or term. Returns the new facts.
 export function addSkill(facts: any, term: string, factId: string, dict: {SKILL_DICT: Record<string, unknown>; KNOWN_GAPS: Set<string>}, today = new Date().toISOString().slice(0, 10)) {
   if (!(term in dict.SKILL_DICT)) fail(`"${term}" isn't a skill Studio knows, so it can't be placed.`, 400);
-  if (dict.KNOWN_GAPS.has(term)) fail(`Your KB lists "${term}" as a skill you haven't used (KNOWN_GAPS in resume/kb/skill_dict.js). Remove it there first if that has changed.`, 409);
+  if (dict.KNOWN_GAPS.has(term)) fail(`Your KB lists "${term}" as a skill you haven't used (skills_only.not_used in entries/_shared.json). Remove it there first if that has changed.`, 409);
   const fact = facts.facts.find((f: any) => f.id === factId) || fail('No such fact in facts.json.', 404);
   if (fact.skills.includes(term)) return facts;
   fact.skills = [...fact.skills, term];
@@ -215,13 +220,13 @@ export function addSkill(facts: any, term: string, factId: string, dict: {SKILL_
 // Writes the term into the entry file that holds the work item, then rebuilds facts.json from the entries. Each
 // file is written to a temporary name first, then moved into place.
 export function addSkillToKb(term: string, factId: string, kb = KB) {
-  const {build, entries} = requireCjs(join(kb, 'build.js'));
-  const e = (entries().list as any[]).find(x => x.items.some((i: any) => i.id === factId)) || fail('No such fact in the KB.', 404);
+  const {build, entries} = requireCjs(join(RULES, 'build.js'));
+  const e = (entries(kb).list as any[]).find(x => x.items.some((i: any) => i.id === factId)) || fail('No such fact in the KB.', 404);
   const file = join(kb, 'entries', `${e.key}.json`), entry = JSON.parse(readFileSync(file, 'utf8'));
-  addSkill({facts: entry.items}, term, factId, requireCjs(join(kb, 'skill_dict.js')));
+  addSkill({facts: entry.items}, term, factId, requireCjs(join(RULES, 'skill_dict.js')));
   const put = (f: string, text: string) => { writeFileSync(f + '.tmp', text); renameSync(f + '.tmp', f); };
   put(file, JSON.stringify(entry, null, 2) + '\n');
-  put(join(kb, 'facts.json'), JSON.stringify(build(), null, 2) + '\n');
+  put(join(kb, 'facts.json'), JSON.stringify(build(kb), null, 2) + '\n');
 }
 // Apply/Prepare is an explicit choice of this posting. A fit recheck alone is not.
 function manualCareerPick(store: Store, jobId: string) {
@@ -240,7 +245,7 @@ export async function tailor(store: Store, jobId: string, data = join(ROOT, 'dat
     withResumeWriter(token => run(process.execPath, [join(ROOT, 'resume', 'generate.js'), input, output], {cwd: ROOT, timeout: 900000,
       env: {...process.env, OLLAMA_URL: `http://127.0.0.1:${process.env.PORT || 4328}/api/v1/model-proxy`, STUDIO_RESUME_WRITER: token}}))) {
   const j = jobOf(store, jobId);
-  if (!careerDraftAllowed(store, j)) fail('Held by your early-career filter.', 409);
+  if (!careerDraftAllowed(store, j)) fail('Held by your experience range.', 409);
   if (aiBan(j.description)) fail('Employer restricts AI-assisted applications.', 422);
   const draftRevision = () => {
     const row = store.db.prepare("SELECT rowid,details_json FROM job_events WHERE job_id=? AND kind='resume_drafted' ORDER BY rowid DESC LIMIT 1").get(jobId) as {rowid: number; details_json: string} | undefined;
@@ -373,8 +378,8 @@ export function studio(app: FastifyInstance, store: Store, deps = {gates}, root 
     const r = store.db.prepare("SELECT kind, details_json, created_at FROM job_events WHERE job_id=? AND kind IN ('resume_drafted','resume_edited') ORDER BY created_at DESC, rowid DESC LIMIT 1").get(jobId) as any;
     return r && {...JSON.parse(r.details_json), kind: r.kind, at: r.created_at};
   };
-  const RULES = Object.fromEntries([...(kbText('RULES.md') + kbText('COVER_RULES.md')).matchAll(/^\|\s*([A-Z]-\d\d)\s*\|\s*([^|]+?)\s*\|/gm)].map(m => [m[1], m[2]]));
-  app.get('/api/v1/rules', async () => RULES);
+  const ruleText = Object.fromEntries([...(kbText('RULES.md') + kbText('COVER_RULES.md')).matchAll(/^\|\s*([A-Z]-\d\d)\s*\|\s*([^|]+?)\s*\|/gm)].map(m => [m[1], m[2]]));
+  app.get('/api/v1/rules', async () => ruleText);
 
   app.get('/api/v1/jobs/:id/draft', async req => {
     const jobId = (req.params as any).id, j = job(jobId) as any, dir = draftDir(jobId), tex = readFileSync(join(dir, MAIN));
@@ -431,7 +436,7 @@ export function studio(app: FastifyInstance, store: Store, deps = {gates}, root 
   ];
   function reviewSource(jobId: string, base: string, surface?: 'job') {
     const j = job(jobId), dir = draftDir(jobId), c = lastCheck(jobId);
-    if (!careerDraftAllowed(store, j)) fail('Held by your early-career filter.', 409);
+    if (!careerDraftAllowed(store, j)) fail('Held by your experience range.', 409);
     if (surface !== 'job' && (!placeShown(j) || j.userState === 'dismissed'
       || ['not_listed', 'closed_confirmed'].includes(j.availability) || DONE.has(stageOf(store, jobId).stage)
       || latest(jobId, 'triage')?.verdict === 'SKIP')) fail('This job is no longer in Resume Review.', 409);
@@ -521,7 +526,7 @@ export function studio(app: FastifyInstance, store: Store, deps = {gates}, root 
         if (!lastCheck(jobId)?.ok || fit < BATCH_FIT || !Number.isFinite(fit) || careerOf(current).status !== 'target')
           fail('This resume is no longer eligible for bulk approval.', 409);
       }
-      if (!careerDraftAllowed(store, job(jobId))) fail('Held by your early-career filter.', 409);
+      if (!careerDraftAllowed(store, job(jobId))) fail('Held by your experience range.', 409);
       const receipt = reviewToken && latest(jobId, 'resume_linked');
       if (receipt && receipt.reviewToken === reviewToken && receipt.texSha256 === base
         && linkedOf(jobId)?.pdf_sha256 === receipt.pdfSha256) {
@@ -586,7 +591,7 @@ export function studio(app: FastifyInstance, store: Store, deps = {gates}, root 
   // so it can be placed truthfully; an unproven term is shown but can't be put on the resume.
   const keywordData = (jobId: string) => {
     job(jobId);
-    const {rankTerms, split} = requireCjs(join(CHECKS, 'jd_terms.js')), {skillsIn, KNOWN_GAPS} = requireCjs(join(KB, 'skill_dict.js'));
+    const {rankTerms, split} = requireCjs(join(CHECKS, 'jd_terms.js')), {skillsIn, KNOWN_GAPS} = requireCjs(join(RULES, 'skill_dict.js'));
     const facts = kbJson('facts.json'), cat = kbJson('skill_categories.json');
     const {weight, ranked} = rankTerms(readFileSync(jdFileOf(store, jobId, data), 'utf8')), {gaps} = split(ranked, facts);
     const d = latest(jobId, 'resume_drafted'), file = d && join(ROOT, d.dir, MAIN);
@@ -614,7 +619,7 @@ export function studio(app: FastifyInstance, store: Store, deps = {gates}, root 
     // Build only from an approved line with the exact binding. Never carry an unverified edit into a suggestion.
     const choices = facts.flatMap(f=>(f.bullets || []).filter((b:any)=>
       (b.tag || f.id).split(',').map((x:string)=>x.trim()).sort().join()===ids.join()).map((b:any)=>String(b.text || b)));
-    const {skillsIn} = requireCjs(join(KB,'skill_dict.js'));
+    const {skillsIn} = requireCjs(join(RULES,'skill_dict.js'));
     const has = (s:string)=>skillsIn(s).has(term);
     const source = choices.find(s=>s===match[2]) || choices[0];
     if (!source) return fail('No approved wording for these facts.',422);
@@ -661,7 +666,7 @@ export function studio(app: FastifyInstance, store: Store, deps = {gates}, root 
     return {mode, taskId: requestDraft(jobId, `mode:${mode}`, open)};
   });
   // "I've used it, here" from the keywords tab: the term joins that work item's skills in its entry file
-  // (resume/kb/entries/, tracked in git, so every addition can be seen and undone there), and facts.json is rebuilt.
+  // (data/kb/entries/), and facts.json is rebuilt.
   app.post('/api/v1/kb/skill', {schema: {body: {type: 'object', additionalProperties: false, required: ['term', 'factId'], properties: {
     term: {type: 'string', maxLength: 60}, factId: {type: 'string', maxLength: 80}, jobId: {type: 'string', maxLength: 64}}}}}, async req => {
     const {term, factId, jobId} = req.body as {term: string; factId: string; jobId?: string};
@@ -716,7 +721,7 @@ export function studio(app: FastifyInstance, store: Store, deps = {gates}, root 
 // First_Last for the uploaded file name: your answers if you've saved them, else the resume header's name.
 export function resumeName(store: Store) {
   const a = (k: string) => (store.db.prepare('SELECT answer_text FROM profile_answers WHERE question_key=?').get(k) as any)?.answer_text;
-  const header = (/\\Large\\textbf\{([^}]+)\}/.exec(kbText('template.tex'))?.[1] || '').trim().split(/\s+/);
+  const name = kbJson('profile.json').name || {}, full = String(name.full || '').trim().split(/\s+/);
   const cap = (w = '') => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
-  return [a('first name') || cap(header[0]), a('last name') || cap(header[header.length - 1])].filter(Boolean).join('_').replace(/\W+/g, '_') || 'Resume';
+  return [a('first name') || cap(name.first || full[0]), a('last name') || cap(name.last || full[full.length - 1])].filter(Boolean).join('_').replace(/\W+/g, '_') || 'Resume';
 }

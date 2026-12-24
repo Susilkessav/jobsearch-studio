@@ -4,7 +4,10 @@
     "employer": "Brightkelp Tech",
     "title": "Machine Learning Intern",
     "dates": "Jun 2020 -- Dec 2020",
-    "location": "Portland, ME"
+    "location": "Portland, ME",
+    "never_say": [
+      "production"
+    ]
   },
   "items": [
     {

@@ -16,6 +16,7 @@ import {pathToFileURL} from 'node:url';
 import Database from 'better-sqlite3';
 import {database} from '../apps/server/src/db.ts';
 import {Store} from '../apps/server/src/store.ts';
+import {kbText} from '../apps/server/src/studio.ts';
 import {norm, resolve, sensitiveByOptions, slotOf, type Field} from '../apps/server/src/answers.ts';
 
 export type Case = {label: string; id: string; options: string[]; truth: string; from: 'job' | 'library'; company?: string};
@@ -134,7 +135,7 @@ async function main() {
   const live = new Database(path(process.env.DISCOVERY_DB || 'data/discovery.sqlite'), {readonly: true, fileMustExist: true});
   await live.backup(copy); live.close();
   const db = database(copy), store = new Store(db);
-  const kb = readFileSync(path('resume/kb/profile.json'), 'utf8');
+  const kb = kbText('profile.json');
   const candidates = [rulesToday(store), embedNearest(arg('embed') || 'nomic-embed-text'), ...arg('models').split(',').filter(Boolean).map(m => localModel(m, kb))];
   try {
     const out = await run(db, candidates, s => console.error(s));

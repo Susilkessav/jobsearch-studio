@@ -4,6 +4,7 @@ import {tableRevision} from './db-revision.ts';
 import {originOf} from './origin.ts';
 import {careerOf, classify, family, plain, unglue} from './classify.ts';
 import {id, hash} from './db.ts';
+import {me, needsVisa} from './person.ts';
 import {announce} from './live.ts';
 import {greenhouseIdentity, atsIdentity, httpUrl} from './fetch.ts';
 import {postingKey} from './importers.ts';
@@ -324,15 +325,15 @@ export class Store {
 }
 const jobsRevision = tableRevision('studio_jobs_revision', ['jobs:revision,merged_into_id,first_seen_at,origin,yours_at', 'job_versions', 'job_user_state', 'assessments', 'job_listings', 'listings:availability,document_id', 'source_documents:source_id', 'sources:connector']);
 // The inbox rule: in your role families and scope, possibly open, not dismissed (api.ts counts; worker.ts auto-triage).
-export const relevantJob=(j:Job)=>placeShown(j)&&j.family!=='other'&&j.seniority!=='out_of_scope'&&careerOf(j).status!=='out'&&(j.geography!=='explicit_conflict'||inIndia(j))&&j.sponsorship!=='explicit_no'&&j.availability!=='not_listed'&&j.availability!=='closed_confirmed'&&j.userState!=='dismissed';
-// Where the job is: 'us' (a job with no clear place counts), 'us_india', or anything else for anywhere.
+export const relevantJob=(j:Job)=>placeShown(j)&&j.family!=='other'&&careerOf(j).status!=='out'&&(j.geography!=='explicit_conflict'||inYourPlaces(j))&&!(j.sponsorship==='explicit_no'&&needsVisa())&&j.availability!=='not_listed'&&j.availability!=='closed_confirmed'&&j.userState!=='dismissed';
+// Where the job is: 'us', or anything else for every country you look in.
 // The Jobs list and the deck both use it.
 const INDIA=/\b(india|bengaluru|bangalore|hyderabad|pune|chennai|mumbai|gurugram|gurgaon|noida|delhi|kolkata|ahmedabad)\b/i;
 // Places outside the US the classifier can leave unresolved (a city with no country): enough to keep them out of "US".
 const ABROAD=/\b(canada|montr[eé]al|toronto|vancouver|ontario|qu[eé]bec|london|united kingdom|england|uk|germany|berlin|munich|paris|france|ireland|dublin|singapore|china|shanghai|beijing|japan|tokyo|australia|sydney|mexico|brazil|poland|netherlands|amsterdam|spain|israel|tel aviv|philippines|vietnam|korea|taiwan|belgium|brussels|italy|milan|norway|oslo|deutschland|bundesweit|tbilisi|batumi)\b/i;
 // A trailing country code a US state can't be ("Nantes, Pays de la Loire, FR"); DE, IL, IN and CA are states too.
 const ABROAD_CODE=/,\s*(?:FR|BE|IT|NO|GB|ES|NL|SE|DK|FI|PL|PT|CH|AT|IE|CZ|RO)\s*$/;
-// Strictly the US or India: a place counts only when it shows it. Before, any place not on a
+// Strictly: a place counts only when it shows it. Before, any place not on a
 // list of foreign countries passed as maybe-US, so "Riyadh" (one employer's Middle East role) reached Needs you.
 // A listing of several places counts when one of them does; "Remote" alone counts only when the posting says US.
 const US_CODES=new Set('AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC PR'.split(' '));
@@ -364,16 +365,20 @@ const remoteUs=(j:{location?:string;description?:string})=>{const loc=(j.locatio
     const m=new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')},\\s*([A-Z]{2})\\b`).exec(d);return !!m&&US_CODES.has(m[1]);});};
 export const inUs=(j:{location?:string;description?:string})=>parts(j.location||'').some(usPlace)||remoteUs(j);
 export const inIndia=(j:{location?:string})=>INDIA.test(j.location||'');
-export const usOrIndia=(j:{location?:string;description?:string})=>inUs(j)||inIndia(j);
-// What the screens show: the US and India, and any job you imported yourself, whatever its place says.
-// Studio acting on its own (lane C, the Auto-apply queue, reading forms ahead) keeps to usOrIndia.
-export const placeShown=(j:{location?:string;description?:string;yoursAt?:number|null})=>!!j.yoursAt||usOrIndia(j);
+// The countries you look in (profile.json jobSearch.countries; the US when you haven't said). The US and India are read
+// from a city or state too; any other country counts when the posting names it.
+const countryIn=(c:string,j:{location?:string;description?:string})=>/^(us|usa|united states)$/i.test(c)?inUs(j):/^india$/i.test(c)?inIndia(j)
+  :new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\b`,'i').test(j.location||'');
+export const inYourPlaces=(j:{location?:string;description?:string})=>me().countries.some(c=>countryIn(c,j));
+// What the screens show: your countries, and any job you imported yourself, whatever its place says.
+// Studio acting on its own (lane C, the Auto-apply queue, reading forms ahead) keeps to inYourPlaces.
+export const placeShown=(j:{location?:string;description?:string;yoursAt?:number|null})=>!!j.yoursAt||inYourPlaces(j);
 // Every place named is outside the US ("Berlin ; London"); for a posting matched to a US ad with no city (resolve.ts).
 export const onlyAbroad=(location:string)=>!!location&&!inUs({location})&&parts(location).every(p=>ABROAD.test(p)||ABROAD_CODE.test(p));
 export function inWhere(j:Job,where:string){
   if(j.yoursAt)return true;
-  if(where==='us')return inUs(j);
-  return usOrIndia(j); // "us_india", and "any" too: nothing outside the US and India is shown
+  if(where==='us'&&me().countries.some(c=>/^(us|usa|united states)$/i.test(c)))return inUs(j);
+  return inYourPlaces(j);
 }
 // Same posting and same title: a generic careers link shared by two roles is never one job.
 export const titleKey=(t:string)=>t.toLowerCase().replace(/^\s*(application|apply)( for)?\s*[:\-–]\s*/,'').replace(/[^a-z0-9]+/g,' ').trim();

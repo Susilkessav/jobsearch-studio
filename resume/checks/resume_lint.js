@@ -4,7 +4,7 @@
  * Usage: node v2/resume_lint.js path/to/resume.tex
  *
  * Every rule traces to RULES.md. The big one: each \item binds to facts in facts.json
- * with a trailing comment (`% f:copperfern.early-finish`), and the bullet may only use
+ * with a trailing comment (`% f:<fact id>`), and the bullet may only use
  * numbers and skill terms that those facts contain. That makes invented metrics and
  * keyword stuffing fail mechanically instead of relying on the writer's honesty.
  */
@@ -12,7 +12,9 @@
 const fs = require("fs");
 const path = require("path");
 const { KNOWN_GAPS, skillsIn, withImplied } = require("../kb/skill_dict.js");
-const FACTS = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "kb", "facts.json"), "utf8"));
+const { fewestRows } = require("./jd_terms.js");
+const you = require("../kb/where.js");
+const FACTS = you.facts();
 
 const texPath = process.argv[2];
 if (!texPath) {
@@ -50,7 +52,7 @@ function numberTokens(text) {
 }
 
 // Words that make a claim without a digit or a dictionary skill.
-const CLAIM_WORDS = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|percent|dozens?|double[ds]?|tripled?|halved|led|lead|managed|mentored|supervised|headed|directed|owned|users|customers|clients|revenue)\b/g;
+const CLAIM_WORDS = /\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|percent|dozens?|double[ds]?|tripled?|halved|production|led|lead|managed|mentored|supervised|headed|directed|owned|users|customers|clients|revenue)\b/g;
 // Generic acronyms that are vocabulary, not product claims.
 const ACRONYMS = new Set(["AI", "ML", "API", "APIs", "SQL", "CLI", "SLA", "P95", "LLM", "LLMs", "NLP", "CI", "CD", "CI/CD", "ETL", "ELT", "UI", "REST"]);
 
@@ -69,30 +71,32 @@ for (const line of lines) {
   if (/\\end\{document\}/.test(line)) continue;
   sections[current].push(line);
 }
-for (const r of ["SKILLS", "WORK EXPERIENCE", "PROJECTS", "EDUCATION"]) if (!sections[r]) fail(`[L-01] Missing section: ${r}`);
+// Only what you have is required: a resume may have no projects, no jobs yet, or no degree.
+const jobGroups = you.employers(FACTS), fewestProjects = you.fewestProjects(FACTS);
+const has = { SKILLS: true, "WORK EXPERIENCE": jobGroups.length, PROJECTS: fewestProjects, EDUCATION: (FACTS.education || []).length };
+for (const r of Object.keys(has)) if (has[r] && !sections[r]) fail(`[L-01] Missing section: ${r}`);
 for (const b of ["OBJECTIVE", "PROFILE", "ABOUT", "ROLE ALIGNMENT", "KEY SKILLS", "PROJECT EXPERIENCE"]) {
   if (sections[b]) fail(`[L-02] Banned section heading: ${b}`);
 }
 // SUMMARY: optional, first, and exactly one role family's approved text in kb/summaries.json.
 if (sections.SUMMARY) {
-  const SUMS = JSON.parse(fs.readFileSync(process.env.SUMMARIES || path.join(__dirname, "..", "kb", "summaries.json"), "utf8"));
+  const SUMS = process.env.SUMMARIES ? JSON.parse(fs.readFileSync(process.env.SUMMARIES, "utf8")) : you.readJson("summaries.json", {});
   const text = plain(sections.SUMMARY.join(" "));
   if (!Object.values(SUMS).some((x) => x?.approved && plain(x.text) === text)) fail(`[L-02] SUMMARY is not an approved summary from kb/summaries.json: "${text.slice(0, 60)}".`);
   if (order[0] !== "SUMMARY") fail("[L-03] SUMMARY, when present, comes first, above SKILLS.");
 }
 // Order: SKILLS first; then WORK EXPERIENCE and PROJECTS, whichever
-// is more relevant to the JD leading; then PUBLICATIONS (optional); EDUCATION last.
-const seen = order.filter((sec) => ["SKILLS", "WORK EXPERIENCE", "PROJECTS", "PUBLICATIONS", "EDUCATION"].includes(sec));
-const middle = seen.slice(1, 3).sort().join();
-const tail = seen.slice(3).join();
-if (seen[0] !== "SKILLS" || middle !== "PROJECTS,WORK EXPERIENCE" || !["EDUCATION", "PUBLICATIONS,EDUCATION"].includes(tail)) {
-  fail(`[L-03] Section order must be SKILLS, then WORK EXPERIENCE and PROJECTS (most relevant first), then PUBLICATIONS, EDUCATION last; found ${seen.join(", ")}.`);
+// is more relevant to the JD leading; then PUBLICATIONS and CERTIFICATIONS (optional); EDUCATION last.
+const ORDER = { SKILLS: 0, "WORK EXPERIENCE": 1, PROJECTS: 1, PUBLICATIONS: 2, CERTIFICATIONS: 3, EDUCATION: 4 };
+const seen = order.filter((sec) => sec in ORDER);
+if (new Set(seen).size !== seen.length || seen.some((sec, i) => i && ORDER[sec] < ORDER[seen[i - 1]])) {
+  fail(`[L-03] Section order must be SKILLS, then WORK EXPERIENCE and PROJECTS (most relevant first), then PUBLICATIONS, CERTIFICATIONS, EDUCATION last; found ${seen.join(", ")}.`);
 }
 
-// ---- Header + EDUCATION are locked text (facts.json -> header, education) ----
+// ---- Header + EDUCATION are locked text (profile.json, and facts.json -> education) ----
 {
   const head = plain((sections["__preamble__"] || []).join(" ").split("\\begin{document}")[1] || "");
-  for (const s of FACTS.header.must_contain) if (!head.includes(s)) fail(`[L-04] Header is missing "${s}".`);
+  for (const { text: s } of you.contact()) if (!head.includes(s)) fail(`[L-04] Header is missing "${s}".`);
   if (/citizen|green card|authori[sz]ed to work|sponsorship|visa|\bOPT\b/i.test(head)) fail("[L-05] Header must not state work-authorization status.");
   if (/relocat/i.test(head)) fail("[L-06] Header is contact details only; no relocation note (user decision).");
   // L-16: at most one headline line (marked `% headline`): the posting's title with no level or team it claims,
@@ -106,8 +110,9 @@ if (seen[0] !== "SKILLS" || middle !== "PROJECTS,WORK EXPERIENCE" || !["EDUCATIO
     for (const t of skillsIn(plain(text.replace(/\\textbf\{[^}]*\}/, " ")))) if (KNOWN_GAPS.has(t) || !backed.has(t)) fail(`[L-16] The headline names "${t}", which no fact backs.`);
   }
   const eduLines = (sections["EDUCATION"] || []).map(plain).map((l) => l.replace(/\s*\\\\\s*$/, "").trim()).filter(Boolean);
-  for (const l of eduLines) if (!FACTS.education.includes(l)) fail(`[L-07] EDUCATION line is not the locked text (no GPA, honors, or coursework unless added to facts.json): "${shorten(l)}"`);
-  if (sections["EDUCATION"] && eduLines.length !== FACTS.education.length) fail(`[L-07] EDUCATION must list exactly the ${FACTS.education.length} locked degrees.`);
+  const locked = (FACTS.education || []).map((e) => [e.school, e.degree].filter(Boolean).join(" -- ") + (e.dates ? ` ${e.dates}` : ""));
+  for (const l of eduLines) if (!locked.includes(l)) fail(`[L-07] EDUCATION line is not the locked text (no GPA, honors, or coursework unless added to facts.json): "${shorten(l)}"`);
+  if (sections["EDUCATION"] && eduLines.length !== locked.length) fail(`[L-07] EDUCATION must list exactly the ${locked.length} locked degrees.`);
 }
 
 // ---- Blocks: header lines + items (item text, bound fact ids) ----
@@ -135,56 +140,56 @@ const workBlocks = parseBlocks(workLines);
 for (const line of workLines) {
   if (!/\\item/.test(line) && /\\hfill/.test(line) && /\([^)]*[A-Za-z]{3}[^)]*\)/.test(line)) fail(`[L-08] Parenthetical descriptor on employer line: ${shorten(line)}`);
 }
-const copperfernLines = workLines.filter((l) => !/\\item/.test(l) && /\\textbf\{Copperfern\}/.test(l));
-if (copperfernLines.length !== 1) fail(`[L-09] Copperfern needs exactly ONE employer header line; found ${copperfernLines.length}.`);
-if (copperfernLines[0]) {
-  if (!/Toledo, OH/.test(copperfernLines[0])) fail('[L-09] Copperfern header must carry "Toledo, OH".');
-  const desc = copperfernLines[0].match(/--\s*\\textit\{([^}]*)\}/);
-  if (desc && !/freight network/i.test(desc[1])) fail(`[L-09] Copperfern descriptor must be the approved wording (regional freight network); found "${desc[1]}".`);
+// Each employer has one header line, "\\textbf{Name} [-- \\textit{what it is}] \\hfill place", and its jobs stand under it.
+const strip = (s) => plain(s).replace(/\s*\\\\\s*/g, " ").trim();
+for (const e of jobGroups) {
+  const at = workLines.filter((l) => !/\\item/.test(l) && plain((l.match(/^\\textbf\{([^}]*)\}/) || [])[1] || "") === e.employer);
+  const groups = jobGroups.filter((x) => x.employer === e.employer).length;
+  if (at.length > groups) fail(`[L-09] ${e.employer} needs exactly ONE employer header line; found ${at.length}.`);
+  const r = FACTS.roles[e.roles[0]], want = `${e.employer}${r.employer_line ? ` -- ${r.employer_line}` : ""} ${r.location || ""}`.trim();
+  if (at[0] && groups === 1 && strip(at[0]) !== want) fail(`[L-09] The ${e.employer} header line must read "${want}"; found "${strip(at[0])}".`);
 }
 
-const ROLE_RULES = [
-  { role: "mapleroot", key: /mapleroot/i, min: 2, max: 4, italic: true, own: true },
-  { role: "copperfern-intern", key: /data platform intern/i, min: 2, max: 4, italic: true },
-  { role: "copperfern-coop", key: /data platform co-op/i, min: 2, max: 4, italic: true },
-  { role: "quillon", key: /quillon/i, min: 2, max: 4, italic: true, own: true },
-  { role: "brightkelp", key: /brightkelp/i, min: 2, max: 4, italic: true, own: true },
-];
 const blockRole = new Map();
-const seenCopperfern = [];
+const entriesShown = workBlocks.length + parseBlocks(sections["PROJECTS"] || []).length;
+const most = you.mostBullets(entriesShown);
+const jobKeys = jobGroups.flatMap((e) => e.roles), shownJobs = [];
+let employer = "";
 for (const block of workBlocks) {
-  const rule = ROLE_RULES.find((r) => r.key.test(block.header));
-  if (!rule) { fail(`[L-10] Unrecognized WORK EXPERIENCE block: ${shorten(block.header)}`); continue; }
-  const meta = FACTS.roles[rule.role];
-  blockRole.set(block, rule.role);
-  if (rule.role.startsWith("copperfern")) seenCopperfern.push(rule.role);
-  const n = block.items.length;
-  if (n < rule.min || n > rule.max) fail(`[L-11] ${meta.employer} ${meta.title} has ${n} bullets; allowed ${rule.min}-${rule.max}.`);
-  // Copperfern roles: the LAST \textit in the header (the first may be the employer descriptor).
-  const tm = rule.italic ? [...block.header.matchAll(/\\textit\{([^}]*)\}/g)].pop() : block.header.match(/\\textbf\{([^}]*)\}/);
-  if (!tm || tm[1].trim() !== meta.title) fail(`[L-10] ${meta.employer} title must be exactly "${meta.title}"; found "${tm ? tm[1] : "(missing)"}".`);
+  // A block under its own employer line names it; the next jobs at that employer carry only their title line.
+  const own = (block.header.match(/\\textbf\{([^}]*)\}[^\\]*(?:\\textit\{[^}]*\}\s*)?\\hfill[^\\]*\\\\/) || [])[1];
+  if (own) employer = plain(own);
+  const title = plain(([...block.header.matchAll(/\\textit\{([^}]*)\}/g)].pop() || [])[1] || "");
+  const here = jobKeys.filter((k) => FACTS.roles[k].employer === employer && !shownJobs.includes(k));
+  const key = here.find((k) => FACTS.roles[k].title === title && block.header.includes(FACTS.roles[k].dates))
+    || here.find((k) => block.header.includes(FACTS.roles[k].dates)) || here.find((k) => FACTS.roles[k].title === title);
+  if (!key) { fail(`[L-10] Unrecognized WORK EXPERIENCE block: ${shorten(block.header)}`); continue; }
+  const meta = FACTS.roles[key], n = block.items.length, min = Math.min(2, you.lines(FACTS, key));
+  blockRole.set(block, key); shownJobs.push(key);
+  if (n < min || n > most) fail(`[L-11] ${meta.employer} ${meta.title} has ${n} bullets; allowed ${min}-${most}.`);
+  if (title !== meta.title) fail(`[L-10] ${meta.employer} title must be exactly "${meta.title}"; found "${title || "(missing)"}".`);
   if (!block.header.includes(meta.dates)) fail(`[L-10] ${meta.employer} ${meta.title} dates must read "${meta.dates}".`);
-  // Nothing may be appended to a title except the approved Co-op extension note. A volunteer role must say so
-  //: unpaid work never reads as a paid job.
-  const suffix = (block.header.match(rule.italic ? /\\textit\{[^}]*\}([^\\]*)\\hfill\s*\\textbf\{[A-Z][a-z]{2} \d{4}/ : /^\\textbf\{[^}]*\}([^\\]*)\\hfill/) || [])[1] || "";
-  const okSuffix = meta.volunteer ? ["-- Volunteer"] : rule.role === "copperfern-intern" ? ["", "-- extended from Co-op"] : [""];
-  if (meta.volunteer && !suffix.trim()) fail(`[L-10] ${meta.employer} is volunteer work: the title line must read "${meta.title} -- Volunteer".`);
-  else if (!okSuffix.includes(suffix.trim())) fail(`[L-10] Text after the ${meta.title} title is not allowed: "${suffix.trim()}"`);
-  if (rule.own && !new RegExp(`${meta.employer}\\}?\\s*\\\\hfill\\s*${meta.location}`).test(block.header)) fail(`[L-10] ${meta.employer} line must read "\\textbf{${meta.employer}} \\hfill ${meta.location}".`);
+  // Nothing may be appended to a title except the note in the job's own entry. A volunteer role must say so:
+  // unpaid work never reads as a paid job.
+  const suffix = plain((block.header.match(/.*\\textit\{[^}]*\}([^\\]*(?:\\&[^\\]*)*)\\hfill\s*\\textbf\{/) || [])[1] || "");
+  const okSuffix = meta.volunteer ? ["-- Volunteer"] : ["", ...(meta.title_note ? [`-- ${meta.title_note}`] : [])];
+  if (meta.volunteer && !suffix) fail(`[L-10] ${meta.employer} is volunteer work: the title line must read "${meta.title} -- Volunteer".`);
+  else if (!okSuffix.includes(suffix)) fail(`[L-10] Text after the ${meta.title} title is not allowed: "${suffix}"`);
 }
-if (seenCopperfern.join() !== "copperfern-intern,copperfern-coop") fail(`[L-11] Copperfern sub-blocks must be Data Platform Intern then Data Platform Co-op; found ${seenCopperfern.join(", ") || "none"}.`);
-const copperfernTotal = workBlocks.filter((b) => /^copperfern/.test(blockRole.get(b) || "")).reduce((s, b) => s + b.items.length, 0);
-if (copperfernTotal && (copperfernTotal < 5 || copperfernTotal > 7)) fail(`[L-11] Copperfern has ${copperfernTotal} bullets in total; allowed 5-7.`);
+// Newest first, and the first entry's jobs always there: only older ones may be left off a full page.
+const listed = jobKeys.filter((k) => shownJobs.includes(k));
+if (listed.join() !== shownJobs.join()) fail(`[L-11] Jobs must be in your order, newest first: ${listed.join(", ")}; found ${shownJobs.join(", ")}.`);
+for (const k of you.leadJobs(FACTS)) if (sections["WORK EXPERIENCE"] && !shownJobs.includes(k)) fail(`[L-11] ${FACTS.roles[k].employer} ${FACTS.roles[k].title} is missing: your newest employer's jobs are always listed.`);
 
 // ---- PROJECTS ----
 const projBlocks = parseBlocks(sections["PROJECTS"] || []);
-if (projBlocks.length < 2 || projBlocks.length > 4) fail(`[L-12] PROJECTS has ${projBlocks.length} projects; allowed 2-4.`);
+if (projBlocks.length < fewestProjects || projBlocks.length > 4) fail(`[L-12] PROJECTS has ${projBlocks.length} projects; allowed ${fewestProjects}-4.`);
 for (const block of projBlocks) {
   const repos = [...block.header.matchAll(/\\href\{(https:\/\/github\.com\/[^}]+)\}/g)].map((m) => m[1].replace(/\/$/, ""));
-  // A private project (no public repo, owner's call) is known by its name instead of its link.
+  // A project without a public repo is known by its name instead of its link.
   const head = plain((block.header.match(/\\textbf\{([^}]*)\}/) || [])[1] || "").trim();
-  const entry = Object.entries(FACTS.projects).find(([, p]) => (p.repo && repos.includes(p.repo)) || (!p.repo && p.private && head.startsWith(p.name)));
-  if (!entry) { fail(`[L-12] Project header has no known repo link: ${shorten(block.header)}`); continue; }
+  const entry = Object.entries(FACTS.projects).find(([, p]) => (p.repo && repos.includes(p.repo)) || (!p.repo && head.startsWith(p.name)));
+  if (!entry) { fail(`[L-12] Project header names no project of yours (its repo link, or its name when it has none): ${shorten(block.header)}`); continue; }
   const [key, proj] = entry;
   blockRole.set(block, `project:${key}`);
   if (proj.status === "unavailable") fail(`[L-12] ${proj.name} is marked unavailable in facts.json (${proj.why}).`);
@@ -203,7 +208,7 @@ for (const block of projBlocks) {
   if (desc && desc !== proj.descriptor) fail(`[L-12] ${proj.name} subtitle must be "${proj.descriptor || "(none)"}" from facts.json; found "${desc}".`);
   const date = (block.header.match(/\\hfill\s*\\textbf\{([^}]*)\}\s*$/) || [])[1] || "";
   if (date !== (proj.dates || "")) fail(`[L-12] ${proj.name} date must be "${proj.dates || "(none)"}" from facts.json; found "${date || "(none)"}".`);
-  if (block.items.length < 2 || block.items.length > 4) fail(`[L-12] ${proj.name} has ${block.items.length} bullets; allowed 2-4.`);
+  if (block.items.length < 2 || block.items.length > most) fail(`[L-12] ${proj.name} has ${block.items.length} bullets; allowed 2-${most}.`);
 }
 
 // ---- Per-bullet: fact binding, number truth, keyword truth ----
@@ -235,13 +240,11 @@ for (const it of allItems) {
   }
 }
 
-// ---- Standing truth locks for the sample person ----
+// ---- Words you said never to use: anywhere ("never_say" in _shared.json), or for one job or project (in its entry) ----
 for (const it of allItems) {
-  const text = plain(it.tex);
-  if (/\bsiem\b/i.test(text)) fail(`[T-08] "SIEM" is a claim no fact makes: "${shorten(text)}"`);
-  if ((it.role === "brightkelp" || /^project:/.test(it.role || "")) && /\bproduction\b/i.test(text)) {
-    fail(`[T-08] "production" is not truthful for ${it.role} (pilot testing / personal project): "${shorten(text)}"`);
-  }
+  const text = plain(it.tex), entry = FACTS.roles[it.role] || FACTS.projects[(it.role || "").replace("project:", "")];
+  for (const w of [...(FACTS.never_say || []), ...(entry?.never_say || [])])
+    if (new RegExp(`(^|[^a-z0-9])${w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`, "i").test(text)) fail(`[T-08] "${w}" is on your never-say list for ${it.role || "every entry"}: "${shorten(text)}"`);
 }
 
 // ---- Language: generic tails, empty words, duty phrasing ----
@@ -334,7 +337,7 @@ for (const [n, c] of Object.entries(pctUse)) if (c > 1) warn(`[W-12] ${n} appear
 
 // ---- SKILLS ----
 const skillLines = (sections["SKILLS"] || []).filter((l) => l.includes("&") && l.includes("\\\\"));
-if (skillLines.length < 3 || skillLines.length > 6) fail(`[S-01] SKILLS has ${skillLines.length} rows; allowed 3-6.`);
+if (skillLines.length < fewestRows(FACTS) || skillLines.length > 6) fail(`[S-01] SKILLS has ${skillLines.length} rows; allowed ${fewestRows(FACTS)}-6.`);
 const factSkills = withImplied(FACTS.facts.flatMap((f) => f.skills));
 const skillsOnly = new Set(FACTS.skills_only.terms);
 const unconfirmed = new Set(FACTS.skills_only.unconfirmed || []);

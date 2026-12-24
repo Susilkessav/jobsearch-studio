@@ -20,7 +20,7 @@ are refused by the server (`apps/server/src/beta.ts`) and not shown. Their code 
 | Login service | `ops/service.ts`, `~/Library/LaunchAgents/com.jobsearch-studio-app.plist` | Optional: starts Studio at login and restarts it after a crash (not after a clean stop); output in `data/studio.log`. `npm run service install / restart / status / uninstall`. |
 | Chrome extension | `extension/` | Side panel: fills employer forms (`filler.js`, `recipes.js` for Workday steps), finds the way to a form, records confirmation pages, and runs Trial fills in a background tab. |
 | Local model | Ollama, `qwen3:14b` | Drafts resumes, cover letters, answers and outreach. One call at a time; what you click goes before background work (`model-queue.ts`). Every draft is fact-checked against your facts. |
-| Resume pipeline | `resume/` (TeX, Tectonic, Poppler) | Writes the tailored TeX, compiles the PDF, and checks what an ATS reads from it. Facts live in `resume/kb/`: one file per job or project in `entries/` (what you edit), rebuilt into `facts.json` for every reader by `npm run kb`; form answers in `profile.json`. |
+| Resume pipeline | `resume/` (TeX, Tectonic, Poppler) | Writes the tailored TeX, compiles the PDF, and checks what an ATS reads from it. Your facts live in `data/kb/`: one file per job or project in `entries/` (what you edit), rebuilt into `facts.json` for every reader by `npm run kb`; contact details, form answers and what the fit check needs in `profile.json`. The rules are in `resume/kb/`, the page layouts in `resume/templates/`. |
 | Secrets | macOS Keychain | Keys for an online AI model, if you choose one. Never in files. |
 
 ## How a job moves

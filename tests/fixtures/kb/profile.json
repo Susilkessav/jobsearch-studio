@@ -88,5 +88,17 @@
     "veteran": "Decline to answer",
     "disability": "Decline to answer",
     "note": "made up"
+  },
+  "jobSearch": {
+    "countries": [
+      "US",
+      "India"
+    ],
+    "years": "2",
+    "usPerson": "no",
+    "regulated": true
+  },
+  "resume": {
+    "template": "compact"
   }
 }

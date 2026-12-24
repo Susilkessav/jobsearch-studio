@@ -35,8 +35,11 @@ test('the miner counts commits, tests and CI steps, and names what only the READ
 test('a question sheet round trip: answers land in the entry, a blank changes nothing, none clears, yes confirms', () => {
   const dir = mkdtempSync(join(tmpdir(), 'kbi-')), kb = join(dir, 'kb');
   try {
-    cpSync(join(process.cwd(), 'resume', 'kb'), kb, {recursive: true});
-    const {run} = require(join(kb, 'interview.js'));
+    cpSync('tests/fixtures/kb', kb, {recursive: true});
+    // The script reads the folder STUDIO_KB names; loaded fresh here so it is this copy.
+    const before = process.env.STUDIO_KB; process.env.STUDIO_KB = kb;
+    for (const k of Object.keys(require.cache)) if (k.includes('/resume/kb/')) delete require.cache[k];
+    const {run} = require('../../resume/kb/interview.js'); process.env.STUDIO_KB = before;
     // Start from an unconfirmed entry (the real KB may already be confirmed).
     const ef = join(kb, 'entries', 'copperfern-intern.json'), ent = JSON.parse(readFileSync(ef, 'utf8'));
     for (const i of ent.items) delete i.confirmed;

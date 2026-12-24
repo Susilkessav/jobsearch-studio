@@ -11,7 +11,7 @@ const fs = require("fs");
 const path = require("path");
 const { entries, text, DIR, OUT } = require("./build.js");
 
-const KB = path.join(DIR, "..");
+const { KB } = require("./where.js");
 const SHEETS = path.join(KB, "interview");
 const MINED = path.join(KB, "mined");
 const SCALAR = ["problem", "before", "my_part", "team", "measured", "users"];

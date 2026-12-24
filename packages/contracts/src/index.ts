@@ -8,7 +8,7 @@ export interface Classification {
   sponsorship:Sponsorship; seniority:'entry_level'|'borderline'|'out_of_scope'|'unknown';
   geography:'us_compatible'|'explicit_conflict'|'unresolved'; authenticity:'employer_verified'|'platform_published'|'unverified'|'needs_review';
   availability:'open'|'not_listed'|'closed_confirmed'|'unknown';
-  earlyCareer?: {status:'target'|'stretch'|'out'; evidence:string; requiredYears:number|null};
+  earlyCareer?: {status:'target'|'stretch'|'out'; evidence:string; requiredYears:number|null; you?:string};
   reasons:{field:string;state:string;excerpt:string}[]; requiredYears:number|null;
 }
 export interface Job extends Role, Classification {

@@ -37,7 +37,7 @@ test('every new term has a SKILLS row and a display name', () => {
 test('tools added in December are found, and prove nothing your facts do not', () => {
   const added = ['autogen', 'bedrock', 'clickhouse', 'crewai', 'dagster', 'fivetran', 'opentelemetry', 'prefect', 'selenium', 'unity catalog', 'vertex ai', 'vllm', 'weaviate'];
   assert.deepEqual(has('AutoGen, Bedrock, ClickHouse, CrewAI, Dagster, Fivetran, OpenTelemetry, Prefect, Selenium, Unity Catalog, Vertex AI, vLLM or Weaviate'), added);
-  const facts = Object.values(JSON.parse(readFileSync('resume/kb/facts.json', 'utf8')).facts as Record<string, {skills?: string[]}>);
+  const facts = Object.values(JSON.parse(readFileSync('tests/fixtures/kb/facts.json', 'utf8')).facts as Record<string, {skills?: string[]}>);
   const mine = withImplied(facts.flatMap(f => f.skills || []));
   assert.deepEqual(added.filter(t => mine.has(t)), []);
 });

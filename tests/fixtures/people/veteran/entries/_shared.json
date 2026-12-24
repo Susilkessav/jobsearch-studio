@@ -1,0 +1,27 @@
+{
+  "_readme": "A made-up person. Nothing here is real.",
+  "order": [
+    "harbor-senior",
+    "harbor-dev",
+    "pinecrest",
+    "oldfield"
+  ],
+  "education": [
+    {
+      "school": "Sample Valley College",
+      "degree": "Bachelor of Science in Computer Science",
+      "dates": "Sep 2012 -- May 2016"
+    }
+  ],
+  "skills_only": {
+    "terms": [
+      "linux",
+      "agile",
+      "bash"
+    ],
+    "phrases": [
+      "data structures",
+      "algorithms"
+    ]
+  }
+}

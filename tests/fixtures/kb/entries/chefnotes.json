@@ -12,7 +12,15 @@
     "repo": "https://github.com/janedoe/ChefNotes",
     "dates": "Jul 2026",
     "descriptor": "Recipe Helper with Checked Answers",
-    "status": "ready"
+    "status": "ready",
+    "roles": [
+      "fde",
+      "mlops",
+      "data_scientist",
+      "ml_engineer",
+      "ai_engineer",
+      "software_engineer"
+    ]
   },
   "items": [
     {

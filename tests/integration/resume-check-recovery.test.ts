@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
-import {cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join, resolve} from 'node:path';
+import {join} from 'node:path';
 import {promisify} from 'node:util';
 
 test('an achievable lead passes K-01, current Mapleroot work leads, and a server outage is not a dead link', async () => {
@@ -24,7 +24,7 @@ test('an achievable lead passes K-01, current Mapleroot work leads, and a server
       ['mapleroot.tree-map', 'mapleroot.rainfall']);
 
     // Every approved alternative needs its own numeric provenance, including the shared tree count.
-    const facts = JSON.parse(readFileSync('resume/kb/facts.json', 'utf8'));
+    const facts = JSON.parse(readFileSync('tests/fixtures/kb/facts.json', 'utf8'));
     const tech = facts.facts.find((f: any) => f.id === 'mapleroot.tree-map');
     const tex = readFileSync(join(out, 'main.tex'), 'utf8');
     const variant = join(dir, 'alternative.tex');
@@ -49,10 +49,8 @@ test('an achievable lead passes K-01, current Mapleroot work leads, and a server
 test('a wrapped bullet quoted with its PDF bullet marker is replaced with a fitting alternative', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'resume-wrap-recovery-'));
   try {
-    cpSync('resume', join(dir, 'resume'), {recursive: true,
-      filter: path => !path.endsWith('best_resume.tex')});
-    symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
-    const path = join(dir, 'resume/kb/facts.json'), facts = JSON.parse(readFileSync(path, 'utf8'));
+    const kb = join(dir, 'kb'); cpSync('tests/fixtures/kb', kb, {recursive: true});
+    const path = join(kb, 'facts.json'), facts = JSON.parse(readFileSync(path, 'utf8'));
     const item = facts.facts.find((f: any) => f.id === 'traillog.tests');
     item.bullets[0] = item.bullets[0].replace(/\.$/, '')
       + ', with GitHub Actions CI running the backend suite against PostgreSQL.';
@@ -64,8 +62,8 @@ test('a wrapped bullet quoted with its PDF bullet marker is replaced with a fitt
       + 'Requirements:\nSwift, XCTest unit testing, integration testing, pytest, Python, PostgreSQL, CI/CD.\n');
     writeFileSync(join(dir, 'mode.json'), '"truthful"');
     await promisify(execFile)(process.execPath,
-      [join(dir, 'resume/generate.js'), jd, out, '--no-polish'],
-      {env: {...process.env, NO_NET: '1'}, timeout: 240_000});
+      ['resume/generate.js', jd, out, '--no-polish'],
+      {env: {...process.env, NO_NET: '1', STUDIO_KB: kb}, timeout: 240_000});
     const c = JSON.parse(readFileSync(join(out, 'checks.json'), 'utf8'));
     assert.ok(c.log.some((a: any) => a.fails.includes('P-04')), 'the initial approved line really wraps');
     assert.equal(c.ok, true, c.fails.join('\n'));

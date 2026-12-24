@@ -13,6 +13,7 @@ import {accessSync, constants, existsSync, readFileSync, readdirSync} from 'node
 import {delimiter, join, resolve} from 'node:path';
 import {hash} from './db.ts';
 import {careerOf} from './classify.ts';
+import {me, needsVisa} from './person.ts';
 import {Store,relevantJob,inWhere} from './store.ts';
 import {applicationStates} from './application-state.ts';
 import {appliedTwins, inboxSections} from './stage.ts';
@@ -71,8 +72,8 @@ const string=(maxLength=500)=>({type:'string',maxLength});
 const object=(properties:Record<string,unknown>,required:string[]=[])=>({type:'object',additionalProperties:false,properties,required});
 // The inbox and its counts use the same rules, so a sidebar number is the length of the list it opens.
 type J=ReturnType<Store['jobs']>[number];
-const needsReview=(j:J)=>['unknown','conditional','conflicting'].includes(j.sponsorship)||j.authenticity!=='employer_verified'||j.geography==='unresolved';
-const toVerify=(j:J)=>!['explicit_yes','explicit_no'].includes(j.sponsorship);
+const needsReview=(j:J)=>needsVisa()&&['unknown','conditional','conflicting'].includes(j.sponsorship)||j.authenticity!=='employer_verified'||j.geography==='unresolved';
+const toVerify=(j:J)=>needsVisa()&&!['explicit_yes','explicit_no'].includes(j.sponsorship);
 // Timing in Settings → System: how long the server's one thread is held up, and the slowest recent requests, so
 // slowness shows with its cause.
 const loop = monitorEventLoopDelay({resolution: 20}); loop.enable();
@@ -176,7 +177,7 @@ export async function createApp(store:Store, readTsenta = tsentaListings()){
     const q=req.query as Record<string,string>;const limit=Math.min(100,Math.max(1,Number(q.limit)||100));let jobs=store.jobs();
     if(q.search){const term=q.search.toLowerCase();jobs=jobs.filter(j=>`${j.title} ${j.company} ${j.location} ${j.description}`.toLowerCase().includes(term));}
     for(const field of ['sponsorship','family','arrangement','seniority','userState'] as const)if(q[field])jobs=jobs.filter(j=>j[field]===q[field]);
-    // Where the job is: US (a job with no clear place counts), US and India, or anywhere (no parameter).
+    // Where the job is: the US, or every country you look in.
     if(q.where)jobs=jobs.filter(j=>inWhere(j,q.where));
     // Which source found it (origin.ts).
     if(q.origin)jobs=jobs.filter(j=>j.origin===q.origin);
@@ -197,7 +198,7 @@ export async function createApp(store:Store, readTsenta = tsentaListings()){
     const score=(j:typeof jobs[number])=>{
       const age=j.publishedAt?Math.max(0,(Date.now()-j.publishedAt)/86400000):Infinity;const f=fit.get(j.id);
       const verdict=!f?0:f.verdict==='SKIP'?-200:Number(/\((\d+)\/100\)/.exec(f.priority||'')?.[1]||0)*(f.verdict==='APPLY'?1:0.8);
-      return (j.sponsorship==='explicit_yes'?100:0)+(j.seniority==='entry_level'?35:j.seniority==='borderline'?10:0)+Math.min(90,Math.max(0,90-Math.floor(age)))+verdict;
+      return (needsVisa()&&j.sponsorship==='explicit_yes'?100:0)+((me().years??0)>3?(careerOf(j).status==='target'?35:0):j.seniority==='entry_level'?35:j.seniority==='borderline'?10:0)+Math.min(90,Math.max(0,90-Math.floor(age)))+verdict;
     };
     const sort=['recommended','recent','found','company'].includes(q.sort)?q.sort:relevant?'recommended':'found';
     const key=new Map(jobs.map(j=>[j.id,sort==='recommended'?score(j):sort==='recent'?j.publishedAt??j.firstSeenAt:j.firstSeenAt]));

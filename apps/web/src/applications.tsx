@@ -166,7 +166,7 @@ function PipelineStages({stage, search, setSearch}: {stage?: string; search: str
         {why && !next(r).includes(why) && <><br/>{why}</>}{whys.length > 0 && <details style={{display: 'inline'}}><summary> +{whys.length} more</summary>{whys.join('; ')}</details>}
         {r.others?.length > 0 && <><br/>Same role, {r.others.length + 1} postings: {r.location || 'this one'}{r.others.map((o: any) => <React.Fragment key={o.id}> · <a href={`#application/${encodeURIComponent(o.id)}${o.next ? '/' + o.next.section : ''}`}>{o.location || 'another posting'}</a></React.Fragment>)}</>}
         {!r.dispatch && ['preparing', 'resume', 'ready', 'needs', 'yourself', 'held'].includes(tab) && r.earlyCareer?.status !== 'target' && r.earlyCareer?.evidence &&
-          <><br/><span>{r.earlyCareer.status === 'stretch' ? 'Stretch' : 'Outside your early-career scope'} · {r.earlyCareer.evidence}</span></>}</>}>
+          <><br/><span>{r.earlyCareer.status === 'stretch' ? 'Stretch' : 'Outside your experience range'} · {r.earlyCareer.evidence}</span></>}</>}>
         {first}{more.length > 0 && <details className="row-more" name="row-more"><summary>More</summary><div className="detail-actions">{more}</div></details>}
       </Row>; })}/>)}
   </section>;

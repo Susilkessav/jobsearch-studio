@@ -2,6 +2,7 @@ import {createRequire} from 'node:module';
 import {readFileSync} from 'node:fs';
 import he from 'he';
 import type {Role, Classification} from '../../../packages/contracts/src/index.ts';
+import {me} from './person.ts';
 // A title past entry level. Mgr, SVP/EVP/AVP, Chief, and Lead glued to a code too (Adobe's "Mgr, Software
 // Development", Comcast's "SVP, …", Toyota's "Software Engineering Lead_AFT" passed as relevant). relevantJob reads it
 // too, so a job classified before a word was added is still left out.
@@ -10,10 +11,17 @@ export const {seniorTitle, earlyCareer} = requireCjs('../../../resume/checks/ear
   seniorTitle: (title: string) => boolean;
   earlyCareer: (title: string, description?: string) => NonNullable<Classification['earlyCareer']>;
 };
+// The level stored with a job was judged on your years then: when those change, it is judged again.
+const yours = () => { const {years, graduated} = me(); return `${years}/${graduated}`; };
+const judged = new Map<string, ReturnType<typeof earlyCareer>>();
 export function careerOf(job: Pick<Role, 'title' | 'description'> & Pick<Classification, 'earlyCareer'>) {
   const title = earlyCareer(job.title);
   if (title.status === 'out') return title;
-  return job.earlyCareer ?? earlyCareer(job.title, job.description);
+  const now = yours();
+  if (job.earlyCareer && (job.earlyCareer.you ?? now) === now) return job.earlyCareer;
+  const key = `${now}\n${job.title}\n${job.description}`;
+  if (!judged.has(key)) { if (judged.size > 20000) judged.clear(); judged.set(key, earlyCareer(job.title, job.description)); }
+  return judged.get(key)!;
 }
 
 export function plain(value:string) {
@@ -57,7 +65,7 @@ export function classify(role:Role, verified=false, open=false):Classification {
   const career=earlyCareer(role.title, role.description), years=career.requiredYears;
   const junior=/junior|entry.level|new.grad|associate|early.career|engineer i\b|analyst i\b|graduate/i.test(role.title);
   const seniority=career.status==='out'?'out_of_scope':career.status==='stretch'?'borderline'
-    :years!==null||junior?'entry_level':'unknown';
+    :years!==null&&years<=3||junior?'entry_level':'unknown';
   if (years!==null) reasons.push({field:'experience',state:'required_or_unqualified',excerpt:career.evidence});
   reasons.push({field:'seniority',state:seniority,excerpt:career.evidence||role.title});
   const loc=role.location;
@@ -65,5 +73,5 @@ export function classify(role:Role, verified=false, open=false):Classification {
   const foreign=/Canada|Toronto|Vancouver|United Kingdom|London|India|Bangalore|Bengaluru|Germany|Berlin|France|Paris|Australia|Sydney|Singapore|Europe|EMEA|China|Beijing|Shanghai|Shenzhen|Hong Kong|Taiwan|Taipei|Japan|Tokyo|Korea|Seoul|Brazil|São Paulo|Mexico|Mexico City|Poland|Warsaw|Netherlands|Amsterdam|Ireland|Dublin|Israel|Tel Aviv|Spain|Madrid|Portugal|Lisbon/i.test(loc);
   const geography=us?'us_compatible':foreign?'explicit_conflict':'unresolved';
   reasons.push({field:'geography',state:geography,excerpt:loc||'Hiring geography unstated; remote alone does not establish US eligibility.'});
-  return {sponsorship,seniority,geography,authenticity:verified?'employer_verified':role.provider?'platform_published':'unverified',availability:open?'open':'unknown',reasons,requiredYears:years,earlyCareer:career};
+  return {sponsorship,seniority,geography,authenticity:verified?'employer_verified':role.provider?'platform_published':'unverified',availability:open?'open':'unknown',reasons,requiredYears:years,earlyCareer:{...career,you:yours()}};
 }

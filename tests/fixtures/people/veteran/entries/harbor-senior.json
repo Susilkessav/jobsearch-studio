@@ -1,0 +1,137 @@
+{
+  "kind": "role",
+  "entry": {
+    "employer": "Harborline Freight",
+    "title": "Senior Backend Engineer",
+    "dates": "Mar 2021 -- Present",
+    "location": "Denver, CO"
+  },
+  "items": [
+    {
+      "id": "harbor.double-booking",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Stopped trucks from being booked twice by moving dispatch writes in Java into one PostgreSQL transaction, after 14 double bookings in a single month went unnoticed.",
+      "why": "Two drivers were sent for one load.",
+      "numbers": [
+        {
+          "value": "14",
+          "of": "double bookings in a month"
+        }
+      ],
+      "skills": [
+        "java",
+        "postgresql",
+        "sql",
+        "debugging"
+      ],
+      "hook": [
+        "trucks booked twice",
+        "one transaction"
+      ],
+      "approved_lines": [
+        "Stopped trucks from being booked twice by moving dispatch writes in Java into one PostgreSQL transaction, after \\textbf{14} double bookings in a single month went unnoticed."
+      ]
+    },
+    {
+      "id": "harbor.queue",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Split shipment updates out of the order service onto Kafka, so a slow carrier API no longer held up checkout during the morning rush.",
+      "why": "One slow carrier blocked everyone.",
+      "numbers": [],
+      "skills": [
+        "kafka",
+        "microservices",
+        "rest api",
+        "distributed systems"
+      ],
+      "hook": [
+        "slow carrier API held up checkout"
+      ],
+      "approved_lines": [
+        "Split shipment updates out of the order service onto Kafka, so a slow carrier API no longer held up checkout during the morning rush."
+      ]
+    },
+    {
+      "id": "harbor.latency",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Cut quote lookups from 900 ms to 120 ms by caching lane prices in Redis and dropping 3 unused joins from the main SQL query.",
+      "why": "Brokers waited on every quote.",
+      "numbers": [
+        {
+          "value": "900 ms",
+          "of": "quote lookup before"
+        },
+        {
+          "value": "120 ms",
+          "of": "quote lookup after"
+        },
+        {
+          "value": "3",
+          "of": "unused joins"
+        }
+      ],
+      "skills": [
+        "redis",
+        "caching",
+        "sql",
+        "query optimization"
+      ],
+      "hook": [
+        "brokers waited on every quote lookup"
+      ],
+      "approved_lines": [
+        "Cut quote lookups from \\textbf{900 ms} to \\textbf{120 ms} by caching lane prices in Redis and dropping 3 unused joins from the main SQL query."
+      ]
+    },
+    {
+      "id": "harbor.deploys",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Replaced a release checklist of 40 manual steps with a CI/CD pipeline in GitHub Actions and Docker, which let any engineer ship on a weekday afternoon.",
+      "why": "Only two people could release.",
+      "numbers": [
+        {
+          "value": "40",
+          "of": "manual release steps"
+        }
+      ],
+      "skills": [
+        "ci/cd",
+        "docker",
+        "git"
+      ],
+      "hook": [
+        "release checklist with manual steps"
+      ],
+      "approved_lines": [
+        "Replaced a release checklist of \\textbf{40} manual steps with a CI/CD pipeline in GitHub Actions and Docker, which let any engineer ship on a weekday afternoon."
+      ]
+    },
+    {
+      "id": "harbor.tests",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Wrote unit testing around the rating rules before changing them, and caught 6 wrong surcharges that had been billed for a year.",
+      "why": "Nobody trusted the rating code.",
+      "numbers": [
+        {
+          "value": "6",
+          "of": "wrong surcharges"
+        }
+      ],
+      "skills": [
+        "unit testing",
+        "java"
+      ],
+      "hook": [
+        "wrong surcharges billed for a year"
+      ],
+      "approved_lines": [
+        "Wrote unit testing around the rating rules before changing them, and caught \\textbf{6} wrong surcharges that had been billed for a year."
+      ]
+    }
+  ]
+}

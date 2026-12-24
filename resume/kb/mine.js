@@ -16,7 +16,7 @@ const { skillsIn } = require("./skill_dict.js");
 const { entries } = require("./build.js");
 
 const ROOT = path.join(__dirname, "..", "..");
-const OUT = path.join(__dirname, "mined");
+const OUT = path.join(require("./where.js").KB, "mined");
 const CACHE = path.join(ROOT, "data", "kb-mine");
 // Folders that hold data, builds or vendored code, not the project's own work.
 const SKIP_DIR = /^(\.git|node_modules|dist|build|\.venv|venv|__pycache__|\.next|DerivedData|Pods|data|vendor|\.pytest_cache|\.mypy_cache)$/;

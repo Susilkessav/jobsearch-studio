@@ -469,7 +469,7 @@ export function outreach(app: FastifyInstance, store: Store, deps: {ask?: Ask; n
     'Sound like a real person sending a quick, friendly message to someone they respect, not a cover letter or a resume.',
     'Use contractions (I\'m, I\'d, I\'ve), short sentences and everyday words. Warm and direct, never stiff, salesy or over-polite.',
     'Do not open with "I am applying"; say it the way you would out loud (e.g. "I\'m interested in the Data Engineer role at Acme and just put my application together"). $APPLIED',
-    'Say the proof point the way you would to a colleague, one plain clause with its real number (e.g. "at Copperfern I cut failed loads by 31%"), never a list of tools or resume jargon.',
+    'Say the proof point the way you would to a colleague, one plain clause with its real number (e.g. "at <employer> I cut failed loads by <number>", filled only from my facts), never a list of tools or resume jargon.',
     'Do not paste a link or URL: the job posting link is added after your text.',
   ].join(' ');
   // Once you've applied, the notes say so (templates written before still said "I am applying").
@@ -625,7 +625,7 @@ const ownPart = (x: string) => x.replace(/\b(for|about) the [^.!?]*?role at (\p{
     const {kinds, sections, problems, noteMax} = draftContext(j);
     const prompt = [
       `Write LinkedIn outreach templates from me (first person, "I", never "the candidate") to people at ${j.company} about the ${j.title} role. One template per KIND below.`,
-      `Each template: "note" = a connection request note, at most ${noteMax} characters; "message" = a longer message, 50 to 90 words. Start both with "Hi {{FirstName}}," exactly (that placeholder is replaced later). Plain words, first person, no buzzwords, no flattery, no em dashes, one small clear ask. Full sentences, e.g. "Hi {{FirstName}}, I'm interested in the Data Engineer role at Acme. At Copperfern, I cut failures by 40%. Would you refer me?" (never fragments like "Alum of X. Looking to connect.").`,
+      `Each template: "note" = a connection request note, at most ${noteMax} characters; "message" = a longer message, 50 to 90 words. Start both with "Hi {{FirstName}}," exactly (that placeholder is replaced later). Plain words, first person, no buzzwords, no flattery, no em dashes, one small clear ask. Full sentences, e.g. "Hi {{FirstName}}, I'm interested in the Data Engineer role at Acme. At <employer>, I <one result from my facts>. Would you refer me?" (never fragments like "Alum of X. Looking to connect.").`,
       human(j.id),
       'Use one requirement from the posting and a proof point that shows how I have done similar work. Prefer relevant professional experience to unrelated projects or scale alone. When the short note cannot fit the relationship, role and proof point, keep the proof point in the longer message. Keep the referral ask in both.',
       'Never claim to know them or to have met. The shared school or employer is the only connection you may mention, and only in its own KIND.',

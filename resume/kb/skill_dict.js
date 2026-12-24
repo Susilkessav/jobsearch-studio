@@ -15,6 +15,7 @@
  * "Skill Matching & Equivalence Engine", which is the authoritative prose version.
  */
 
+const { readJson } = require("./where.js");
 const SKILL_DICT = {
   // languages
   python: ["python"],
@@ -157,7 +158,7 @@ const SKILL_DICT = {
   crewai: ["crewai"], autogen: ["autogen"],
   mcp: ["model context protocol", "mcp server"],
   "llm evaluation": ["llm evaluation", "eval harness", "evals", "ragas", "model evaluation", "benchmarking"],
-  // Your own terms (shelfwise.loans and tidewatch.levels built dashboards; chefnotes.eval is an evaluation
+  // Terms with their own meaning (a dashboard you built; an evaluation
   // harness). Evaluation work by its phrases only: "evaluate vendors" or "performance evaluation" isn't it.
   evaluation: ["evaluation harness", "evaluation framework", "evaluation pipeline", "evaluation metric", "evaluation suite", "offline evaluation", "model evaluation"],
   dashboards: ["dashboard*"],
@@ -219,53 +220,11 @@ const SKILL_DICT = {
 };
 
 /*
- * KNOWN_GAPS — no truthful backing anywhere in the pools. These must NEVER appear
- * on the resume in any section or wording. ats_audit.js excludes them from the job-fit
- * denominator so the score measures only what can honestly be fixed.
+ * Skills you say you have never used ("skills_only"."not_used" in your entries/_shared.json). They must never appear
+ * on the resume in any section or wording. Read when asked, so a change counts at once.
  */
-const KNOWN_GAPS = new Set([
-  "spring",
-  "spark streaming",
-  "ssis",
-  "ssas",
-  "azure data factory",
-  "stream analytics",
-  "a/b testing",
-  "statistics",
-  "scala",
-  "c++",
-  "c#",
-  "rust",
-  "redshift",
-  "looker",
-  "cassandra",
-  "grpc",
-  "recommendation systems",
-  "message queue",
-  "mcp",
-]);
+const knownGaps = () => new Set(readJson("facts.json", {}).skills_only?.not_used || []);
 
-/*
- * ADJACENT_ONLY — user-confirmed real exposure, listable in SKILLS, but NOT backed by
- * any bullet. Never write these into a WORK EXPERIENCE or PROJECTS bullet, and never
- * claim depth on them in an interview-facing artifact.
- */
-const ADJACENT_ONLY = new Set([
-  "snowflake",
-  "dbt",
-  "kubernetes",
-  "terraform",
-  "hadoop",
-  "oracle",
-  "pl/sql",
-  "power bi",
-  "tableau",
-  "excel",
-  // confirmed by the person: hands-on, SKILLS-level only
-  "go",
-  "flink",
-  "iceberg",
-]);
 
 /*
  * IMPLIES — "never rely on implication": using X truthfully means the JD's word for Y is
@@ -300,7 +259,7 @@ function hasTerm(haystack, alias) {
 const CASED = { swift: /(^|[a-z,;/(]\s*)\bSwift\b(?![-'’])/m, go: /[a-z,;/(]\s*\bGo\b(?![-'’]|\s+(to|ahead|above|beyond)\b)/, "node.js": /[a-z,;/(]\s*\bNode\b(?![-'’])/ };
 
 // A word that is a claim only in some phrasings: "feeding Power BI dashboards" says the work fed someone's dashboards,
-// not that you built one (copperfern.route-model). The term counts only if it is still there without them.
+// not that you built one (a table that feeds one). The term counts only if it is still there without them.
 // A FastAPI dashboard is a web page, not charts of data, and "tracing each number" is a verb, not LLM tracing (
 // both made T-05 reject the approved bullets that say so).
 const NOT_A_CLAIM = {
@@ -320,4 +279,4 @@ function skillsIn(text) {
   return found;
 }
 
-module.exports = { SKILL_DICT, KNOWN_GAPS, ADJACENT_ONLY, IMPLIES, withImplied, hasTerm, skillsIn };
+module.exports = { SKILL_DICT, get KNOWN_GAPS() { return knownGaps(); }, IMPLIES, withImplied, hasTerm, skillsIn };

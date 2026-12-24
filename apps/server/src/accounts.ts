@@ -5,6 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {randomInt} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
+import {readJson} from './person.ts';
 import type {FastifyInstance} from 'fastify';
 import type {Store} from './store.ts';
 import {postingId} from './posting-match.ts';
@@ -69,8 +70,8 @@ export function keychainSet(service: string, account: string, secret: string, sh
 }
 
 // Your name, phone and country for a sign-up form that asks for them (any site), from profile.json: never model-written.
-const names = () => { try { const p = JSON.parse(readFileSync(resolve('resume/kb/profile.json'), 'utf8')); return {firstName: String(p.name?.first || ''), lastName: String(p.name?.last || ''), phone: String(p.contact?.phone || ''), country: String(p.location?.country || '')}; } catch { return {}; } };
-const applicantEmail = () => { try { return String(JSON.parse(readFileSync(resolve('resume/kb/profile.json'), 'utf8')).contact?.email || ''); } catch { return ''; } };
+const names = () => { try { const p = readJson('profile.json'); return {firstName: String(p.name?.first || ''), lastName: String(p.name?.last || ''), phone: String(p.contact?.phone || ''), country: String(p.location?.country || '')}; } catch { return {}; } };
+const applicantEmail = () => { try { return String(readJson('profile.json').contact?.email || ''); } catch { return ''; } };
 // Gmail ignores dots and anything after a "+".
 const plainAddress = (a: string) => { const [name, at] = a.toLowerCase().split('@'); return `${(/^g(oogle)?mail\.com$/.test(at) ? name.replaceAll('.', '') : name).replace(/\+.*/, '')}@${at}`; };
 // Who may send a site's codes: the ATS platform's own domains (a Workday tenant's mail comes from myworkday.com),

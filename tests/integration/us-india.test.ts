@@ -4,13 +4,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {database} from '../../apps/server/src/db.ts';
-import {Store, inUs, usOrIndia} from '../../apps/server/src/store.ts';
+import {Store, inUs, inYourPlaces} from '../../apps/server/src/store.ts';
 import {Worker} from '../../apps/server/src/worker.ts';
 import {autoTick, enroll} from '../../apps/server/src/auto.ts';
 import {createApp} from '../../apps/server/src/api.ts';
 
 test('the place rule: US or India shown, never assumed', () => {
-  const t = (location: string, description = '') => usOrIndia({location, description});
+  const t = (location: string, description = '') => inYourPlaces({location, description});
   for (const yes of ['Austin, TX', 'San Francisco', 'United States', 'US-CA-Menlo Park; Sydney, Au', 'Remote - US', 'Bengaluru', 'Hyderabad, India', 'New York, NY or London'])
     assert.equal(t(yes), true, yes);
   for (const no of ['Riyadh', 'Stockholm', 'Toronto, ON, CA', 'London, UK', 'Munich, DE', 'NZ-New Zealand-Remote', 'Remote', ''])
@@ -41,7 +41,7 @@ test('Auto-apply keeps only US and India jobs', async () => {
     db.prepare("INSERT INTO auto_apply (job_id,verdict,state,created_at,updated_at) VALUES (?,'APPLY','left_for_you',1,1)").run(riyadh);
     enroll(store, austin, 'APPLY');
     autoTick(store);
-    assert.deepEqual(db.prepare('SELECT state, reason FROM auto_apply WHERE job_id=?').get(riyadh), {state: 'removed', reason: 'outside the US and India'});
+    assert.deepEqual(db.prepare('SELECT state, reason FROM auto_apply WHERE job_id=?').get(riyadh), {state: 'removed', reason: 'outside your countries'});
     assert.equal((db.prepare('SELECT state FROM auto_apply WHERE job_id=?').get(austin) as any).state, 'waiting_resume');
     const stockholm = await add('Nordic Co', 'Stockholm'); enroll(store, stockholm, 'APPLY');
     assert.equal(db.prepare('SELECT 1 FROM auto_apply WHERE job_id=?').get(stockholm), undefined, 'never queued');

@@ -1,6 +1,6 @@
 // A short list of people already in Studio or on captured hiring posts. This never looks up people or sends text.
 import type {Store} from './store.ts';
-import {usOrIndia} from './store.ts';
+import {inYourPlaces} from './store.ts';
 import {companyKey} from './briefs.ts';
 
 export function sourcedOutreach(store: Store, limit = 3) {
@@ -18,7 +18,7 @@ export function sourcedOutreach(store: Store, limit = 3) {
   }
   for (const p of db.prepare("SELECT id,author,profile_url,url,text,details_json FROM hiring_posts WHERE status='hiring' ORDER BY captured_at DESC").all() as any[]) {
     const d = JSON.parse(p.details_json || '{}');
-    if (!d.company || d.noSponsorship || !usOrIndia({location: d.location, description: p.text})) continue;
+    if (!d.company || d.noSponsorship || !inYourPlaces({location: d.location, description: p.text})) continue;
     const email = typeof d.email === 'string' && p.text.includes(d.email) ? d.email : null;
     const profile = /^https:\/\/(www\.)?linkedin\.com\/in\//i.test(p.profile_url || '') ? p.profile_url : null;
     if ((!email && !profile) || contacted.some(c => (email && c.email?.toLowerCase() === email.toLowerCase()) || (profile && c.profile_url === profile))) continue;

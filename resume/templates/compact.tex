@@ -1,3 +1,4 @@
+% Compact: the most on one page. Every bullet fills one printed line, so keep them all about the same length.
 \documentclass[letterpaper]{article}
 \usepackage[top=0.3in, bottom=0.25in, left=0.45in, right=0.45in]{geometry}
 \usepackage{titlesec}\usepackage{enumitem}\usepackage{hyperref}\usepackage{parskip}
@@ -11,29 +12,14 @@
 \makeatother
 \normalsize
 \spaceskip=1.5\fontdimen2\font plus 1.2\fontdimen3\font minus 1.2\fontdimen4\font
-\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}\setstretch{1.46} % one-page fill knob: 0.98-1.5 (default 1.46, owner Nov 19)
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}\setstretch{1.46} % one-page fill knob: 0.98-1.5
+% bullets: one line each
 \setlist[itemize]{itemsep=0pt, topsep=0.5pt, leftmargin=1em, parsep=0pt, partopsep=0pt, label=\textbullet}
 \titleformat{\section}{\large\bfseries}{}{0pt}{}[\vspace{-3pt}\titlerule]
 \titlespacing{\section}{0pt}{4pt}{2pt}
 \hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue}\pagestyle{empty}
 \begin{document}
-\begin{center}
-{\Large\textbf{JANE DOE}}\\[1.5pt]
-{\footnotesize\spaceskip=0pt Columbus, OH \,|\, +1 (555) 010-0100 \,|\, \href{mailto:jane.doe@example.com}{jane.doe@example.com} \,|\, \href{https://linkedin.com/in/janedoe}{linkedin.com/in/janedoe} \,|\, \href{https://github.com/janedoe}{github.com/janedoe} \,|\, \href{https://janedoe.github.io/}{janedoe.github.io}}
-\end{center}
+%%HEADER%%
 \vspace{-3pt}
-\section{SKILLS}
-\begin{tabularx}{\textwidth}{@{} >{\itshape}l @{\hspace{5pt}:\hspace{5pt}} X @{}}
-% 3-6 rows. Row labels = the JD's own category names. Every term must be in a fact's skills or facts.json skills_only.
-Row Label & Term, Term, Term. \\
-\end{tabularx}
-\section{WORK EXPERIENCE}
-% Populated from the local role entries.
-\section{PROJECTS}
-% Populated from the local project entries.
-\section{PUBLICATIONS}
-\textbf{A Made-Up Paper on Counting City Trees} --- Example Conference (2023)
-\section{EDUCATION}
-\textbf{Example State University} -- Master of Science in Data Analytics and Policy \hfill \textbf{Aug 2023 -- May 2025} \\
-\textbf{Example Institute of Technology} -- B.A.Sc. in Mathematics and Physics \hfill \textbf{Aug 2018 -- May 2022}
+%%SECTIONS%%
 \end{document}

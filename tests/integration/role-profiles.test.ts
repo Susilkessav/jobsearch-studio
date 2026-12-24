@@ -71,12 +71,12 @@ test('F-02 in triage: the top 3 asks proven by a fact decide apply, reach out fi
   assert.ok(both.warnings.some((w: string) => w.includes('F-02')));
 });
 
-test('every profile names real projects and SKILLS rows', () => {
+test('every project\'s roles are real profiles, and every profile\'s SKILLS rows are real', () => {
   const {readFileSync} = require('node:fs') as typeof import('node:fs');
-  const facts = JSON.parse(readFileSync('resume/kb/facts.json', 'utf8'));
+  const facts = JSON.parse(readFileSync('tests/fixtures/kb/facts.json', 'utf8'));
+  for (const [k, p] of Object.entries(facts.projects) as [string, any][]) for (const role of p.roles || []) assert.ok(RP.profiles[role], `${k}: role ${role}`);
   const rows = new Set(JSON.parse(readFileSync('resume/kb/skill_categories.json', 'utf8')).rows.map((r: any) => r.label));
   for (const [k, p] of Object.entries(RP.profiles) as [string, any][]) {
-    for (const pr of p.projects) assert.ok(facts.projects[pr] && facts.projects[pr].status !== 'unavailable', `${k}: project ${pr}`);
     for (const r of p.rows) assert.ok(rows.has(r), `${k}: row ${r}`);
   }
 });
@@ -129,7 +129,7 @@ test('a posting about a project\'s subject brings that project into the role\'s 
     await promisify(execFile)(process.execPath, ['resume/generate.js', join(input, 'jd.txt'), join(dir, 'out'), '--no-polish'], {timeout: 240000}).catch(() => null);
     const tex = readFileSync(join(dir, 'out', 'main.tex'), 'utf8'), c = JSON.parse(readFileSync(join(dir, 'out', 'checks.json'), 'utf8'));
     assert.equal(c.roleType, 'market_analyst');
-    assert.ok(!RP.profiles.market_analyst.projects.includes('traillog'), 'the health app is outside this role\'s pool');
+    assert.ok(!JSON.parse(readFileSync('tests/fixtures/kb/facts.json', 'utf8')).projects.traillog.roles.includes('market_analyst'), 'the health app is outside this role\'s pool');
     assert.ok(tex.includes('Trail Log'), 'the health app is on the page');
     assert.equal(c.ok, true, c.fails.join('; '));
   } finally { rmSync(dir, {recursive: true, force: true}); }
@@ -138,21 +138,23 @@ test('a posting about a project\'s subject brings that project into the role\'s 
 test('every project that can be shown names its subject words, each a working pattern', () => {
   const {readFileSync} = require('node:fs') as typeof import('node:fs');
   const {subjectHits} = require('../../resume/checks/jd_terms.js');
-  for (const [k, p] of Object.entries(JSON.parse(readFileSync('resume/kb/facts.json', 'utf8')).projects) as [string, any][]) {
+  for (const [k, p] of Object.entries(JSON.parse(readFileSync('tests/fixtures/kb/facts.json', 'utf8')).projects) as [string, any][]) {
     if (p.status === 'unavailable') continue;
     assert.ok(Array.isArray(p.subject) && p.subject.length, `${k} has subject words`);
     assert.ok(subjectHits('We make games.', p.subject) >= 0, `${k}: the words make a valid pattern`);
   }
-  assert.equal(subjectHits('Our recipe platform. Cooking videos. Grocery lists. Baking tips. Kitchen tools.', JSON.parse(readFileSync('resume/kb/facts.json', 'utf8')).projects.chefnotes.subject), 5);
+  assert.equal(subjectHits('Our recipe platform. Cooking videos. Grocery lists. Baking tips. Kitchen tools.', JSON.parse(readFileSync('tests/fixtures/kb/facts.json', 'utf8')).projects.chefnotes.subject), 5);
 });
 
 test('every profile has a role guide, and every fact a guide names is a real fact', () => {
   const {readFileSync} = require('node:fs') as typeof import('node:fs');
   const guide = readFileSync('resume/kb/ROLE_GUIDES.md', 'utf8');
-  const ids = new Set(JSON.parse(readFileSync('resume/kb/facts.json', 'utf8')).facts.map((f: any) => f.id));
+  const ids = new Set(JSON.parse(readFileSync('tests/fixtures/kb/facts.json', 'utf8')).facts.map((f: any) => f.id));
   const sections = new Set([...guide.matchAll(/^## (\w+)$/gm)].map(m => m[1]));
   assert.deepEqual([...RP.order].sort(), [...sections].sort());
-  for (const [, id] of guide.matchAll(/`([a-z]+\.[a-z-]+)`/g)) if (!id.endsWith('.json')) assert.ok(ids.has(id), `${id} is in facts.json`);
+  assert.doesNotMatch(guide, /`[a-z]+\.[a-z-]+`(?<!\.json`)/, 'the shared guide names nobody\'s facts');
+  const own = readFileSync('tests/fixtures/kb/ROLE_ANGLES.md', 'utf8');
+  for (const [, id] of own.matchAll(/`([a-z]+\.[a-z-]+)`/g)) if (!id.endsWith('.json')) assert.ok(ids.has(id), `${id} is in facts.json`);
 });
 
 test('Balanced: each rewrite gets its role guide, and a guide Avoid word its fact never says is refused', async () => {
@@ -201,7 +203,7 @@ test('Balanced: each rewrite gets its role guide, and a guide Avoid word its fac
 test("the 30-second check scores 6 points: a story first and a link to click join title, asks, number and scale", async () => {
   const {readFileSync} = await import('node:fs');
   const {glance} = await import('../../apps/server/src/requirements.ts');
-  const gold = readFileSync('resume/kb/examples/data_engineer_example.tex', 'utf8');
+  const gold = readFileSync('tests/fixtures/kb/examples/data_engineer_example.tex', 'utf8');
   const job = {title: 'Data Engineer', description: 'Requirements\nPython, SQL and Airflow data pipelines.\n'};
   const g = glance(gold, job), c = Object.fromEntries(g.checks.map((x: any) => [x.name, x]));
   assert.equal(g.checks.length, 6);
@@ -269,7 +271,7 @@ test('Truthful drafts lead Copperfern with proof of the job’s work despite rep
       {env: {...process.env, NO_NET: '1'}, timeout: 240_000});
     const tex = readFileSync(join(output, 'main.tex'), 'utf8');
     const checks = JSON.parse(readFileSync(join(output, 'checks.json'), 'utf8'));
-    const facts = JSON.parse(readFileSync('resume/kb/facts.json', 'utf8'));
+    const facts = JSON.parse(readFileSync('tests/fixtures/kb/facts.json', 'utf8'));
     const rca = facts.facts.find((f: any) => f.id === 'copperfern.late-scan');
     const intern = tex.slice(tex.indexOf('extended from Co-op'), tex.indexOf('Data Platform Co-op'));
     const first = /^\\item (.+) % f:(.+)$/m.exec(intern);

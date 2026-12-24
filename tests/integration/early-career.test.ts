@@ -34,7 +34,7 @@ test('early-career eligibility uses candidate minimums and degree paths', () => 
   }
 });
 
-test('auto enrollment and old queue entries obey the current early-career filter', async () => {
+test('auto enrollment and old queue entries obey the current experience range', async () => {
   const db = database(':memory:'), store = new Store(db), now = Date.now();
   try {
     for (const [title, text, visible] of [
@@ -53,7 +53,7 @@ test('auto enrollment and old queue entries obey the current early-career filter
         .run(job.id, now, now);
       autoTick(store, now);
       assert.match(String((db.prepare('SELECT reason FROM auto_apply WHERE job_id=?').get(job.id) as {reason: string}).reason),
-        /early-career scope|Stretch/);
+        /experience range|Stretch/);
     }
   } finally { db.close(); }
 });

@@ -1,0 +1,77 @@
+{
+  "kind": "role",
+  "entry": {
+    "employer": "Harborline Freight",
+    "title": "Backend Engineer",
+    "dates": "Jun 2019 -- Feb 2021",
+    "location": "Denver, CO"
+  },
+  "items": [
+    {
+      "id": "harbor.tracking",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Built the shipment tracking REST API in Java that 60 carriers post to, with a retry rule for the ones whose systems go offline at night.",
+      "why": "Carriers phoned in positions by hand.",
+      "numbers": [
+        {
+          "value": "60",
+          "of": "carriers"
+        }
+      ],
+      "skills": [
+        "java",
+        "rest api",
+        "data integration"
+      ],
+      "hook": [
+        "carriers whose systems go offline at night"
+      ],
+      "approved_lines": [
+        "Built the shipment tracking REST API in Java that \\textbf{60} carriers post to, with a retry rule for the ones whose systems go offline at night."
+      ]
+    },
+    {
+      "id": "harbor.archive",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Moved 4 years of finished loads out of the live PostgreSQL tables into a monthly archive, so the nightly backup finishes before the first shift.",
+      "why": "The nightly backup ran into the working day.",
+      "numbers": [
+        {
+          "value": "4",
+          "of": "years of finished loads"
+        }
+      ],
+      "skills": [
+        "postgresql",
+        "sql"
+      ],
+      "hook": [
+        "backup finishes before the first shift"
+      ],
+      "approved_lines": [
+        "Moved \\textbf{4} years of finished loads out of the live PostgreSQL tables into a monthly archive, so the nightly backup finishes before the first shift."
+      ]
+    },
+    {
+      "id": "harbor.oncall",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Traced a weekly outage to a report that locked the loads table, and rewrote it in SQL to read from a replica instead.",
+      "why": "The site went down every Monday.",
+      "numbers": [],
+      "skills": [
+        "sql",
+        "debugging",
+        "monitoring"
+      ],
+      "hook": [
+        "weekly outage from a report that locked the loads table"
+      ],
+      "approved_lines": [
+        "Traced a weekly outage to a report that locked the loads table, and rewrote it in SQL to read from a replica instead."
+      ]
+    }
+  ]
+}

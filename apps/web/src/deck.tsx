@@ -15,8 +15,8 @@ type Lane = 'preparing' | 'resume' | 'needs' | 'ready' | 'held' | 'submitted' | 
 type Progress = {jobs: {jobId: string; company: string; title: string; lane: Lane; tab: string; label: string; step: string; href: string; since: number | null}[]; appliedToday: number; hold?: number; goal?: number; prepared?: string[]; best?: {taken: string[]; picked: number; goal: number; noNote: {id: string; company: string}[]}};
 // Pipeline's stages and names (apps/server/src/pipeline.ts), so a deck job shows in the same stage on both screens.
 const LANES: [Lane, string][] = [['preparing', 'Being prepared'], ['resume', 'Resume to approve'], ['needs', 'Needs you'], ['ready', 'Ready to fill'], ['held', 'Held for fit'], ['submitted', 'Submitted'], ['interviewing', 'Interviews and offers']];
-// Strictly the US or India: no "Anywhere".
-const WHERE = [['us', 'US'], ['us_india', 'US + India']] as const;
+// The US, or every country you look in: no "Anywhere".
+const WHERE = [['us', 'US'], ['us_india', 'All my countries']] as const;
 const POSTED = [['1d', '24 hours'], ['7d', 'Week'], ['30d', 'Month']] as const;
 const posted = (c: Card) => c.postedDays === null ? `found ${c.foundDays ? `${c.foundDays}d ago` : 'today'}` : c.postedDays < 1 ? 'posted today' : `posted ${c.postedDays}d ago`;
 
@@ -100,7 +100,7 @@ export function Deck({ways, where, setWhere}: {ways: React.ReactNode; where: str
       {last && last.action !== 'apply' && <button className="text-button" onClick={() => void undo()}>Undo (U)</button>}</p>}
     {cards === null ? <div className="empty"><span className="spinner"/>Dealing five jobs…</div>
       : failed ? <div className="empty" role="alert"><p>Studio didn't answer, so the Deck couldn't be dealt. Your jobs are still there; trying again in a few seconds.</p><button className="secondary" onClick={() => void deal()}>Try now</button></div>
-      : !cards.length ? <div className="empty"><p>{best ? 'No best fits left to deal' : 'No jobs left to deal'}{best ? ': see All fits above' : where === 'us' ? ' here: try US + India above' : within !== '30d' ? ' this recent: try Month above' : ''}. New ones arrive as Studio collects them.</p></div>
+      : !cards.length ? <div className="empty"><p>{best ? 'No best fits left to deal' : 'No jobs left to deal'}{best ? ': see All fits above' : where === 'us' ? ' here: try All my countries above' : within !== '30d' ? ' this recent: try Month above' : ''}. New ones arrive as Studio collects them.</p></div>
       : <div className="dk-deck">{cards.map((c, i) => gone(c)
         ? <div key={c.id} className="dk-done"><b>{({apply: 'Applying', skip: 'Skipped', later: 'Later'} as Record<string, string>)[gone(c)]}</b>{gone(c) === 'apply' ? <a href={`#application/${c.id}`}>{c.company}</a> : c.company}</div>
         : <article key={c.id} className={`dk-card${i === sel ? ' sel' : ''}`} onClick={() => setSel(i)} aria-label={`${i + 1}: ${c.company}, ${c.title}`}

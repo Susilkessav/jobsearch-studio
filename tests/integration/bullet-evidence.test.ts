@@ -62,7 +62,7 @@ test('Truthful selection records evidence for paid roles and personal projects, 
     await promisify(execFile)(process.execPath, ['resume/generate.js', jd, out, '--no-polish'],
       {env: {...process.env, NO_NET: '1'}, timeout: 240_000});
     const c = JSON.parse(readFileSync(join(out, 'checks.json'), 'utf8'));
-    const facts = JSON.parse(readFileSync('resume/kb/facts.json', 'utf8'));
+    const facts = JSON.parse(readFileSync('tests/fixtures/kb/facts.json', 'utf8'));
     const roles = new Set<string>();
     assert.equal(c.ok, true, c.fails.join('\n'));
     for (const bullet of c.bullets) {

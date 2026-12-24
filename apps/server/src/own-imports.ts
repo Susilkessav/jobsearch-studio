@@ -4,7 +4,7 @@ import type {FastifyInstance} from 'fastify';
 import {fitSkipped} from './counts.ts';
 import {isOwnImport} from './origin.ts';
 import {whereJobsAre} from './search.ts';
-import {usOrIndia, type Store} from './store.ts';
+import {inYourPlaces, type Store} from './store.ts';
 
 type Row = {id: string; entity_id: string; input_key: string; state: string; created_at: number; payload_json: string; error: string | null};
 export type OwnImport = {taskId: string; at: number; state: 'waiting' | 'failed' | 'done'; jobId: string | null; title: string; company: string; stage: string; note: string | null; href: string};
@@ -25,7 +25,7 @@ export function ownImports(store: Store, opts: {since?: number; taskId?: string}
       if (seen.has(j.id)) return []; seen.add(j.id); // imported twice: one line
       const w = where.get(j.id)!, passed = w.stage === 'To decide' && skipped.has(j.id);
       return [{...base, state: 'done', jobId: j.id, title: j.title, company: j.company, stage: passed ? 'Fit check says skip' : w.stage, href: w.href,
-        note: passed ? 'Open it to see why, or apply anyway.' : usOrIndia(j) || /^(Submitted|Applied|Interview|Offer|Rejected|Withdrawn|Archived|Skipped)/.test(w.stage) ? null : `Location unclear: ${j.location || 'none given'}`}];
+        note: passed ? 'Open it to see why, or apply anyway.' : inYourPlaces(j) || /^(Submitted|Applied|Interview|Offer|Rejected|Withdrawn|Archived|Skipped)/.test(w.stage) ? null : `Location unclear: ${j.location || 'none given'}`}];
     }
     const failed = t.state === 'failed', name = p.posting?.title || [p.company, p.title].filter(Boolean).join(' · ') || p.posting?.url || p.url || 'A job';
     return [{...base, state: failed ? 'failed' : t.state === 'succeeded' ? 'done' : 'waiting', jobId: null, title: name, company: '',

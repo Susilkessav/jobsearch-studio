@@ -12,7 +12,11 @@
     "repo": "https://github.com/janedoe/trail-log",
     "dates": "Oct 2026",
     "descriptor": "Hiking Diary Sync Service",
-    "status": "ready"
+    "status": "ready",
+    "roles": [
+      "full_stack",
+      "software_engineer"
+    ]
   },
   "items": [
     {

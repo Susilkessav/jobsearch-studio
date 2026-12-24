@@ -103,16 +103,13 @@ if(worker!==-1){
   const baseline=mkdtempSync(join(tmpdir(),'studio-benchmark-'));
   const output=resolve(process.env.STUDIO_BENCHMARK_DIR || 'data/writing-benchmark',new Date().toISOString().replace(/[:.]/g,'-'));
   mkdirSync(output,{recursive:true,mode:0o700});
-  const kb=resolve('resume/kb'), hash=createHash('sha256');
+  const kb=resolve(process.env.STUDIO_KB||'data/kb'), hash=createHash('sha256');
   for(const file of readdirSync(kb,{recursive:true,withFileTypes:true}).filter(file=>file.isFile())
     .map(file=>join(file.parentPath,file.name)).sort()) hash.update(file.slice(kb.length)).update(readFileSync(file));
   try{
     const archive=execFileSync('git',['archive',sha,'apps/server','packages/contracts','db/migrations','resume'],{maxBuffer:30*1024*1024});
     const extract=spawnSync('tar',['-x','-C',baseline],{input:archive});
     if(extract.status!==0) throw new Error('Could not extract the baseline revision.');
-    // Against HEAD both versions read today's knowledge base; against an older --baseline, that commit's own (its code
-    // may need files today's knowledge base no longer has, such as role_keywords.json before that).
-    if(!baselineArg){rmSync(join(baseline,'resume/kb'),{recursive:true,force:true});cpSync(kb,join(baseline,'resume/kb'),{recursive:true});}
     symlinkSync(join(project,'node_modules'),join(baseline,'node_modules'),'dir');
     const variants:Record<string,string>={};
     const failures:string[]=[];
@@ -127,7 +124,7 @@ if(worker!==-1){
         const target=join(folder,index===0?'A':'B');
         try{
           await run(process.execPath,['--import',join(project,'node_modules/tsx/dist/loader.mjs'),script,'--worker',input,target],
-            {cwd:source,timeout:400_000,env:{...process.env,OLLAMA_URL:ollama,RESUME_MODEL:model}});
+            {cwd:source,timeout:400_000,env:{...process.env,STUDIO_KB:kb,OLLAMA_URL:ollama,RESUME_MODEL:model}});
         }catch{failures.push(`${item.id}/${index===0?'A':'B'}`);}
       }
       if(item.role){const s:any=await score(item,folder);const line=(v:string)=>s[v].error?s[v].error:`${s[v].ok?'pass':'FAIL'} ${s[v].roleType} skim ${s[v].skim}${s[v].judge!==undefined?` judge ${s[v].judge}`:''}`;

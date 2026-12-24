@@ -27,7 +27,7 @@ const script = (question: string) => `<script>const go = () => { if (document.qu
 
 describe('SmartRecruiters', {concurrency: 3}, () => {
 test('an entry is answered from the one job of yours that fits it, else it is yours', () => {
-  const db = database(':memory:'), store = new Store(db), roles = Object.values(JSON.parse(readFileSync('resume/kb/facts.json', 'utf8')).roles) as any[];
+  const db = database(':memory:'), store = new Store(db), roles = Object.values(JSON.parse(readFileSync('tests/fixtures/kb/facts.json', 'utf8')).roles) as any[];
   const ask = (label: string) => resolve(store, [{id: 'x', label, type: 'text', required: true}] as any, {company: 'Acme', title: 'Engineer'} as any)[0];
   const month = (s: string) => `${String('JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(s.slice(0, 3)) / 3 + 1).padStart(2, '0')}/${s.slice(4, 8)}`;
   for (const r of roles) {

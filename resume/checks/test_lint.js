@@ -7,8 +7,10 @@ const os = require("os");
 const path = require("path");
 const { spawnSync } = require("child_process");
 
-const KB = path.join(__dirname, "..", "kb");
-const gold = fs.readFileSync(path.join(KB, "examples", "data_engineer_example.tex"), "utf8");
+// The rules are checked on the made-up person, whoever's facts are in data/kb.
+const KB = path.join(__dirname, "..", "kb"), SAMPLE = path.join(__dirname, "..", "..", "tests", "fixtures", "kb");
+process.env.STUDIO_KB = SAMPLE;
+const gold = fs.readFileSync(path.join(SAMPLE, "examples", "data_engineer_example.tex"), "utf8");
 const JD = path.join(__dirname, "fixtures", "tidepool_jd.txt");
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "rules-"));
 const covered = new Set();
@@ -79,7 +81,7 @@ const volunteer = (label) => swap("\\textbf{Copperfern} --", "\\textbf{Mapleroot
 lint("a volunteer role that says so passes", volunteer(" -- Volunteer"), true);
 lint("a volunteer role without its label", volunteer(""), false, "L-10");
 lint("Quillon with one bullet", dropLine("% f:quillon.page-scans", dropLine("% f:quillon.captions")), false, "L-11");
-lint("wrong Copperfern sub-block title", swap("\\textit{Data Platform Co-op}", "\\textit{Data Engineer}"), false, "L-11");
+lint("wrong Copperfern sub-block title", swap("\\textit{Data Platform Co-op}", "\\textit{Data Engineer}"), false, "L-10");
 lint("unavailable project", swap("https://github.com/janedoe/kiln-lab", "https://github.com/janedoe/Mapbook").replace("\\textbf{Kiln Lab}", "\\textbf{Mapbook}"), false, "L-12");
 lint("invented project subtitle", swap("\\textbf{LedgerLift} -- Agent for Old Invoice Portals", "\\textbf{LedgerLift} -- Kubernetes Platform"), false, "L-12");
 lint("wrong project date", swap("\\hfill \\textbf{Aug 2026}", "\\hfill \\textbf{Jan 2024}"), false, "L-12");
@@ -188,7 +190,7 @@ out("mentions an attachment", goodOutreach.replace("github.com/janedoe", "My res
 // ---- role_profiles.json: every must-have word is truthful ----
 {
   const { SKILL_DICT, withImplied } = require("../kb/skill_dict.js");
-  const F = JSON.parse(fs.readFileSync(path.join(KB, "facts.json"), "utf8"));
+  const F = JSON.parse(fs.readFileSync(path.join(SAMPLE, "facts.json"), "utf8"));
   const RP = JSON.parse(fs.readFileSync(path.join(KB, "role_profiles.json"), "utf8"));
   const truthful = new Set([...withImplied(F.facts.flatMap((f) => f.skills)), ...F.skills_only.terms]);
   const bad = [];

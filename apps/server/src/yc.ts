@@ -4,7 +4,7 @@
 // company intends to hire, not that a role is posted, so its own job board is looked for from its website (30 sites a
 // run, newest batches first) and followed when found: its fitting roles then arrive like any board's.
 import type {Store} from './store.ts';
-import {usOrIndia} from './store.ts';
+import {inYourPlaces} from './store.ts';
 import {companyKey} from './briefs.ts';
 import {findBoard, followBoard} from './boards.ts';
 
@@ -21,7 +21,7 @@ export const batchAt = (batch = '') => { const m = /^(winter|spring|summer|fall)
 
 export function ycLeads(list: Yc[]) {
   return list.filter(c => c.isHiring && c.status === 'Active' && !c.nonprofit && c.name && /^https:\/\/www\.ycombinator\.com\/companies\//.test(c.url || '')
-    && (c.team_size ?? 0) <= 500 && usOrIndia({location: [c.all_locations, ...(c.regions || []).filter(r => /united states|india/i.test(r))].filter(Boolean).join('; ')}));
+    && (c.team_size ?? 0) <= 500 && inYourPlaces({location: [c.all_locations, ...(c.regions || []).filter(r => /united states|india/i.test(r))].filter(Boolean).join('; ')}));
 }
 
 export async function importYc(store: Store, fetcher: Fetch, sites = 30, now = Date.now()) {

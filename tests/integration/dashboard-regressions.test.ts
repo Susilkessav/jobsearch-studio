@@ -42,7 +42,7 @@ async function dashboard(hash: string, handlers: Record<string, Handler> = {}) {
     const path = new URL(route.request().url()).pathname;
     if (handlers[path]) { await handlers[path](route); return; }
     if (/^\/api\/v1\/jobs\/[^/]+\/resume\/check$/.test(path)) return route.fulfill({json: {token: path.split('/')[4]}});
-    if (/^\/api\/v1\/jobs\/[^/]+\/draft\.pdf$/.test(path)) return route.fulfill({contentType: 'application/pdf', body: readFileSync('resume/kb/examples/data_engineer_example.pdf')});
+    if (/^\/api\/v1\/jobs\/[^/]+\/draft\.pdf$/.test(path)) return route.fulfill({contentType: 'application/pdf', body: readFileSync('tests/fixtures/kb/examples/data_engineer_example.pdf')});
     if (path.startsWith('/api/v1/') && common[path.slice(7)]) return route.fulfill({json: common[path.slice(7)]});
     if (path.startsWith('/api/')) return route.fulfill({status: 503, json: {error: 'Unavailable in fixture'}});
     const f = files.get(path === '/' ? '/index.html' : path);
@@ -304,7 +304,7 @@ test('Deck ignores older filter results and failures after newer results arrive'
   }});
   try {
     const where = page.getByRole('group', {name: 'Where the job is'});
-    await where.getByRole('button', {name: 'US + India', exact: true}).click();
+    await where.getByRole('button', {name: 'All my countries', exact: true}).click();
     await page.getByRole('link', {name: 'Current result', exact: true}).waitFor();
     assert.equal(pending.length, 1);
     await pending.shift()!.fulfill({json: {cards: [card('Outdated result')], left: 0}});
@@ -313,7 +313,7 @@ test('Deck ignores older filter results and failures after newer results arrive'
     assert.equal(await page.getByRole('link', {name: 'Outdated result', exact: true}).count(), 0);
     await where.getByRole('button', {name: 'US', exact: true}).click();
     await page.getByText('Dealing five jobs…', {exact: true}).waitFor();
-    await where.getByRole('button', {name: 'US + India', exact: true}).click();
+    await where.getByRole('button', {name: 'All my countries', exact: true}).click();
     await page.getByRole('link', {name: 'Current result', exact: true}).waitFor();
     await pending.shift()!.fulfill({status: 503, json: {error: 'Outdated failure'}});
     await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -599,7 +599,7 @@ test('review opens directly, preloads a bounded window, and saves the displayed 
   const {default: Fastify} = await import('fastify');
   const large = process.env.STUDIO_REVIEW_BENCH === '1', n = large ? 300 : 6;
   const dir = mkdtempSync(join(tmpdir(), 'studio-fast-review-')), db = database(':memory:'), store = new Store(db);
-  const pdf = readFileSync('resume/kb/examples/data_engineer_example.pdf');
+  const pdf = readFileSync('tests/fixtures/kb/examples/data_engineer_example.pdf');
   const app = Fastify(), handlers: Record<string, Handler> = {};
   let fullReads = 0, checks = 0, unrelated = 0, detailReads = 0, stop = false, generated = 0;
   const jd = 'Data Engineer\nBoston, MA\nBuild data pipelines with Python, SQL and Airflow.';
@@ -961,7 +961,7 @@ test('Outbox joins individual and rule approvals and cancels a held email', asyn
 });
 
 test('Compile PDF preview renders the returned page with failed résumé checks', async () => {
-  const pdf = readFileSync('resume/kb/examples/data_engineer_example.pdf');
+  const pdf = readFileSync('tests/fixtures/kb/examples/data_engineer_example.pdf');
   const page = await dashboard('#review/preview-job', {
     '/api/v1/jobs/preview-job/draft':r=>r.fulfill({json:{
       job:{company:'Example',title:'Engineer'}, tex:'Draft source', jd:'Python',

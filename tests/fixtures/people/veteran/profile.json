@@ -1,0 +1,46 @@
+{
+  "_readme": "A made-up person. Nothing here is real.",
+  "name": {
+    "first": "Alex",
+    "last": "Sample",
+    "full": "Alex Sample"
+  },
+  "contact": {
+    "email": "alex.sample@example.com",
+    "phone": "+1 555-010-0142"
+  },
+  "location": {
+    "city": "Denver",
+    "state": "Colorado",
+    "stateCode": "CO",
+    "country": "United States",
+    "display": "Denver, CO"
+  },
+  "links": {
+    "linkedin": "https://www.linkedin.com/in/alexsample"
+  },
+  "education": {
+    "latest": {
+      "school": "Sample Valley College",
+      "degree": "Bachelor of Science",
+      "degreeLevel": "Bachelor's",
+      "major": "Computer Science",
+      "start": "September 2012",
+      "end": "May 2016",
+      "graduationYear": "2016",
+      "graduationMonth": "May"
+    }
+  },
+  "workAuthorization": {
+    "sensitive": true,
+    "authorizedNow": "Yes",
+    "sponsorshipNowOrFuture": "No"
+  },
+  "experience": {
+    "yearsProfessional": "8"
+  },
+  "jobSearch": {
+    "usPerson": "citizen",
+    "clearance": "No"
+  }
+}

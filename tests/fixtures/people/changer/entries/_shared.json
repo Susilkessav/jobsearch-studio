@@ -1,0 +1,27 @@
+{
+  "_readme": "A made-up person. Nothing here is real.",
+  "order": [
+    "maple-school"
+  ],
+  "education": [
+    {
+      "school": "Example Teachers College",
+      "degree": "B.A. in History & Education",
+      "dates": "2010 -- 2014"
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Data Analytics Certificate",
+      "issuer": "Example Online School",
+      "dates": "Mar 2026"
+    }
+  ],
+  "skills_only": {
+    "terms": [
+      "excel",
+      "tableau",
+      "python"
+    ]
+  }
+}

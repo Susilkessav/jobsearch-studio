@@ -12,7 +12,12 @@
     "dates": "Mar 2026",
     "live": "https://example.com/tablecall",
     "descriptor": "Phone Agent for Restaurant Bookings",
-    "status": "ready"
+    "status": "ready",
+    "roles": [
+      "fde",
+      "ai_engineer",
+      "full_stack"
+    ]
   },
   "items": [
     {

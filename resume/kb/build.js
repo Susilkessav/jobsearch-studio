@@ -1,21 +1,22 @@
 #!/usr/bin/env node
 /**
- * The KB you edit is one file per job or project in entries/ (plus entries/_shared.json for the header, education,
- * SKILLS-only terms and the order). facts.json is rebuilt from them for every reader (the generator, the checks and
+ * The KB you edit is one file per job or project in data/kb/entries/ (plus entries/_shared.json for education,
+ * publications, certifications, SKILLS-only terms and the order). facts.json is rebuilt from them for every reader (the generator, the checks and
  * Studio), so those keep one shape while the entry files grow richer (reports/Experience and projects KB rebuild.md).
  * Run `npm run kb` after editing an entry; kb-entries.test.ts fails while facts.json is stale.
  */
 const fs = require("fs");
 const path = require("path");
 
-const DIR = path.join(__dirname, "entries");
-const OUT = path.join(__dirname, "facts.json");
-const read = (f) => JSON.parse(fs.readFileSync(path.join(DIR, f), "utf8"));
+const { KB, lines } = require("./where.js"); // your own folder: data/kb
+const DIR = path.join(KB, "entries");
+const OUT = path.join(KB, "facts.json");
 
 // Every entry file, in the order _shared.json lists them (newest role first, then projects).
-function entries() {
+function entries(kb = KB) {
+  const dir = path.join(kb, "entries"), read = (f) => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
   const shared = read("_shared.json");
-  const files = fs.readdirSync(DIR).filter((f) => f.endsWith(".json") && f !== "_shared.json").map((f) => f.slice(0, -5));
+  const files = fs.readdirSync(dir).filter((f) => f.endsWith(".json") && f !== "_shared.json").map((f) => f.slice(0, -5));
   const missing = files.filter((k) => !shared.order.includes(k));
   if (missing.length) throw new Error(`entries/_shared.json "order" doesn't list: ${missing.join(", ")}`);
   return { shared, list: shared.order.map((key) => ({ key, ...read(`${key}.json`) })) };
@@ -29,15 +30,16 @@ function fact(item, e) {
   return f;
 }
 
-function build() {
-  const { shared, list } = entries();
-  const out = { _readme: shared._readme, header: shared.header, education: shared.education, roles: {}, employer_notes: {}, projects: {}, facts: [] };
+function build(kb = KB) {
+  const { shared, list } = entries(kb);
+  const out = { _readme: shared._readme, education: shared.education || [], publications: shared.publications || [], certifications: shared.certifications || [],
+    never_say: shared.never_say || [], roles: {}, employer_notes: {}, projects: {}, facts: [] };
   const ids = new Set();
   for (const e of list) {
     if (e.kind === "role") out.roles[e.key] = e.entry;
     else if (e.kind === "project") out.projects[e.key] = e.entry;
     else throw new Error(`entries/${e.key}.json: kind must be "role" or "project"`);
-    // Both Copperfern roles carry the employer's note; they must agree.
+    // Two jobs at one employer both carry the employer's note; they must agree.
     if (e.employer_note) {
       const prev = out.employer_notes[e.entry.employer];
       if (prev && prev !== e.employer_note) throw new Error(`entries/${e.key}.json: employer_note differs from another ${e.entry.employer} entry`);
@@ -49,15 +51,23 @@ function build() {
       out.facts.push(fact(item, e));
     }
   }
-  out.skills_only = shared.skills_only;
+  out.skills_only = { terms: [], ...shared.skills_only };
   return out;
 }
 
-const text = () => JSON.stringify(build(), null, 2) + "\n";
+const text = (kb = KB) => JSON.stringify(build(kb), null, 2) + "\n";
 module.exports = { build, text, entries, DIR, OUT };
 
 if (require.main === module) {
   fs.writeFileSync(OUT + ".tmp", text());
   fs.renameSync(OUT + ".tmp", OUT);
+  const F = build(), quiet = Object.keys(F.roles).filter((k) => !lines(F, k));
   console.log(`facts.json rebuilt from ${entries().list.length} entries`);
+  // The resume never uses a line that names a skill its own work item doesn't list (T-05), so say it here.
+  const { skillsIn, withImplied } = require("./skill_dict.js");
+  for (const f of F.facts) for (const b of f.bullets || []) {
+    const ok = withImplied((b.tag || f.id).split(",").flatMap((id) => F.facts.find((x) => x.id === id)?.skills || [])), extra = [...skillsIn(b.text || b)].filter((t) => !ok.has(t));
+    if (extra.length) console.log(`${f.id}: a line names ${extra.join(", ")}, which isn't in its "skills", so it won't be used. Add it there if it's true.`);
+  }
+  if (quiet.length) console.log(`No approved_lines yet, so not on a resume: ${quiet.join(", ")}`);
 }

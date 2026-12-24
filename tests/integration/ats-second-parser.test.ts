@@ -10,7 +10,7 @@ import {join} from 'node:path';
 test('pdf.js reads the example by line; two columns mix its headings and entries', () => {
   const dir = mkdtempSync(join(tmpdir(), 'ats2-'));
   try {
-    const gold = readFileSync('resume/kb/examples/data_engineer_example.tex', 'utf8');
+    const gold = readFileSync('tests/fixtures/kb/examples/data_engineer_example.tex', 'utf8');
     const a = gold.indexOf('\\section{SKILLS}'), b = gold.indexOf('\\section{PROJECTS}'), e = gold.indexOf('\\end{document}');
     writeFileSync(join(dir, 'one.tex'), gold);
     writeFileSync(join(dir, 'two.tex'), gold.slice(0, a) + '\\noindent\\begin{minipage}[t]{0.49\\textwidth}\n' + gold.slice(a, b)

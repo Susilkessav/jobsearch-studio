@@ -12,7 +12,7 @@ test('a bullet with no bold gets its first standalone number bolded', () => {
 });
 
 test('resume links are blue', () => {
-  const tpl = fs.readFileSync(new URL('../../resume/kb/template.tex', import.meta.url), 'utf8');
+  const tpl = fs.readFileSync(new URL('../../resume/templates/compact.tex', import.meta.url), 'utf8');
   assert.match(tpl, /urlcolor=blue/);
   assert.doesNotMatch(tpl, /allcolors=black/);
 });

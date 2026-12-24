@@ -21,7 +21,7 @@ Sources: [ResumeGo, "Cover Letters: Just How Important Are They?"](https://resum
 | --- | --- | --- | --- |
 | C-01 | Every number comes from your KB (facts, profile, dossier) or the job description | checkLetter | fail |
 | C-02 | Every skill named is backed by a fact or listed in `skills_only`; never a skill you have no exposure to | checkLetter | fail |
-| C-03 | Work is credited to where it happened: a personal project is never described as done at an employer, and naming Mapleroot says it is volunteer work | checkLetter | fail |
+| C-03 | Work is credited to where it happened: a personal project is never described as done at an employer, and naming a volunteer role says it is volunteer work | checkLetter | fail |
 | C-28 | Each claim about your work must match a supporting fact; keep the recorded result and method, and remove unsupported additions | checkLetter | fail |
 | C-04 | Never mention visa, sponsorship, citizenship or work authorization (your resume never volunteers it) | checkLetter | fail |
 | C-05 | No overclaiming words (extensively, expert, mastered, deep expertise, seasoned…), and never call an employer's work "another project": say where it happened and what came of it | checkLetter | fail |

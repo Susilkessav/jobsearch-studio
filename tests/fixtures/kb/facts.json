@@ -1,19 +1,27 @@
 {
   "_readme": "A made-up person (Jane Doe) so the tests and a first run have facts to read. Nothing here is real. Replace the files in entries/ with your own, then run npm run kb.",
-  "header": {
-    "must_contain": [
-      "Columbus, OH",
-      "+1 (555) 010-0100",
-      "jane.doe@example.com",
-      "linkedin.com/in/janedoe",
-      "github.com/janedoe",
-      "janedoe.github.io"
-    ],
-    "never": "Work authorization, relocation notes"
-  },
   "education": [
-    "Example State University -- Master of Science in Data Analytics and Policy Aug 2023 -- May 2025",
-    "Example Institute of Technology -- B.A.Sc. in Mathematics and Physics Aug 2018 -- May 2022"
+    {
+      "school": "Example State University",
+      "degree": "Master of Science in Data Analytics and Policy",
+      "dates": "Aug 2023 -- May 2025"
+    },
+    {
+      "school": "Example Institute of Technology",
+      "degree": "B.A.Sc. in Mathematics and Physics",
+      "dates": "Aug 2018 -- May 2022"
+    }
+  ],
+  "publications": [
+    {
+      "title": "A Made-Up Paper on Counting City Trees",
+      "venue": "Example Conference",
+      "year": "2023"
+    }
+  ],
+  "certifications": [],
+  "never_say": [
+    "SIEM"
   ],
   "roles": {
     "mapleroot": {
@@ -27,7 +35,9 @@
       "employer": "Copperfern",
       "title": "Data Platform Intern",
       "dates": "Jul 2024 -- Apr 2025",
-      "location": "Toledo, OH"
+      "location": "Toledo, OH",
+      "employer_line": "Regional freight network",
+      "title_note": "extended from Co-op"
     },
     "copperfern-coop": {
       "employer": "Copperfern",
@@ -45,7 +55,10 @@
       "employer": "Brightkelp Tech",
       "title": "Machine Learning Intern",
       "dates": "Jun 2020 -- Dec 2020",
-      "location": "Portland, ME"
+      "location": "Portland, ME",
+      "never_say": [
+        "production"
+      ]
     }
   },
   "employer_notes": {
@@ -65,7 +78,13 @@
       "dates": "Aug 2026",
       "demo": "https://example.com/ledgerlift-demo",
       "descriptor": "Agent for Old Invoice Portals",
-      "status": "ready"
+      "status": "ready",
+      "roles": [
+        "fde",
+        "ai_engineer",
+        "full_stack",
+        "software_engineer"
+      ]
     },
     "tablecall": {
       "name": "TableCall",
@@ -79,7 +98,12 @@
       "dates": "Mar 2026",
       "live": "https://example.com/tablecall",
       "descriptor": "Phone Agent for Restaurant Bookings",
-      "status": "ready"
+      "status": "ready",
+      "roles": [
+        "fde",
+        "ai_engineer",
+        "full_stack"
+      ]
     },
     "tidewatch": {
       "name": "Tidewatch",
@@ -94,7 +118,16 @@
       "dates": "May 2026",
       "demo": "https://example.com/tidewatch-demo",
       "descriptor": "Live Flood Alert Service",
-      "status": "ready"
+      "status": "ready",
+      "roles": [
+        "fde",
+        "mlops",
+        "data_engineer",
+        "data_analyst",
+        "ml_engineer",
+        "full_stack",
+        "software_engineer"
+      ]
     },
     "chefnotes": {
       "name": "ChefNotes",
@@ -108,7 +141,15 @@
       "repo": "https://github.com/janedoe/ChefNotes",
       "dates": "Jul 2026",
       "descriptor": "Recipe Helper with Checked Answers",
-      "status": "ready"
+      "status": "ready",
+      "roles": [
+        "fde",
+        "mlops",
+        "data_scientist",
+        "ml_engineer",
+        "ai_engineer",
+        "software_engineer"
+      ]
     },
     "shelfwise": {
       "name": "Shelfwise",
@@ -122,7 +163,16 @@
       "repo": "https://github.com/janedoe/shelfwise",
       "dates": "Feb 2025",
       "descriptor": "Reader Review Analysis and Release Pipeline",
-      "status": "ready"
+      "status": "ready",
+      "roles": [
+        "mlops",
+        "data_scientist",
+        "data_engineer",
+        "market_analyst",
+        "data_analyst",
+        "ml_engineer",
+        "ai_engineer"
+      ]
     },
     "kilnlab": {
       "name": "Kiln Lab",
@@ -135,7 +185,14 @@
       ],
       "repo": "https://github.com/janedoe/kiln-lab",
       "dates": "Nov 2025",
-      "status": "ready"
+      "status": "ready",
+      "roles": [
+        "data_scientist",
+        "data_engineer",
+        "market_analyst",
+        "data_analyst",
+        "ml_engineer"
+      ]
     },
     "liftwatch": {
       "name": "Lift Watch",
@@ -148,7 +205,13 @@
       "repo": "https://github.com/janedoe/lift-watch",
       "dates": "Oct 2024",
       "descriptor": "Synthetic Elevator Records",
-      "status": "ready"
+      "status": "ready",
+      "roles": [
+        "mlops",
+        "data_scientist",
+        "data_engineer",
+        "ml_engineer"
+      ]
     },
     "traillog": {
       "name": "Trail Log",
@@ -162,7 +225,11 @@
       "repo": "https://github.com/janedoe/trail-log",
       "dates": "Oct 2026",
       "descriptor": "Hiking Diary Sync Service",
-      "status": "ready"
+      "status": "ready",
+      "roles": [
+        "full_stack",
+        "software_engineer"
+      ]
     },
     "grantdesk": {
       "name": "Grant Desk",
@@ -176,7 +243,13 @@
       "repo": "https://github.com/janedoe/grant-desk",
       "dates": "Nov 2026",
       "descriptor": "Local Grant Application Workspace",
-      "status": "ready"
+      "status": "ready",
+      "roles": [
+        "fde",
+        "ai_engineer",
+        "full_stack",
+        "software_engineer"
+      ]
     },
     "zinepress": {
       "name": "Zine Press",
@@ -2016,7 +2089,6 @@
     }
   ],
   "skills_only": {
-    "_why": "Made-up: used in coursework, so SKILLS may list them but no bullet claims them.",
     "terms": [
       "java",
       "go",
@@ -2031,6 +2103,34 @@
       "documentation",
       "sdlc"
     ],
-    "unconfirmed": []
+    "_why": "Made-up: used in coursework, so SKILLS may list them but no bullet claims them.",
+    "unconfirmed": [],
+    "phrases": [
+      "dashboards",
+      "data structures",
+      "algorithms",
+      "object-oriented design"
+    ],
+    "not_used": [
+      "spring",
+      "spark streaming",
+      "ssis",
+      "ssas",
+      "azure data factory",
+      "stream analytics",
+      "a/b testing",
+      "statistics",
+      "scala",
+      "c++",
+      "c#",
+      "rust",
+      "redshift",
+      "looker",
+      "cassandra",
+      "grpc",
+      "recommendation systems",
+      "message queue",
+      "mcp"
+    ]
   }
 }

@@ -1,4 +1,4 @@
-// KB rebuild phase 1: the KB you edit is one file per job or project in resume/kb/entries/, and facts.json
+// KB rebuild phase 1: the KB you edit is one file per job or project in your folder's entries/, and facts.json
 // is rebuilt from them (resume/kb/build.js) for every reader. These checks keep the two from drifting apart.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -33,7 +33,7 @@ test('every entry is a role or a project, and every work item says how we know i
 test("the keywords tab's \"I've used it, here\" writes the term into its entry file and rebuilds facts.json", () => {
   const dir = mkdtempSync(join(tmpdir(), 'kb-')), copy = join(dir, 'kb');
   try {
-    cpSync(join(kb.DIR, '..'), copy, {recursive: true});
+    cpSync('tests/fixtures/kb', copy, {recursive: true});
     const before = readFileSync(join(copy, 'entries', 'quillon.json'), 'utf8');
     addSkillToKb('kafka', 'copperfern.scan-volume', copy);
     const entry = JSON.parse(readFileSync(join(copy, 'entries', 'copperfern-coop.json'), 'utf8'));

@@ -30,7 +30,7 @@
     "golden": "node_modules/node/bin/node --import tsx ops/golden.ts",
     "form-samples": "node_modules/node/bin/node --import tsx ops/form-samples.ts",
     "sponsors": "node_modules/node/bin/node --import tsx ops/sponsors.ts",
-    "sample": "node --input-type=module -e \"import(process.cwd()+'/ops/sample-kb.mjs').then(m=>console.log(m.installSample()?'The sample person is in resume/kb.':'resume/kb already has facts, so nothing was changed.'))\"",
+    "sample": "node --input-type=module -e \"import(process.cwd()+'/ops/sample-kb.mjs').then(m=>console.log(m.installSample()?'The sample person is in data/kb.':'data/kb already has files, so nothing was changed.'))\"",
     "kb": "node resume/kb/build.js",
     "kb:mine": "node resume/kb/mine.js",
     "kb:interview": "node resume/kb/interview.js",

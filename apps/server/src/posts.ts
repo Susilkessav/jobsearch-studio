@@ -4,7 +4,7 @@ import {bareUrl} from './names.ts';
 // visits no profile. Each post is kept once (its site's own id); seeing it again only updates when it was last seen.
 // The saved searches are links you open yourself.
 import type {FastifyInstance} from 'fastify';
-import {usOrIndia, type Store} from './store.ts';
+import {inYourPlaces, type Store} from './store.ts';
 import {id} from './db.ts';
 import {createHash} from 'node:crypto';
 import {norm, ollamaJson} from './answers.ts';
@@ -174,7 +174,7 @@ export async function findPostJobs(store: Store, get: BoardGet = u => safeFetch(
     const d = JSON.parse(p.details_json);
     // Only what you'd apply to (the newest 12 were agencies' senior roles abroad): an entry-level role, in the
     // US or India or no place said, and no "no sponsorship".
-    const roles = (d.roles as string[]).filter(r => !seniorOnly(r)), here = !d.location || usOrIndia({location: d.location});
+    const roles = (d.roles as string[]).filter(r => !seniorOnly(r)), here = !d.location || inYourPlaces({location: d.location});
     let hit: (Posting & {how: string; role: string}) | null = null;
     for (const role of here && !d.noSponsorship ? roles.slice(0, 3) : []) {
       const h = await boards(get, {title: role, company: d.company, location: d.location || ''}, loosePick).catch(() => null)
@@ -314,7 +314,7 @@ const leadKey = (d: any, id: string) => { if (d?.jobLink) { try { return `link:$
 // Openings you'd apply to, by the jobs' own rules (posts from Germany and Austria, and ones saying "no
 // sponsorship", were offered): a place named must be in the US or India, and the post must not say no sponsorship.
 export const leadOut = (l: {location?: string | null; noSponsorship?: boolean; posters?: {text: string}[]}) =>
-  l.location && !usOrIndia({location: l.location, description: l.posters?.map(p => p.text).join(' ')}) ? 'abroad' : l.noSponsorship ? 'no sponsorship' : null;
+  l.location && !inYourPlaces({location: l.location, description: l.posters?.map(p => p.text).join(' ')}) ? 'abroad' : l.noSponsorship ? 'no sponsorship' : null;
 export function postLeads(store: Store) {
   const rows = (store.db.prepare("SELECT id, site, post_id, url, author, headline, profile_url, text, captured_at, status, details_json FROM hiring_posts WHERE status='hiring' ORDER BY captured_at DESC").all() as any[]).map(r => ({...r, d: JSON.parse(r.details_json)}));
   const groups = new Map<string, any[]>();

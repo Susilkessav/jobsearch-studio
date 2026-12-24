@@ -30,14 +30,16 @@ const squash = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "");
 
 if (text) {
   const words = text.split(/\s+/).filter((w) => /[A-Za-z]/.test(w)).length;
-  if (words < 150) fail(`[A-01] Only ${words} words extract from the PDF; a parser would see an empty or image-only resume.`);
+  // Measured against what the page says: a short history is short, an image-only page reads as nothing.
+  const wrote = plain(src.slice(src.indexOf("\\begin{document}"))).split(" ").filter((w) => /[A-Za-z]/.test(w)).length;
+  if (words < Math.min(150, wrote * 0.6)) fail(`[A-01] Only ${words} words extract from the PDF; a parser would see an empty or image-only resume.`);
 
   const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
   const top = lines.slice(0, 3).join(" ");
   const name = plain((src.match(/\\Large\\textbf\{([^}]*)\}/) || [])[1] || "");
   if (!name || lines[0] !== name) fail(`[A-02] The first line a parser reads is "${(lines[0] || "").slice(0, 60)}", not the name "${name}".`);
   if (!/[\w.+-]+@[\w-]+\.[\w.]+/.test(top)) fail("[A-02] No email address in the first 3 lines a parser reads.");
-  if (!/\+?1?\s*\(?\d{3}\)?[\s.-]*\d{3}-\d{4}/.test(top)) fail("[A-02] No phone number in the first 3 lines a parser reads.");
+  if (!/\+?\d[\d\s().-]{6,}\d/.test(top)) fail("[A-02] No phone number in the first 3 lines a parser reads.");
 
   const sections = [...src.matchAll(/\\section\{([^}]*)\}/g)].map((m) => m[1].trim());
   const at = sections.map((s) => lines.indexOf(s));
@@ -104,7 +106,7 @@ async function secondParser() {
   sections.forEach((s, i) => { if (at[i] === -1) fail(`[A-09] pdf.js doesn't read the heading "${s}" as a line of its own.`); });
   const contact = lines.slice(0, at.find((i) => i > 0) || 4).join(" ");
   if (!/[\w.+-]+@[\w-]+\.[\w.]+/.test(contact)) fail("[A-09] pdf.js finds no email above the first heading.");
-  if (!/\+?1?\s*\(?\d{3}\)?[\s.-]*\d{3}-\d{4}/.test(contact)) fail("[A-09] pdf.js finds no phone number above the first heading.");
+  if (!/\+?\d[\d\s().-]{6,}\d/.test(contact)) fail("[A-09] pdf.js finds no phone number above the first heading.");
   let section = -1, entries = 0;
   for (const raw of src.slice(src.indexOf("\\begin{document}")).split("\n")) {
     const s = /\\section\{([^}]*)\}/.exec(raw);

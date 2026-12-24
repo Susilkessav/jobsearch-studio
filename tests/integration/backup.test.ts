@@ -16,7 +16,7 @@ test('backup includes editable profile and supplemental uploads, but excludes pa
   const dir=mkdtempSync(join(tmpdir(),'studio-backup-'));
   try {
     cpSync(resolve('db/migrations'),join(dir,'db/migrations'),{recursive:true});
-    const files=['resume/kb/profile.json','resume/kb/COVER_RULES.md','data/documents/transcript.pdf'];
+    const files=['data/kb/profile.json','data/kb/entries/job.json','resume/kb/COVER_RULES.md','data/documents/transcript.pdf'];
     for(const file of [...files,'data/extension-token']){mkdirSync(dirname(join(dir,file)),{recursive:true});writeFileSync(join(dir,file),'fixture');}
     const original=database(join(dir,'data/discovery.sqlite')), store=new Store(original);
     store.enqueue('import','manual','restore-drill',{title:'Restore Engineer',company:'Example',location:'US',text:'Python pipelines'});

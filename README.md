@@ -66,7 +66,7 @@ Everything is kept on your Mac, and Studio answers only to your own computer. It
 - **Studio looks for jobs.** It starts by itself: it reads public new-graduate job lists on GitHub, then the job boards of employers it finds there. Those sites see an ordinary request.
 - **You choose an online AI model.** It then receives the text you ask it to work on, including parts of your résumé. The default model runs on your Mac.
 
-Don't commit `data/`, `resume/kb/entries/` or `resume/kb/profile.json`. They hold your details, and git ignores them.
+Your facts, your answers and everything Studio makes are in `data/`. Git ignores that folder; keep it that way.
 
 ## Try it with the sample person
 
@@ -82,7 +82,7 @@ npm run up
 
 Then open [127.0.0.1:4328](http://127.0.0.1:4328) and [connect Chrome](docs/USING-STUDIO.md#2-connect-chrome). For AI rewording: `brew install ollama`, `brew services start ollama`, `ollama pull qwen3:14b`.
 
-`npm run sample` puts Jane Doe, who doesn't exist, in `resume/kb`. **Never send an application with the sample's facts.**
+`npm run sample` puts Jane Doe, who doesn't exist, in `data/kb`, the folder for your own facts. **Never send an application with the sample's facts.**
 
 ## More
 

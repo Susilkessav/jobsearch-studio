@@ -37,4 +37,7 @@ How it works: [docs/SYSTEM.md](docs/SYSTEM.md). How it's used: [docs/USING-STUDI
 - Reuse what is there before writing a copy: `norm` and `pickOption` (`answers.ts`), `samePosting`
   (`posting-match.ts`).
 - Comments say why, in plain words.
-- Résumé facts: edit `resume/kb/entries/*.json`, then `npm run kb`. Never edit `facts.json` itself.
+- A person's own files are in `data/kb` (`resume/kb/where.js`; tests use `tests/fixtures`). Edit `entries/*.json` there, then
+  `npm run kb`. Never edit `facts.json` itself.
+- Nothing about one person goes in the code: a job, a school, a visa, a level or a place comes from `data/kb`, and
+  `anyone.test.ts` must pass for all three made-up people.

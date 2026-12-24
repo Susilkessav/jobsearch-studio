@@ -12,7 +12,7 @@ import {existsSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import type {FastifyInstance} from 'fastify';
 import {careerOf} from './classify.ts';
-import {relevantJob, usOrIndia, type Store} from './store.ts';
+import {relevantJob, inYourPlaces, type Store} from './store.ts';
 import {FIELD_ID_MAX, FIELD_LABEL_MAX, norm, approvalKey, approvalProblem, approvalsFor, approvalsToReview, approvedFor, heldReason, jobAnswers, sameQuestion, sensitiveQuestion, APPROVAL_NAMES} from './answers.ts';
 import {companyKey} from './briefs.ts';
 import {saveStructure} from './form-samples.ts';
@@ -220,7 +220,7 @@ function outreachAt(store: Store, jobId: string) {
 function careerHold(job: NonNullable<ReturnType<Store['job']>>, explicit = false) {
   if (explicit) return null; // The owner can still choose an application already in progress.
   const career = careerOf(job);
-  if (career.status === 'out') return `Outside your early-career scope: ${career.evidence}`;
+  if (career.status === 'out') return `Outside your experience range: ${career.evidence}`;
   if (career.status === 'stretch') return `Stretch — review it yourself: ${career.evidence}`;
   return null;
 }
@@ -238,7 +238,7 @@ function triageHold(store: Store, jobId: string, now: number) {
 // Lane C's send time: today at 6 PM, or tomorrow's once it has passed (the owner's choice).
 export function laneSend(now = Date.now()) { const d = new Date(now); d.setHours(18, 0, 0, 0); if (d.getTime() <= now) d.setDate(d.getDate() + 1); return d.getTime(); }
 export function enroll(store: Store, jobId: string, verdict: string, now = Date.now(), explicit = false) {
-  const j = store.job(jobId); if (!j || !usOrIndia(j) || careerHold(j, explicit)) return;
+  const j = store.job(jobId); if (!j || !inYourPlaces(j) || careerHold(j, explicit)) return;
   const db = store.db;
   db.transaction(() => {
     const before = db.prepare('SELECT verdict,state,reason FROM auto_apply WHERE job_id=?').get(jobId) as {verdict: string; state: string; reason: string | null} | undefined;
@@ -333,9 +333,9 @@ export function autoTick(store: Store, now = Date.now(), rnd = Math.random) {
   };
   const unresolved = new Set((db.prepare("SELECT job_id FROM auto_dispatches WHERE state IN ('pending','unknown')").all() as {job_id: string}[]).map(r => r.job_id));
   const approved = new Set((db.prepare('SELECT DISTINCT job_id FROM artifacts WHERE approved_at IS NOT NULL').all() as {job_id: string}[]).map(r => r.job_id));
-  // Strictly the US or India: anything else leaves the queue, whatever it waited on.
+  // Strictly your countries: anything else leaves the queue, whatever it waited on.
   for (const r of db.prepare("SELECT job_id FROM auto_apply WHERE state NOT IN ('removed','submitted','running')").all() as {job_id: string}[]) {
-    const j = getJob(r.job_id); if (j && !usOrIndia(j) && !unresolved.has(r.job_id)) set(store, r.job_id, 'removed', {reason: 'outside the US and India'}, now);
+    const j = getJob(r.job_id); if (j && !inYourPlaces(j) && !unresolved.has(r.job_id)) set(store, r.job_id, 'removed', {reason: 'outside your countries'}, now);
   }
   // A job you dismissed leaves the queue (one employer's Core Admin waited, dismissed, in "Ready to submit").
   // Already applied (stage.ts): the same posting leaves the queue; the same role under another listing waits for you,

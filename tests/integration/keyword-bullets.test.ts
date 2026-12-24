@@ -10,7 +10,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {promisify} from 'node:util';
 
-const KB = JSON.parse(readFileSync('resume/kb/facts.json', 'utf8'));
+const KB = JSON.parse(readFileSync('tests/fixtures/kb/facts.json', 'utf8'));
 const deep = new Set(KB.facts.filter((f: any) => f.skills.includes('deep learning')).map((f: any) => f.id)); // Quillon and Brightkelp, not the lead job
 
 test('Balanced: a ticked keyword backed only by a project is aimed at that project bullet, not left to SKILLS', async () => {

@@ -11,7 +11,7 @@ import {approvalsSince} from './posting-change.ts';
 import type {Store} from './store.ts';
 import {hash} from './db.ts';
 import {asksNothing, legalForm, namesOtherCountry, plainWording, signs, usOnly, type Legal, type When} from './wordings.ts';
-import {CHECKS, KB, factWhere, kbJson, kbText, roleTitle} from './studio.ts';
+import {CHECKS, RULES, factWhere, kbJson, kbText, roleTitle} from './studio.ts';
 import {norm} from './names.ts';
 export {norm} from './names.ts';
 
@@ -43,10 +43,10 @@ export function sameField<T extends {label: string}>(saved: T[], idOf: (x: T) =>
   return saved.find(x => idOf(x) === field.id && agree(x)) || saved.find(x => sameQuestion(x.label, field.label));
 }
 export const profile = () => kbJson('profile.json');
-export const {skillsIn, withImplied} = createRequire(import.meta.url)(join(KB, 'skill_dict.js'));
+export const {skillsIn, withImplied} = createRequire(import.meta.url)(join(RULES, 'skill_dict.js'));
 const {rankTerms} = createRequire(import.meta.url)(join(CHECKS, 'jd_terms.js'));
 // On forms, a skill counts when a job or project fact backs it or you confirmed real exposure to it (facts.json
-// skills_only: Kubernetes, Go, Snowflake…). Skills you have no exposure to (skill_dict KNOWN_GAPS) never get a model "Yes".
+// skills_only: Kubernetes, Go, Snowflake…). Skills you have no exposure to (skills_only.not_used) never get a model "Yes".
 // (The resume keeps its stricter rule, T-05/T-12: skills_only never appear in a bullet.)
 // listed = false: only skills a job or project fact shows (not the ones you list without a fact).
 export const factBacked = (listed = true) => { const f = kbJson('facts.json'); return withImplied([...f.facts.flatMap((x: any) => x.skills), ...(listed ? f.skills_only?.terms || [] : [])]) as Set<string>; };
@@ -948,7 +948,7 @@ export function kbForModels() {
   const f = kbJson('facts.json');
   const roles = Object.values(f.roles as Record<string, any>).map(r => `- ${roleTitle(r)} at ${r.employer} (${r.dates})`).join('\n');
   const skills = [...new Set([...f.facts.flatMap((x: any) => x.skills || []), ...(f.skills_only?.terms || [])])].join(', ');
-  return [kbText('profile.json'), kbText('profile', 'dossier_profile.md'),
+  return [kbText('profile.json'), ...[kbText('profile', 'dossier_profile.md')].filter(Boolean),
     `WORK HISTORY (every role):\n${roles}`, `SKILLS your facts show or you list (nothing else):\n${skills}`].join('\n\n');
 }
 // Every model prompt about a job starts the same way: you (the same for every call), then the posting (the same for

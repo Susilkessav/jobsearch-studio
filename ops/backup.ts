@@ -19,7 +19,7 @@ const db = new Database(resolve(process.env.DISCOVERY_DB || 'data/discovery.sqli
 try {
   mkdirSync(join(staging, 'data'));
   await db.backup(join(staging, 'data/discovery.sqlite'));
-  for (const path of ['resume/kb', 'data/documents', 'artifacts', 'data/applications', 'data/jds', 'data/resumes', 'data/covers', 'data/outreach', 'data/legacy']) {
+  for (const path of ['data/kb', 'resume/kb', 'data/documents', 'artifacts', 'data/applications', 'data/jds', 'data/resumes', 'data/covers', 'data/outreach', 'data/legacy']) {
     if (existsSync(path)) cpSync(path, join(staging, path), {recursive: true});
   }
   const manifest: Record<string, string> = {};

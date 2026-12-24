@@ -13,7 +13,13 @@
     "dates": "Aug 2026",
     "demo": "https://example.com/ledgerlift-demo",
     "descriptor": "Agent for Old Invoice Portals",
-    "status": "ready"
+    "status": "ready",
+    "roles": [
+      "fde",
+      "ai_engineer",
+      "full_stack",
+      "software_engineer"
+    ]
   },
   "items": [
     {

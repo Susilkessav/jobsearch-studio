@@ -22,7 +22,7 @@ export const RULES: Rule[] = [
   {id: 'BUSY', name: 'Another Fill has this posting', protects: 'two Fills on one form', re: /fill in another tab/i},
   {id: 'NO-FORM', name: 'No form found', protects: 'Studio could not find the form', re: /no supported application form|no application form|no form or sign-in|no apply button/i, bug: true},
   {id: 'NOT-ON-LINKEDIN', name: 'LinkedIn or job-board ad', protects: 'Studio never fills LinkedIn', re: /never fills linkedin|job board's ad/i},
-  {id: 'CAREER-SCOPE', name: 'Outside early-career scope', protects: 'roles above your level', re: /early-career scope|stretch/i},
+  {id: 'CAREER-SCOPE', name: 'Outside your experience range', protects: 'roles above your level', re: /experience range|stretch/i},
   {id: 'EXTENSION', name: 'Extension or Fill error', protects: 'a bug or an old extension', re: /reload the extension|executescript|frame with id|no tab with id|cannot read properties|must not have more than|ambiguous field identifiers|scan this form again|allow the extension/i, bug: true},
   {id: 'TRIAL', name: 'Trial mode', protects: 'nothing submits until you turn Auto-apply on', re: /trial mode|auto-apply is paused/i, context: true},
   {id: 'NOT-CLEARED', name: 'Run not cleared to Submit', protects: 'a Submit only with a one-time grant', re: /cleared to press submit|clearance|one-time grant/i, context: true},

@@ -5,14 +5,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
 import {createRequire} from 'node:module';
-import {cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync} from 'node:fs';
+import {cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
 import {promisify} from 'node:util';
 
 const require = createRequire(import.meta.url);
 const {skillsIn, withImplied} = require('../../resume/kb/skill_dict.js');
-const FACTS = require('../../resume/kb/facts.json');
+const FACTS = require('../../tests/fixtures/kb/facts.json');
 const plain = (s: string) => s.replace(/\\([%&_])/g, '$1').replace(/\\[a-zA-Z]+\{([^}]*)\}/g, '$1').replace(/[{}]/g, '');
 
 // A speech-model posting: "llm" and "streaming" lead with the sports project; of "model serving" and "machine
@@ -33,18 +33,18 @@ About us
 We use machine learning.
 `;
 
-// Runs the writer, on a copy of resume/ when the test changes its facts.
+// Runs the writer, on a copy of the person's folder when the test changes its facts.
 async function draft(change?: (facts: any) => void, must: string[] = []) {
   const dir = mkdtempSync(join(tmpdir(), 'lead-terms-'));
   try {
-    let root = resolve('.');
+    let kb = resolve('tests/fixtures/kb');
     if (change) {
-      root = dir; cpSync('resume', join(dir, 'resume'), {recursive: true}); symlinkSync(resolve('node_modules'), join(dir, 'node_modules'));
-      const facts = structuredClone(FACTS); change(facts); writeFileSync(join(dir, 'resume/kb/facts.json'), JSON.stringify(facts));
+      kb = join(dir, 'kb'); cpSync('tests/fixtures/kb', kb, {recursive: true});
+      const facts = structuredClone(FACTS); change(facts); writeFileSync(join(kb, 'facts.json'), JSON.stringify(facts));
     }
     mkdirSync(join(dir, 'in')); writeFileSync(join(dir, 'in/jd.txt'), JD); writeFileSync(join(dir, 'in/mode.json'), '"truthful"');
     writeFileSync(join(dir, 'in/must.json'), JSON.stringify(must));
-    await promisify(execFile)(process.execPath, [join(root, 'resume/generate.js'), join(dir, 'in/jd.txt'), join(dir, 'out'), '--no-polish'], {cwd: root, timeout: 240000}).catch(() => null);
+    await promisify(execFile)(process.execPath, ['resume/generate.js', join(dir, 'in/jd.txt'), join(dir, 'out'), '--no-polish'], {env: {...process.env, STUDIO_KB: kb}, timeout: 240000}).catch(() => null);
     return JSON.parse(readFileSync(join(dir, 'out/checks.json'), 'utf8'));
   } finally { rmSync(dir, {recursive: true, force: true}); }
 }
@@ -107,13 +107,13 @@ test('a swap in the first entry takes the bullet that keeps its top terms, not t
   assert.ok(c.bullets.some((b: any) => b.id === 'tidewatch.levels'));
 });
 
-test('when the other first entry fails K-01 too, the writer goes back to the better match', async () => {
+test('when the other first entry could never show two top terms, the writer stays with the better match', async () => {
   const c = await draft(facts => {
     reject(facts);
     const other = fact(facts, 'tidewatch.levels');
     other.bullets = [other.bullets[0].replace('Streamed river levels', 'Sent river levels')];
   });
-  assert.ok(hits(c, 'K-01') >= 2, `both first entries were tried: ${JSON.stringify(c.log)}`);
+  assert.ok(hits(c, 'K-01') >= 1, `the first pick failed K-01: ${JSON.stringify(c.log)}`);
   assert.equal(c.lead, 'projects');
   assert.equal(c.ok, true, c.fails.join(' | '));
 });

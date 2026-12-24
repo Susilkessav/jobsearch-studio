@@ -1,0 +1,76 @@
+{
+  "kind": "role",
+  "entry": {
+    "employer": "Pinecrest Health Supply",
+    "title": "Software Engineer",
+    "dates": "Aug 2017 -- May 2019",
+    "location": "Boulder, CO"
+  },
+  "items": [
+    {
+      "id": "pinecrest.reorder",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Automated reorder points for 1,200 supplies in Python, replacing a spreadsheet that one clerk updated by hand each Friday.",
+      "why": "Clinics ran out between Fridays.",
+      "numbers": [
+        {
+          "value": "1,200",
+          "of": "supplies"
+        }
+      ],
+      "skills": [
+        "python",
+        "automation",
+        "excel"
+      ],
+      "hook": [
+        "spreadsheet one clerk updated by hand"
+      ],
+      "approved_lines": [
+        "Automated reorder points for \\textbf{1,200} supplies in Python, replacing a spreadsheet that one clerk updated by hand each Friday."
+      ]
+    },
+    {
+      "id": "pinecrest.login",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Moved 9 internal tools behind one OAuth sign-in, so a person who leaves loses access everywhere on the same day.",
+      "why": "Old accounts stayed open for months.",
+      "numbers": [
+        {
+          "value": "9",
+          "of": "internal tools"
+        }
+      ],
+      "skills": [
+        "oauth",
+        "security"
+      ],
+      "hook": [
+        "a person who leaves loses access the same day"
+      ],
+      "approved_lines": [
+        "Moved \\textbf{9} internal tools behind one OAuth sign-in, so a person who leaves loses access everywhere on the same day."
+      ]
+    },
+    {
+      "id": "pinecrest.labels",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Fixed misprinted shipping labels by validating addresses in the Python order service before they reach the printer queue.",
+      "why": "Boxes came back.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "debugging"
+      ],
+      "hook": [
+        "misprinted shipping labels"
+      ],
+      "approved_lines": [
+        "Fixed misprinted shipping labels by validating addresses in the Python order service before they reach the printer queue."
+      ]
+    }
+  ]
+}

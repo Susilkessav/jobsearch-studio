@@ -35,12 +35,12 @@ Primary context: [Greenhouse parsing](https://support.greenhouse.io/hc/en-us/art
 | T-05 | Every skill term in a bullet is backed by its facts, or implied by them (`skill_dict.js` → IMPLIES) | resume_lint | fail |
 | T-06 | Spelled-out numbers, leadership words (led, managed, mentored…) and user/customer claims appear in the fact text | resume_lint | fail |
 | T-07 | Every product or proper name in a bullet appears in its fact text | resume_lint | fail |
-| T-08 | Standing locks: never "SIEM"; never "production" for Brightkelp (pilot testing) or projects (personal, peer-tested) | resume_lint | fail |
+| T-08 | Words you said never to use don't appear: `never_say` in `entries/_shared.json` for the whole page, or in one job's or project's entry. "Production" needs a fact that says it (T-06) | resume_lint | fail |
 | T-09 | A project's stack line lists only tools its facts back; more than 6 tools warns | resume_lint | fail / warn |
 | T-10 | SKILLS lists no known gap and no term without a fact or a `skills_only` entry; an unconfirmed `skills_only` term warns | resume_lint | fail / warn |
 | T-11 | New facts come only from you or from inspecting a repo, recorded with a `source`. Nothing is invented to fill a gap, not even "realistic" numbers | judgment | |
 | T-12 | `skills_only` terms (Snowflake, Kubernetes, Go…) go in SKILLS, never in a bullet; interviewers may ask about them | judgment (T-05 catches them in bullets) | |
-| T-13 | A result measured outside a project's public code (`shelfwise.setups`) is used only as its fact words it | judgment (T-05, L-12 catch most) | |
+| T-13 | A result measured outside a project's public code is used only as its fact words it | judgment (T-05, L-12 catch most) | |
 | T-14 | Never fix a failing check by softening the truth. If a fact is missing, ask; don't write around it | judgment | |
 | T-15 | Market research, job requirements and learning targets are not candidate facts. Keep them out of `entries/`, `facts.json` and SKILLS. A missing-evidence item becomes claimable only after owner confirmation or repo inspection records what was done and its source | judgment | |
 
@@ -48,22 +48,22 @@ Primary context: [Greenhouse parsing](https://support.greenhouse.io/hc/en-us/art
 
 | ID | Rule | Checked by | Level |
 | --- | --- | --- | --- |
-| L-01 | Sections SKILLS, WORK EXPERIENCE, PROJECTS and EDUCATION are present | resume_lint | fail |
+| L-01 | SKILLS is present, and WORK EXPERIENCE, PROJECTS and EDUCATION when you have them. With five or more years of work, projects may be left out | resume_lint | fail |
 | L-02 | SUMMARY only as the role family's approved text in `summaries.json`; no OBJECTIVE, PROFILE, ABOUT, ROLE ALIGNMENT, KEY SKILLS or PROJECT EXPERIENCE section | resume_lint | fail |
-| L-03 | Order: SUMMARY (optional), SKILLS, then WORK EXPERIENCE and PROJECTS (either first), then PUBLICATIONS (optional), EDUCATION last | resume_lint | fail |
-| L-04 | The header holds every locked contact item from `facts.json → header` | resume_lint | fail |
+| L-03 | Order: SUMMARY (optional), SKILLS, then WORK EXPERIENCE and PROJECTS (either first), then PUBLICATIONS and CERTIFICATIONS (optional), EDUCATION last | resume_lint | fail |
+| L-04 | The header holds every contact detail in `profile.json`: place, phone, email and links | resume_lint | fail |
 | L-05 | The header never states work authorization (citizen, visa, OPT, sponsorship…) | resume_lint | fail |
 | L-06 | The header is contact details only: no headline (L-16), no relocation note | resume_lint | fail |
-| L-07 | EDUCATION is exactly the locked degree lines (no GPA, honors or coursework unless added to `facts.json`) | resume_lint | fail |
+| L-07 | EDUCATION is exactly the degrees in `entries/_shared.json` (no GPA, honors or coursework unless you put them there) | resume_lint | fail |
 | L-08 | No parenthetical descriptor on an employer line | resume_lint | fail |
-| L-09 | Copperfern appears once as `\textbf{Copperfern} -- \textit{Regional freight network} \hfill Toledo, OH`, with the Intern and Co-op roles under it | resume_lint | fail |
-| L-10 | Every work entry is a known role, with its exact title, dates and location line from `facts.json → roles`. Nothing follows a title except the Intern's "-- extended from Co-op", and "-- Volunteer", which every volunteer role (Mapleroot) must carry | resume_lint | fail |
-| L-11 | Bullets per role: 2–4; Copperfern 5–7 in total, Intern block first. New drafts use exactly Mapleroot 2, Intern 4, Co-op 3, Quillon 3, Brightkelp 3, newest role first; the wider range lets you cut one by hand on the review page | resume_lint | fail |
-| L-12 | Projects: 2–4, each with a known repo link (a private project is known by its name and shows no link), its real name, its `facts.json` subtitle and dates, 2–4 bullets (new drafts: exactly 3; a project with only 2 proven bullets, shows both), and not marked unavailable. Too long a page drops the last project, never a bullet | resume_lint | fail |
-| L-13 | Lead with whichever of WORK EXPERIENCE or PROJECTS better proves the JD's top asks. Data, analytics and backend JDs usually lead with Copperfern; AI, agent and full-stack JDs usually lead with a project | judgment (K-01 checks the result) | |
-| L-14 | One page, single column, `template.tex` preamble unchanged except `\setstretch` (0.98–1.5, default 1.46), the vertical fit knob | judgment (P-02, P-06 check the result) | |
+| L-09 | Each employer has one header line, `\textbf{Employer} [-- \textit{employer_line}] \hfill location`, with all your jobs there under it | resume_lint | fail |
+| L-10 | Every work entry is a job in your facts, with its exact title and dates. Nothing follows a title except its own `title_note`, and "-- Volunteer", which every volunteer role must carry | resume_lint | fail |
+| L-11 | Jobs are in your order, newest first; only older ones may be left off a full page. Bullets per job: 2 to 4 on a page with five or more jobs and projects, up to 6 with three or four, up to 8 with one or two. New drafts start with 4 for your newest job, 3 for the others and 2 for volunteer work, then add or remove to fill the page | resume_lint | fail |
+| L-12 | Projects: up to 4 (at least 2 when you have them and under five years of work), each with its repo link or, without one, its real name, its own subtitle and dates, at least 2 bullets, and not marked unavailable | resume_lint | fail |
+| L-13 | Lead with whichever of WORK EXPERIENCE or PROJECTS better proves the JD's top asks | judgment (K-01 checks the result) | |
+| L-14 | One page, single column, the template's own preamble except `\setstretch`, the vertical fit knob, inside the range the template gives | judgment (P-02, P-06 check the result) | |
 | L-15 | Role headers use the same pattern for every employer: company bold and location on line 1, role italic and bold dates on line 2 | judgment (L-10 checks the text) | |
-| L-16 | No headline under the contact line ('s posting-title headline is removed). A draft from before may still carry one (`% headline`): at most one, its title with no level or team, every term fact-backed | resume_lint | fail |
+| L-16 | No headline under the contact line. A draft from before may still carry one (`% headline`): at most one, its title with no level or team, every term fact-backed | resume_lint | fail |
 
 ## W: Wording
 
@@ -86,7 +86,7 @@ Primary context: [Greenhouse parsing](https://support.greenhouse.io/hc/en-us/art
 | W-15 | Named artifacts over categories ("keyed SQL upserts", "BEGIN IMMEDIATE", "LoRA and PEFT", not "pipelines", "testing", "the model") | judgment | |
 | W-16 | Numbers in the field's own units (records/day, SLA, P95 ms, tests, tables). A percentage names its subject; when the fact holds a baseline, state from-to. Never estimate a baseline | judgment (T-04 blocks invented numbers) | |
 | W-17 | Each entry shows scale, environment (production, pilot, personal; team size; regulated domain) and significance (who used it or what it unblocked) | judgment | |
-| W-18 | The hardest fact leads each entry. For Copperfern on data, backend or reliability JDs that is the failure root cause (`copperfern.late-scan`) | judgment (W-05 checks a hook leads) | |
+| W-18 | The hardest fact leads each entry: the cause you found, the thing that broke, the decision that was not obvious | judgment (W-05 checks a hook leads) | |
 | W-19 | One fact per line. If a bullet wraps, cut the reason clause first, then an adjective; keep the artifact and the number | judgment | |
 | W-20 | Start from the fact's proven `bullets` in `facts.json`, then swap in the JD's exact words | judgment | |
 | W-21 | What the posting asked for goes first; impressive details it didn't ask for go lower or out | judgment | |
@@ -99,7 +99,7 @@ Primary context: [Greenhouse parsing](https://support.greenhouse.io/hc/en-us/art
 
 | ID | Rule | Checked by | Level |
 | --- | --- | --- | --- |
-| S-01 | 3–6 rows | resume_lint | fail |
+| S-01 | 3 to 6 rows, or fewer when your skills fill fewer | resume_lint | fail |
 | S-02 | No "CS Foundations" or "Debugging" row | resume_lint | fail |
 | S-03 | Rows are labeled with the JD's own category names and carry every truthful JD term in the JD's spelling, including implied ones. SKILLS is the search layer; bullets carry the proof | judgment (K-02 checks the must-haves) | |
 
@@ -107,8 +107,8 @@ Primary context: [Greenhouse parsing](https://support.greenhouse.io/hc/en-us/art
 
 | ID | Rule | Checked by | Level |
 | --- | --- | --- | --- |
-| K-01 | At least 2 of the JD's top 3 provable terms appear in the first entry after SKILLS (its most-read text): all of Copperfern (Intern and Co-op under one header) when WORK EXPERIENCE leads, or the lead project | keyword_gap | fail |
-| K-02 | Every must-have word for the role type (`role_profiles.json`, detected from the JD title) is on the page | keyword_gap | fail |
+| K-01 | At least 2 of the JD's top 3 provable terms appear in the first entry after SKILLS (its most-read text), or as many as its approved lines can show: all jobs at your newest paid employer when WORK EXPERIENCE leads, or the lead project | keyword_gap | fail |
+| K-02 | Every must-have word for the role type (`role_profiles.json`, detected from the JD title) that you have is on the page | keyword_gap | fail |
 | K-03 | Each of the JD's top 3 terms appears 2–3 times: once in SKILLS and in 1–2 bullets | judgment (W-09 warns on more) | |
 | K-04 | Three safe ways to add a true keyword: swap in the JD's exact word for what you did (ELT → "ETL"); name what your tools imply (Airflow → data pipelines); list a confirmed term in SKILLS | judgment | |
 | K-05 | A known gap is never written anywhere; name it to yourself as an honest gap | judgment (T-05, T-10 enforce it) | |
@@ -120,10 +120,10 @@ Primary context: [Greenhouse parsing](https://support.greenhouse.io/hc/en-us/art
 | --- | --- | --- | --- |
 | P-01 | The TeX compiles (Tectonic, XeTeX) | keyword_gap | fail |
 | P-02 | Exactly one page | keyword_gap | fail |
-| P-03 | The contact details render on one line | keyword_gap | fail |
-| P-04 | No bullet wraps to a second line | keyword_gap | fail |
-| P-05 | Each bullet fills 90–100% of its line: under 80% fails, 80–90% warns | keyword_gap | fail / warn |
-| P-06 | The page is at least 90% full. After writing, aim for 97% by raising `\setstretch` up to 1.5 while the PDF stays one page and passes the checks. Keep the font size and bullet counts. | keyword_gap | fail |
+| P-03 | The contact details render on one line in a one-line template, two at most in the others | keyword_gap | fail |
+| P-04 | No bullet wraps past what the template allows: one line in `compact`, two in `classic` and `roomy` | keyword_gap | fail |
+| P-05 | In a one-line template each bullet fills 90–100% of its line: under 80% fails, 80–90% warns | keyword_gap | fail / warn |
+| P-06 | The page is at least 90% full while the jobs and projects on it have more to tell; a short history is a short page and only warns. After writing, aim for 97% by raising `\setstretch` within the template's range | keyword_gap | fail |
 | P-07 | No entry header wraps (a date alone on its own line) | keyword_gap | fail |
 | P-08 | No dead link (4xx/5xx); a link unreachable from here warns | keyword_gap | fail / warn |
 | P-09 | Words not in the dictionary, the facts or the skill aliases are flagged as possible typos | keyword_gap | warn |
@@ -132,7 +132,7 @@ Primary context: [Greenhouse parsing](https://support.greenhouse.io/hc/en-us/art
 
 | ID | Rule | Checked by | Level |
 | --- | --- | --- | --- |
-| A-01 | The PDF has a text layer: at least 150 words extract | ats_parse | fail |
+| A-01 | The PDF has a text layer: at least 150 words extract, or 60% of the page's words when it has fewer | ats_parse | fail |
 | A-02 | The first line parsed is your name, and an email and phone number appear in the first 3 lines | ats_parse | fail |
 | A-03 | Every section heading parses as a line of its own, in the same order as the source | ats_parse | fail |
 | A-04 | No broken characters: ligature glyphs (ﬁ ﬂ ﬀ), replacement characters or `(cid:N)` codes. They make keyword search miss the word (fixed by `Ligatures=NoCommon` in the template) | ats_parse | fail |
@@ -165,10 +165,10 @@ Primary context: [Greenhouse parsing](https://support.greenhouse.io/hc/en-us/art
 
 | ID | Rule | Checked by | Level |
 | --- | --- | --- | --- |
-| F-01 | `jd_fit` decides SKIP / APPLY / APPLY-WITH-REFERRAL from knockouts (sponsorship, clearance, 5+ years required, C2C and body shops). A SKIP job gets no resume unless you override | jd_fit (verdict) | |
+| F-01 | `jd_fit` decides SKIP / APPLY / APPLY-WITH-REFERRAL from what applies to you in `profile.json`: sponsorship, citizenship, clearance, years and level. A question you left out never skips a job. A SKIP job gets no resume unless you override | jd_fit (verdict) | |
 | F-02 | Keyword overlap isn't fit. For the JD's top 3 must-haves, counting only facts: has a fact done this kind of work, at roughly this scale, in a close-enough environment? 3 of 3 = apply and email the hiring manager; 2 or 1 of 3 = apply with a referral; 0 = skip. Scale and environment stay your judgment | jd_fit (verdict: topAsks) + judgment | |
-| F-03 | Tiers order the strong fits: 1 cap-exempt (universities, teaching hospitals, nonprofit research, national labs), 2 regulated (medtech, pharma, diagnostics), 3 mid-size enterprise, 4 big tech. Confirm the employer type when `jd_fit` says no tier signal matched | jd_fit (advisory) + judgment | |
-| F-04 | Before applying: USCIS H-1B Employer Data Hub (does the employer file?), h1bdata.info (wage level for this title and metro), E-Verify | judgment | |
+| F-03 | Tiers order the strong fits: 1 cap-exempt (universities, teaching hospitals, nonprofit research, national labs; only when you need a visa), 2 regulated (medtech, pharma, diagnostics; only when `jobSearch.regulated` says your work was in one), 3 mid-size enterprise, 4 big tech | jd_fit (advisory) + judgment | |
+| F-04 | If you need sponsorship, before applying: USCIS H-1B Employer Data Hub (does the employer file?), h1bdata.info (wage level for this title and metro), E-Verify | judgment | |
 | F-05 | An employer that forbids AI tools in applications gets no generated resume (the dashboard flags it from the JD) | dashboard (aiBan) | |
 | F-06 | Read required versus preferred tools, the posting's own treatment of internships, graduation window and start date separately. A junior title does not waive a five-year requirement; a professional-experience ceiling that excludes internships must not count them. No missing-evidence item establishes actual inability or an employer's rejection reason | judgment | |
 

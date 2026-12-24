@@ -1,26 +1,10 @@
-// The made-up person (Jane Doe) the tests read, in tests/fixtures/kb. npm test puts it in resume/kb for the run and
-// takes it out again, so Studio never drafts or fills a form as someone who doesn't exist. Your own facts are never
-// touched: with any of them in place nothing is copied, and only a file still identical to the sample is removed.
-import {cpSync, existsSync, readdirSync, readFileSync, rmdirSync, rmSync, statSync} from 'node:fs';
-import {join} from 'node:path';
+// The made-up person (Jane Doe) in tests/fixtures/kb. npm run sample copies them to data/kb, your own folder, so you can
+// look around before writing your own facts. Only into an empty place: it never writes over anything of yours.
+import {cpSync, existsSync, readdirSync} from 'node:fs';
 
 export const SAMPLE = 'tests/fixtures/kb';
-const paths = dir => readdirSync(dir, {recursive: true}).map(String);
-
-export function removeSample(to = 'resume/kb', from = SAMPLE) {
-  const all = paths(from), isDir = p => statSync(join(from, p)).isDirectory();
-  for (const p of all.filter(p => !isDir(p))) {
-    const at = join(to, p);
-    if (existsSync(at) && readFileSync(at).equals(readFileSync(join(from, p)))) rmSync(at);
-  }
-  for (const p of all.filter(isDir)) if (existsSync(join(to, p)) && !readdirSync(join(to, p)).length) rmdirSync(join(to, p));
-}
-
-// True when the sample is in place; false when you have facts of your own.
-export function installSample(to = 'resume/kb', from = SAMPLE) {
-  removeSample(to, from); // left by a run that was killed
-  const top = readdirSync(from);
-  if (top.some(p => existsSync(join(to, p)))) return false;
-  for (const p of top) cpSync(join(from, p), join(to, p), {recursive: true});
+export function installSample(to = 'data/kb', from = SAMPLE) {
+  if (existsSync(to) && readdirSync(to).length) return false;
+  cpSync(from, to, {recursive: true});
   return true;
 }

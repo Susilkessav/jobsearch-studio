@@ -7,6 +7,7 @@ import {tableRevision} from './db-revision.ts';
 import type {FastifyInstance} from 'fastify';
 import {placeShown, relevantJob, type Store} from './store.ts';
 import {careerOf} from './classify.ts';
+import {needsVisa} from './person.ts';
 import type {Job} from '../../../packages/contracts/src/index.ts';
 import {norm} from './answers.ts';
 import {inboxSections} from './stage.ts';
@@ -98,8 +99,8 @@ const bestOfEach = (limit: number) => { let picked: Set<number> | undefined;
       for (let j = 0; j < all.length && picked.size < limit; j++) picked.add(j); }
     return picked.has(i); }; };
 // Why a job isn't among those to decide, in a few words: relevantJob's rules, the first that fails.
-const notOffered = (j: Job) => !placeShown(j) ? 'outside the US and India' : j.sponsorship === 'explicit_no' ? 'says no sponsorship'
-  : ['not_listed', 'closed_confirmed'].includes(j.availability) ? 'posting closed' : careerOf(j).status === 'out' || j.seniority === 'out_of_scope' ? 'more senior than you target'
+const notOffered = (j: Job) => !placeShown(j) ? 'outside your countries' : j.sponsorship === 'explicit_no' && needsVisa() ? 'says no sponsorship'
+  : ['not_listed', 'closed_confirmed'].includes(j.availability) ? 'posting closed' : careerOf(j).status === 'out' ? 'not your level'
   : j.family === 'other' ? 'not one of your role families' : 'outside your filters';
 // A job found says where it stands, in Pipeline's words, and opens at the step it waits on: not started (to decide),
 // a Pipeline stage, or applied from the old ledger (you had to open each section to see where a job was).

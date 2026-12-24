@@ -18,6 +18,6 @@ test('dashboards and evaluation are your own terms: only where the work built th
   assert.ok(!has('Modeled star-schema delivery tables in SQL, feeding Power BI dashboards and ML models', 'dashboards'), 'feeding someone\'s dashboards is not building one');
   assert.ok(has('Designed a 10-analyzer evaluation harness', 'evaluation'));
   assert.ok(!has('Evaluate vendors and run performance evaluation', 'evaluation'), 'evaluating vendors is not evaluation work');
-  const facts = createRequire(import.meta.url)('../../resume/kb/facts.json').facts, skills = (id: string) => facts.find((f: any) => f.id === id).skills;
+  const facts = createRequire(import.meta.url)('../../tests/fixtures/kb/facts.json').facts, skills = (id: string) => facts.find((f: any) => f.id === id).skills;
   assert.ok(skills('shelfwise.loans').includes('dashboards') && skills('tidewatch.levels').includes('dashboards') && skills('chefnotes.eval').includes('evaluation'));
 });

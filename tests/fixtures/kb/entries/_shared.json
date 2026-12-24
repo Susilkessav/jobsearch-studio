@@ -18,20 +18,17 @@
     "zinepress",
     "mapbook"
   ],
-  "header": {
-    "must_contain": [
-      "Columbus, OH",
-      "+1 (555) 010-0100",
-      "jane.doe@example.com",
-      "linkedin.com/in/janedoe",
-      "github.com/janedoe",
-      "janedoe.github.io"
-    ],
-    "never": "Work authorization, relocation notes"
-  },
   "education": [
-    "Example State University -- Master of Science in Data Analytics and Policy Aug 2023 -- May 2025",
-    "Example Institute of Technology -- B.A.Sc. in Mathematics and Physics Aug 2018 -- May 2022"
+    {
+      "school": "Example State University",
+      "degree": "Master of Science in Data Analytics and Policy",
+      "dates": "Aug 2023 -- May 2025"
+    },
+    {
+      "school": "Example Institute of Technology",
+      "degree": "B.A.Sc. in Mathematics and Physics",
+      "dates": "Aug 2018 -- May 2022"
+    }
   ],
   "skills_only": {
     "_why": "Made-up: used in coursework, so SKILLS may list them but no bullet claims them.",
@@ -49,6 +46,43 @@
       "documentation",
       "sdlc"
     ],
-    "unconfirmed": []
-  }
+    "unconfirmed": [],
+    "phrases": [
+      "dashboards",
+      "data structures",
+      "algorithms",
+      "object-oriented design"
+    ],
+    "not_used": [
+      "spring",
+      "spark streaming",
+      "ssis",
+      "ssas",
+      "azure data factory",
+      "stream analytics",
+      "a/b testing",
+      "statistics",
+      "scala",
+      "c++",
+      "c#",
+      "rust",
+      "redshift",
+      "looker",
+      "cassandra",
+      "grpc",
+      "recommendation systems",
+      "message queue",
+      "mcp"
+    ]
+  },
+  "publications": [
+    {
+      "title": "A Made-Up Paper on Counting City Trees",
+      "venue": "Example Conference",
+      "year": "2023"
+    }
+  ],
+  "never_say": [
+    "SIEM"
+  ]
 }
