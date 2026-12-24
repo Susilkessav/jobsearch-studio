@@ -1,0 +1,34 @@
+{
+  "kind": "project",
+  "entry": {
+    "name": "Zine Press",
+    "subject": [
+      "zine",
+      "editor"
+    ],
+    "private": true,
+    "dates": "Sep 2025",
+    "status": "ready"
+  },
+  "items": [
+    {
+      "id": "zinepress.preview",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Delayed the page preview until typing stops for a moment, so the React editor keeps up with a fast writer even in a booklet of many pages.",
+      "why": "The preview was drawn on every key.",
+      "numbers": [],
+      "skills": [
+        "typescript",
+        "react",
+        "debugging"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Delayed the page preview until typing stops for a moment, so the React editor keeps up with a fast writer even in a booklet of many pages."
+      ],
+      "problem": "Typing lagged behind.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

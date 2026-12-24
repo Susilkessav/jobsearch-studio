@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JobSearch Studio</title>
+<style>
+  :root { --bg:#f7f6f1; --fg:#1f2a22; --muted:#6b7468; --line:#dfe2d8; --ok:#2f6b3f; --warn:#9a6a10; --bad:#a33a2a; --chip:#eef1e8; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161a17; --fg:#e8ebe4; --muted:#9aa396; --line:#2c332d; --ok:#7fc28e; --warn:#e0b25a; --bad:#ec8a7a; --chip:#222a24; } }
+  body { margin:0; padding:14px; font:13px/1.45 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--fg); }
+  h1 { font-size:14px; margin:0 0 10px; } h2 { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:16px 0 6px; }
+  button, select, input, textarea { font:inherit; } button { padding:7px 12px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--fg); cursor:pointer; }
+  button.primary { background:var(--fg); color:var(--bg); border-color:var(--fg); } button:disabled { opacity:.5; cursor:default; }
+  button.small { padding:3px 8px; font-size:12px; }
+  button { transition:background-color .12s, border-color .12s, transform .12s; }
+  button:hover:not(:disabled):not(.primary) { background:var(--chip); border-color:var(--muted); }
+  button:focus-visible { outline:2px solid var(--ok); outline-offset:3px; }
+  button:active:not(:disabled) { transform:translateY(1px); }
+  button.copied { color:var(--ok); border-color:var(--ok); background:var(--chip); }
+  button.copy-failed { color:var(--bad); border-color:var(--bad); }
+  input, select, textarea { width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--fg); }
+  textarea { min-height:60px; resize:vertical; }
+  a { color:inherit; }
+  [hidden] { display:none !important; } /* a row's display:flex must not show what fits another page */
+  .startup-card { border-color:var(--accent, #315ec9); } .startup-card h3 { margin:0 0 4px; font-size:14px; } .startup-card p { margin:4px 0; }
+  .row { display:flex; gap:8px; margin:8px 0; flex-wrap:wrap; align-items:center; } .muted { color:var(--muted); } .card { border:1px solid var(--line); border-radius:10px; padding:10px; margin:8px 0; }
+  .match b { display:block; font-size:14px; } .match .ok { color:var(--ok); } .match .warn { color:var(--warn); }
+  ul { list-style:none; padding:0; margin:0; } li { padding:7px 0; border-bottom:1px solid var(--line); } li small { display:block; color:var(--muted); }
+  .q { font-weight:600; } .src { font-size:10px; padding:1px 6px; border-radius:10px; background:var(--chip); color:var(--muted); margin-left:6px; font-weight:400; }
+  .filled,.kept { color:var(--ok); } .needs_you,.changed { color:var(--warn); } .failed { color:var(--bad); } .skipped { color:var(--muted); }
+  #review .opt { display: block; font-weight: normal; margin: 2px 0; }
+  .profile-field { display:flex; gap:10px; align-items:center; }
+  .profile-field > div { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .profile-field small { display:block; color:var(--muted); }
+  #fill-progress { position:sticky; top:0; z-index:20; background:var(--bg); box-shadow:0 3px 8px #0001; }
+  #fill-progress .row { margin:0 0 6px; }
+  #fill-progress-detail { margin:4px 0; overflow-wrap:anywhere; max-height:4.5em; overflow:hidden; }
+  #fill-progress-counts { display:block; }
+  .fill-indicator { width:10px; height:10px; border-radius:50%; background:var(--ok); flex:none; }
+  #fill-progress[data-state="working"] .fill-indicator { background:transparent; border:2px solid var(--line); border-top-color:var(--fg); animation:fill-spin .9s linear infinite; }
+  #fill-progress[data-state="waiting"] .fill-indicator { background:var(--warn); }
+  #fill-progress[data-state="stopped"] .fill-indicator { background:var(--bad); }
+  @keyframes fill-spin { to { transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce) { #fill-progress[data-state="working"] .fill-indicator { animation:none; } }
+</style>
+</head>
+<body>
+  <h1>JobSearch Studio</h1>
+  <div id="pair" hidden>
+    <p>Paste the pairing token from the dashboard (Settings → Profile & answers → Chrome extension setup).</p>
+    <input id="token" aria-label="Pairing token" placeholder="Token">
+    <div class="row"><button class="primary" id="savetoken">Pair</button></div>
+  </div>
+  <div id="main" hidden>
+    <nav class="row" aria-label="Panel pages">
+      <button id="showtools" aria-pressed="true" aria-controls="tools" class="primary">Page tools</button>
+      <button id="showprofile" aria-pressed="false" aria-controls="profile">Profile</button>
+    </nav>
+    <section id="profile" aria-label="Your profile" hidden>
+      <h2>Profile</h2>
+      <p class="muted">Your saved details, ready to paste into a form.</p>
+      <div class="row"><button id="copyprofile" aria-label="Copy all" disabled>Copy all</button><button id="refreshprofile" aria-label="Refresh profile">Refresh profile</button></div>
+      <div id="profilefields"></div>
+      <p id="profilemsg" role="status" class="muted"></p>
+      <p class="muted"><a href="http://127.0.0.1:4328/#answers" target="_blank" rel="noreferrer">Profile settings in Studio ↗</a></p>
+    </section>
+    <div id="tools">
+    <div id="job" class="card match"></div>
+    <section id="fill-progress" class="card" aria-label="Fill progress" hidden>
+      <div role="status" aria-live="polite" aria-atomic="true">
+        <div class="row"><span class="fill-indicator" aria-hidden="true"></span><span id="fill-progress-state"></span></div>
+        <small id="fill-progress-job" class="muted"></small><br>
+        <b id="fill-progress-stage"></b>
+        <p id="fill-progress-detail" class="muted"></p>
+        <small id="fill-progress-counts"></small>
+      </div>
+      <small id="fill-progress-time" class="muted" aria-live="off"></small>
+    </section>
+    <div class="row" data-for="job"><button class="primary" id="fill">Fill this form</button><button id="refresh">Refresh</button></div>
+    <section id="manual-match" class="card" aria-label="Confirm this form's job" hidden>
+      <b>Is this the form for this job?</b>
+      <p id="manual-match-job"></p>
+      <p id="manual-match-url" style="overflow-wrap:anywhere"></p>
+      <p>Studio couldn't verify the match. Check the job and address before continuing. This confirmation is for this Fill only. Review the filled form and submit it yourself.</p>
+      <div class="row"><button class="primary" id="manual-match-yes">I checked — fill for this job</button><button id="manual-match-no">Cancel</button></div>
+    </section>
+    <div class="row" data-for="job"><button id="allowframe" hidden title="The form is embedded from another site. Chrome needs your OK once to let the extension read it.">Allow the form's site</button></div>
+    <div class="row" data-for="job"><button id="allowall" hidden title="Auto-apply opens job pages while you're away, and Chrome needs your OK once to let the extension read and fill them. It still only acts on your queued jobs.">Allow auto-apply on job sites</button></div>
+    <!-- Reminders about other jobs and companies sit below this page's job, so they aren't read as about it. -->
+    <section id="tell" class="card startup-card" aria-label="Tell someone you applied" hidden></section>
+    <section id="startup" class="card startup-card" aria-label="This startup" hidden></section>
+    <div id="tpl" class="card" hidden>
+      <b>Message templates</b>
+      <p id="tplfor"></p>
+      <div id="tpljob"></div>
+      <button id="tplwrite" hidden title="Asks the local model for four templates for this job (a fellow alum, an ex-colleague, a recruiter, an engineer). Each is fact-checked against your KB.">Write templates for this job</button>
+      <div id="tplbody">
+      <select id="tplkind" aria-label="Who they are"></select>
+      <input id="tplfirst" aria-label="Their first name" placeholder="Their first name">
+      <select id="tpllen" aria-label="Length"><option value="note">Connection note (300 characters)</option><option value="message">Message</option></select>
+      <input id="tplsubject" aria-label="Subject" placeholder="Subject">
+      <textarea id="tpltext" aria-label="Message" rows="6"></textarea>
+      <div class="row"><button class="primary" id="tplfill" title="Puts this text into the message or connection-note box that is open on the page. It never presses Send.">Fill message</button><button id="tplcopy">Copy</button><button id="tplsent">I sent it</button></div>
+      </div>
+      <p class="muted" id="tplmsg"></p>
+    </div>
+    <p class="muted" id="libtn" hidden></p>
+    <p class="muted" data-for="profile linkedin"><a href="http://127.0.0.1:4328/#people" target="_blank" rel="noreferrer">Write outreach in Studio ↗</a></p>
+    <div class="row"><button id="stopwait" hidden>Stop waiting for the email</button></div>
+    <div class="row" data-for="job"><button id="emailcode" title="Finds the code this site just emailed you (Gmail, read-only) and types it into the code boxes. It never presses Submit.">Get code from email</button></div>
+    <p class="muted" data-for="job">Answers come from your knowledge base and the answers you've given before. Anything it can't answer, it asks here once and remembers. It never clicks Submit.</p>
+    <div id="recipe"></div>
+    <div id="review"></div>
+    <div id="report"></div>
+    <div class="row" data-for="posts"><button id="captureposts" title="On a LinkedIn or X search for posts: saves the hiring posts shown on the page to Studio (Jobs → Hiring posts). It only reads the page; scroll first to load more.">Capture hiring posts on this page</button></div>
+    <div class="row" data-for="job"><button id="edits">Remember my edits on the page</button></div>
+    <details class="testing" data-for="job"><summary class="muted">For testing</summary>
+    <div class="row"><button class="small" id="sample" title="Saves this form as Chrome shows it, with your name, email, phone, address, links and every typed answer removed, into data/form-samples/ (not in git). Studio scores saved forms by site to find what it can't fill yet. It never submits.">Save this form for testing</button></div>
+    <div class="row"><button class="small" id="snapshot" title="Saves this page's layout (no typed values) to data/snapshots so its fields can be supported and tested">Save this page's layout for testing</button></div>
+    </details>
+    <h2 data-for="job">After you submit</h2>
+    <div class="row" data-for="job"><button id="receipt">Save this confirmation page</button></div>
+    </div>
+  </div>
+  <p id="msg" role="status" class="muted"></p>
+  <div id="posting-recovery" class="row" hidden>
+    <button id="import-page">Import this page as its own job</button>
+    <a id="open-posting" target="_blank" rel="noreferrer">Open the selected job's posting ↗</a>
+  </div>
+  <script src="job-picker.js"></script>
+  <script src="event-stream.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

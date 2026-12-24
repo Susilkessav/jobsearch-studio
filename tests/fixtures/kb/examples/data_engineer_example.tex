@@ -1,0 +1,84 @@
+\documentclass[letterpaper]{article}
+\usepackage[top=0.3in, bottom=0.25in, left=0.45in, right=0.45in]{geometry}
+\usepackage{titlesec}\usepackage{enumitem}\usepackage{hyperref}\usepackage{parskip}
+\usepackage{tabularx}\usepackage{setspace}\usepackage{iftex}\ifXeTeX\usepackage{fontspec}\setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Ligatures=NoCommon]\else\usepackage[T1]{fontenc}\usepackage{mathptmx}\fi\usepackage{xcolor}\usepackage{array}\usepackage{microtype}
+\makeatletter
+\renewcommand{\normalsize}{\@setfontsize\normalsize{9}{11.2}}
+\renewcommand{\small}{\@setfontsize\small{8.2}{10}}
+\renewcommand{\footnotesize}{\@setfontsize\footnotesize{7.6}{9.2}}
+\renewcommand{\large}{\@setfontsize\large{11}{13}}
+\renewcommand{\Large}{\@setfontsize\Large{15}{17}}
+\makeatother
+\normalsize
+\spaceskip=1.5\fontdimen2\font plus 1.2\fontdimen3\font minus 1.2\fontdimen4\font
+\setlength{\parindent}{0pt}\setlength{\parskip}{0pt}\setstretch{1.46} % one-page fill knob: 0.98-1.5 (default 1.46, owner Nov 19)
+\setlist[itemize]{itemsep=0pt, topsep=0.5pt, leftmargin=1em, parsep=0pt, partopsep=0pt, label=\textbullet}
+\titleformat{\section}{\large\bfseries}{}{0pt}{}[\vspace{-3pt}\titlerule]
+\titlespacing{\section}{0pt}{4pt}{2pt}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue, citecolor=blue}\pagestyle{empty}
+\begin{document}
+\begin{center}
+{\Large\textbf{JANE DOE}}\\[1.5pt]
+{\footnotesize\spaceskip=0pt Columbus, OH \,|\, +1 (555) 010-0100 \,|\, \href{mailto:jane.doe@example.com}{jane.doe@example.com} \,|\, \href{https://linkedin.com/in/janedoe}{linkedin.com/in/janedoe} \,|\, \href{https://github.com/janedoe}{github.com/janedoe} \,|\, \href{https://janedoe.github.io/}{janedoe.github.io}}
+\end{center}
+\vspace{-3pt}
+\section{SKILLS}
+\begin{tabularx}{\textwidth}{@{} >{\itshape}l @{\hspace{5pt}:\hspace{5pt}} X @{}}
+Languages & SQL, Python, PySpark, Bash. \\
+Data Engineering & ETL, data pipelines, Airflow, Databricks, Azure, Parquet, Kafka. \\
+Databases & Snowflake, PostgreSQL, BigQuery. \\
+Data Quality \& Modeling & Data modeling, data warehouse, data quality, Great Expectations. \\
+Engineering Practices & CI/CD, Git, Docker, unit testing, code review. \\
+Cloud & Azure, AWS. \\
+\end{tabularx}
+\section{WORK EXPERIENCE}
+\vspace{1pt}
+\textbf{Copperfern} -- \textit{Regional freight network} \hfill Toledo, OH \\
+\textit{Data Platform Intern} -- extended from Co-op \hfill \textbf{Jul 2024 -- Apr 2025}
+\begin{itemize}
+\item Cut failed loads \textbf{31\%} across 9 nightly Airflow workflows by linking them to a daylight-saving shift and storing scan times in UTC. % f:copperfern.late-scan
+\item Showed with Python that a clock change, not slow depots, lost the scans by comparing \textbf{5} weeks of failed runs, so the fix took one afternoon. % f:copperfern.late-scan
+\item Modeled star-schema delivery tables in \textbf{SQL} with the routing and finance teams, so Power BI and the invoices count a parcel the same way. % f:copperfern.route-model
+\item Wrote Great Expectations tests for \textbf{60} governed tables, so a manifest with a missing depot code is held back before billing sees it. % f:copperfern.manifest-tests
+\end{itemize}
+\textit{Data Platform Co-op} \hfill \textbf{Jan 2024 -- Jun 2024}
+\begin{itemize}
+\item Moved 7 PySpark data pipelines to Azure Synapse and Databricks, taking in \textbf{18M+} parcel scans a day with loads on time 99.5\% of nights. % f:copperfern.scan-volume
+\item Shortened the overnight batch \textbf{35\%} by running 10 Airflow DAGs side by side in Docker, so depot managers start the day with a finished report. % f:copperfern.early-finish
+\end{itemize}
+\textbf{Quillon} \hfill Dayton, OH \\
+\textit{Backend Developer Intern} \hfill \textbf{Jun 2021 -- Nov 2021}
+\begin{itemize}
+\item Raised caption tagging accuracy \textbf{12\%} by fine-tuning a Hugging Face model in PyTorch on 4,000 newspaper captions labeled by hand. % f:quillon.captions
+\item Queued \textbf{2,500+} scanned pages a day through a Python service and an Airflow ETL job, so a box of newspapers is searchable overnight. % f:quillon.page-scans
+\item Grouped misread words by typeface with a Python script, cutting review \textbf{18\%} because editors now fix one font instead of single words. % f:quillon.ocr-groups
+\end{itemize}
+\textbf{Brightkelp Tech} \hfill Portland, ME \\
+\textit{Machine Learning Intern} \hfill \textbf{Jun 2020 -- Dec 2020}
+\begin{itemize}
+\item Scheduled model updates with S3, Lambda and SageMaker, replacing a checklist that took an engineer \textbf{5+} hours before every boat trip. % f:brightkelp.model-release
+\item Trained a TensorFlow network to spot kelp disease in murky underwater photos, holding \textbf{91\%} precision on farms it had never been shown. % f:brightkelp.photos
+\end{itemize}
+\section{PROJECTS}
+\textbf{LedgerLift} -- Agent for Old Invoice Portals \;|\; \textit{Python, SQLite, Playwright, pytest} \;|\; \href{https://github.com/janedoe/LedgerLift}{\textbf{GitHub}} \;|\; \href{https://example.com/ledgerlift-demo}{\textbf{Demo Video}} \hfill \textbf{Aug 2026}
+\begin{itemize}
+\item Let \textbf{2} workers share one SQLite ledger by taking a write lock before each invoice, so the same bill is never entered by both of them. % f:ledgerlift.ledger
+\item Stopped double entries after a dropped connection by searching the portal for the invoice number first and keeping the entry found there. % f:ledgerlift.no-double-pay
+\item Replayed \textbf{75} saved portal pages in pytest on each commit, so CI catches a broken route without logging in or paying for an LLM call. % f:ledgerlift.replays
+\end{itemize}
+\textbf{Shelfwise} -- Reader Review Analysis and Release Pipeline \;|\; \href{https://github.com/janedoe/shelfwise}{\textbf{GitHub}} \hfill \textbf{Feb 2025}
+\begin{itemize}
+\item Tried \textbf{4} RAG setups on questions librarians had already answered, picking the one that was right most often over the one that read best. % f:shelfwise.setups
+\item Chained \textbf{2} Airflow DAGs with MLflow to retrain and compare models each month, so a weaker model is never released by accident. % f:shelfwise.dags
+\end{itemize}
+\textbf{Kiln Lab} \;|\; \textit{Python, pandas, NumPy} \;|\; \href{https://github.com/janedoe/kiln-lab}{\textbf{GitHub}} \hfill \textbf{Nov 2025}
+\begin{itemize}
+\item Lined up kiln, room and glaze readings in pandas on rows of \textbf{10} seconds, so a cracked pot can be matched to the minute it had cooled. % f:kilnlab.align
+\item Estimated how heat soaks through clay in Python by fitting cooling curves, so a potter can shorten a firing without opening the kiln. % f:kilnlab.cooling
+\end{itemize}
+\section{PUBLICATIONS}
+\textbf{A Made-Up Paper on Counting City Trees} --- Example Conference (2023)
+\section{EDUCATION}
+\textbf{Example State University} -- Master of Science in Data Analytics and Policy \hfill \textbf{Aug 2023 -- May 2025} \\
+\textbf{Example Institute of Technology} -- B.A.Sc. in Mathematics and Physics \hfill \textbf{Aug 2018 -- May 2022}
+\end{document}

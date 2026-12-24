@@ -1,0 +1,92 @@
+{
+  "_readme": "The one list of roles you target, read by the Inbox (apps/server/src/classify.ts family()) and by the resume (generate.js, checks/keyword_gap.js through jd_terms.js roleFor()), so a job's lane and its resume can't disagree. 'match' is tested on the posting's title, top to bottom in 'order'; the first hit wins. A title matching 'exclude' is never a lane (Inbox family 'other'). 'family' is the Inbox label. 'terms' are the K-02 must-haves (skill_dict.js keys, each backed by a fact, an implication or skills_only; test_lint.js enforces it), 'literal' exact phrases. 'projects' (facts.json project keys) are the ones this role draws from first, the posting ordering them; others fill only when these run out. 'rows' (skill_categories.json labels) come right after Languages in SKILLS, the posting's weight ordering them; the rest follow by the posting's weight. 'lead' only breaks an exact tie: the lead is whichever of Copperfern or the best project proves more of the posting's top terms, then matches its weighted terms more. A title no profile matches gets the software_engineer resume. Plan: reports/Role profiles and fit agent.md.",
+  "exclude": "designer|recruit|talent|sales|support|hris|human resources|operations|product manager|program manager|financial analyst|business analyst|security analyst|\\bIT Engineer\\b",
+  "order": ["fde", "mlops", "data_scientist", "data_engineer", "market_analyst", "data_analyst", "ml_engineer", "ai_engineer", "full_stack", "software_engineer"],
+  "profiles": {
+    "fde": {
+      "family": "backend",
+      "match": "forward[- ]deployed|solutions engineer|implementation engineer|customer engineer|deployment engineer",
+      "lead": "projects",
+      "terms": ["python", "sql", "rest api", "llm", "agents", "data integration", "data pipeline", "cross-functional", "debugging", "docker", "git"],
+      "literal": [],
+      "projects": ["ledgerlift", "tablecall", "tidewatch", "chefnotes", "grantdesk"],
+      "rows": ["AI & LLMs", "Backend & APIs", "Data Engineering", "Cloud & DevOps"]
+    },
+    "mlops": {
+      "family": "ai",
+      "match": "mlops|ml ops|ml platform|ml infrastructure|machine learning infrastructure",
+      "terms": ["python", "mlops", "model serving", "ci/cd", "docker", "kubernetes", "aws", "sagemaker", "airflow", "monitoring"],
+      "literal": [],
+      "projects": ["shelfwise", "tidewatch", "chefnotes", "liftwatch"],
+      "rows": ["Machine Learning", "Cloud & DevOps", "Data Engineering"]
+    },
+    "data_scientist": {
+      "family": "ai",
+      "match": "data scien",
+      "lead": "projects",
+      "terms": ["python", "sql", "machine learning", "time series", "feature engineering", "scikit-learn", "data analysis", "data visualization"],
+      "literal": [],
+      "projects": ["kilnlab", "shelfwise", "chefnotes", "liftwatch"],
+      "rows": ["Machine Learning", "Analytics", "Data Engineering", "Databases"]
+    },
+    "data_engineer": {
+      "family": "data",
+      "match": "data engineer|data platform|\\betl\\b|analytics engineer|big data",
+      "terms": ["python", "sql", "spark", "etl", "data pipeline", "airflow", "data warehouse", "data modeling", "data quality", "databricks", "ci/cd", "docker", "git"],
+      "literal": [],
+      "projects": ["shelfwise", "tidewatch", "kilnlab", "liftwatch"],
+      "rows": ["Data Engineering", "Databases", "Cloud & DevOps"]
+    },
+    "market_analyst": {
+      "family": "analytics",
+      "match": "market(?:ing)? (?:research |insights? )?analyst|product analyst|insights analyst|growth analyst",
+      "terms": ["sql", "excel", "python", "data analysis", "data visualization", "power bi", "tableau", "data modeling"],
+      "literal": ["dashboards"],
+      "projects": ["shelfwise", "kilnlab"],
+      "rows": ["Analytics", "Databases", "Data Engineering"]
+    },
+    "data_analyst": {
+      "family": "analytics",
+      "match": "data analyst|analytics|business intelligence|\\bbi developer|reporting analyst",
+      "terms": ["sql", "python", "data analysis", "data visualization", "power bi", "tableau", "excel", "data quality", "data modeling"],
+      "literal": ["dashboards"],
+      "projects": ["shelfwise", "kilnlab", "tidewatch"],
+      "rows": ["Analytics", "Databases", "Data Engineering"]
+    },
+    "ml_engineer": {
+      "family": "ai",
+      "match": "machine learning|\\bml\\b|applied scientist|computer vision|\\bnlp\\b",
+      "lead": "projects",
+      "terms": ["python", "machine learning", "deep learning", "tensorflow", "computer vision", "nlp", "fine-tuning", "model serving", "feature engineering", "docker", "aws"],
+      "literal": [],
+      "projects": ["shelfwise", "kilnlab", "chefnotes", "tidewatch", "liftwatch"],
+      "rows": ["Machine Learning", "AI & LLMs", "Cloud & DevOps", "Data Engineering"]
+    },
+    "ai_engineer": {
+      "family": "ai",
+      "match": "(?:\\bai\\b|llm|genai|generative|agent(?:ic)?).{0,30}(?:engineer|developer|scientist|researcher)|(?:engineer|developer|scientist|researcher).{0,30}(?:\\bai\\b|llm|genai|agent)",
+      "lead": "projects",
+      "terms": ["python", "llm", "agents", "rag", "prompt engineering", "llm evaluation", "guardrails", "openai", "langchain", "vector database", "embeddings", "rest api"],
+      "literal": [],
+      "projects": ["ledgerlift", "chefnotes", "shelfwise", "tablecall", "grantdesk"],
+      "rows": ["AI & LLMs", "Backend & APIs", "Machine Learning", "Cloud & DevOps"]
+    },
+    "full_stack": {
+      "family": "backend",
+      "match": "full[- ]?stack|frontend|front-end|web developer",
+      "lead": "projects",
+      "terms": ["typescript", "javascript", "react", "next.js", "python", "rest api", "fastapi", "postgresql", "docker", "ci/cd", "oauth", "websockets"],
+      "literal": [],
+      "projects": ["tablecall", "traillog", "tidewatch", "ledgerlift", "grantdesk"],
+      "rows": ["Backend & APIs", "Software Engineering", "Cloud & DevOps"]
+    },
+    "software_engineer": {
+      "family": "backend",
+      "match": "software|\\bsde\\b|\\bswe\\b|backend|back-end|developer",
+      "terms": ["python", "java", "sql", "rest api", "distributed systems", "microservices", "unit testing", "debugging", "ci/cd", "git", "docker", "aws"],
+      "literal": ["data structures", "algorithms", "object-oriented design"],
+      "projects": ["ledgerlift", "tidewatch", "traillog", "chefnotes", "grantdesk"],
+      "rows": ["Software Engineering", "Backend & APIs", "Cloud & DevOps"]
+    }
+  }
+}

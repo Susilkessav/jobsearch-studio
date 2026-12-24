@@ -1,0 +1,171 @@
+{
+  "kind": "role",
+  "entry": {
+    "employer": "Quillon",
+    "title": "Backend Developer Intern",
+    "dates": "Jun 2021 -- Nov 2021",
+    "location": "Dayton, OH"
+  },
+  "items": [
+    {
+      "id": "quillon.captions",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Raised caption tagging accuracy 12% by fine-tuning a Hugging Face model in PyTorch on 4,000 newspaper captions labeled by hand.",
+      "why": "Old newspapers use words the model had not seen.",
+      "numbers": [
+        {
+          "value": "12%",
+          "of": "caption tagging accuracy"
+        },
+        {
+          "value": "4,000",
+          "of": "newspaper captions"
+        }
+      ],
+      "skills": [
+        "python",
+        "fine-tuning",
+        "nlp",
+        "hugging face",
+        "deep learning",
+        "pytorch",
+        "machine learning",
+        "security"
+      ],
+      "hook": [
+        "labeled by hand"
+      ],
+      "approved_lines": [
+        "Raised caption tagging accuracy \\textbf{12\\%} by fine-tuning a Hugging Face model in PyTorch on 4,000 newspaper captions labeled by hand."
+      ],
+      "problem": "A general model misread old captions.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "quillon.page-scans",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Queued 2,500+ scanned pages a day through a Python service and an Airflow ETL job, so a box of newspapers is searchable overnight.",
+      "why": "Readers asked for papers nobody had scanned.",
+      "numbers": [
+        {
+          "value": "2,500+",
+          "of": "scanned pages a day"
+        }
+      ],
+      "skills": [
+        "python",
+        "airflow",
+        "etl",
+        "nlp",
+        "data pipeline"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Queued \\textbf{2,500+} scanned pages a day through a Python service and an Airflow ETL job, so a box of newspapers is searchable overnight."
+      ],
+      "problem": "Boxes of newspapers waited weeks.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "quillon.odd-pages",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Flagged torn and sideways pages with scikit-learn anomaly detection, reducing manual page checks 22% for the editors of the archive.",
+      "why": "Most pages were fine.",
+      "numbers": [
+        {
+          "value": "22%",
+          "of": "manual page checks"
+        }
+      ],
+      "skills": [
+        "python",
+        "anomaly detection",
+        "machine learning",
+        "scikit-learn",
+        "security"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Flagged torn and sideways pages with scikit-learn anomaly detection, reducing manual page checks \\textbf{22\\%} for the editors of the archive."
+      ],
+      "problem": "Editors looked at every page.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "quillon.ocr-groups",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Grouped misread words by typeface with a Python script, cutting review 18% because editors now fix one font instead of single words.",
+      "why": "One old font caused most of the errors.",
+      "numbers": [
+        {
+          "value": "18%",
+          "of": "page review time"
+        }
+      ],
+      "skills": [
+        "python",
+        "data analysis",
+        "security"
+      ],
+      "hook": [
+        "one font instead of single words"
+      ],
+      "approved_lines": [
+        "Grouped misread words by typeface with a Python script, cutting review \\textbf{18\\%} because editors now fix one font instead of single words."
+      ],
+      "problem": "Editors fixed the same misread letter for days.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "quillon.ocr-ranking",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Parsed the misread word files in Python and ranked them by typeface, cutting page review time 18% without another editor at the desk.",
+      "why": "One old font caused most of the errors.",
+      "numbers": [
+        {
+          "value": "18%",
+          "of": "page review time"
+        }
+      ],
+      "skills": [
+        "python",
+        "data analysis",
+        "security"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Parsed the misread word files in Python and ranked them by typeface, cutting page review time \\textbf{18\\%} without another editor at the desk."
+      ],
+      "problem": "Nobody knew which font to fix first.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "quillon.tag-service",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Packaged the tagging model with Docker on AWS after it gave different tags on each laptop, so editors and the website now see the same ones.",
+      "why": "Each laptop had its own library versions.",
+      "numbers": [],
+      "skills": [
+        "docker",
+        "aws",
+        "python",
+        "linux",
+        "model serving"
+      ],
+      "hook": [
+        "different tags on each laptop"
+      ],
+      "approved_lines": [
+        "Packaged the tagging model with Docker on AWS after it gave different tags on each laptop, so editors and the website now see the same ones."
+      ],
+      "problem": "The same page had different tags on each laptop.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

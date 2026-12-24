@@ -1,0 +1,22 @@
+node_modules/
+data/
+apps/web/dist/
+.env
+*.log
+.DS_Store
+.claude/settings.local.json
+artifacts/
+/data
+
+# Local résumé and application data
+/resume/kb/entries/
+/resume/kb/facts.json
+/resume/kb/profile.json
+/resume/kb/interview/
+/resume/kb/mined/
+/resume/kb/summaries.json
+/output/
+/reports/
+/research_notes/
+.env.*
+*.har

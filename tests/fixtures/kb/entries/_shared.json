@@ -1,0 +1,54 @@
+{
+  "_readme": "A made-up person (Jane Doe) so the tests and a first run have facts to read. Nothing here is real. Replace the files in entries/ with your own, then run npm run kb.",
+  "order": [
+    "mapleroot",
+    "copperfern-intern",
+    "copperfern-coop",
+    "quillon",
+    "brightkelp",
+    "ledgerlift",
+    "tablecall",
+    "tidewatch",
+    "chefnotes",
+    "shelfwise",
+    "kilnlab",
+    "liftwatch",
+    "traillog",
+    "grantdesk",
+    "zinepress",
+    "mapbook"
+  ],
+  "header": {
+    "must_contain": [
+      "Columbus, OH",
+      "+1 (555) 010-0100",
+      "jane.doe@example.com",
+      "linkedin.com/in/janedoe",
+      "github.com/janedoe",
+      "janedoe.github.io"
+    ],
+    "never": "Work authorization, relocation notes"
+  },
+  "education": [
+    "Example State University -- Master of Science in Data Analytics and Policy Aug 2023 -- May 2025",
+    "Example Institute of Technology -- B.A.Sc. in Mathematics and Physics Aug 2018 -- May 2022"
+  ],
+  "skills_only": {
+    "_why": "Made-up: used in coursework, so SKILLS may list them but no bullet claims them.",
+    "terms": [
+      "java",
+      "go",
+      "excel",
+      "kubernetes",
+      "bash",
+      "r",
+      "mongodb",
+      "mysql",
+      "linux",
+      "agile",
+      "documentation",
+      "sdlc"
+    ],
+    "unconfirmed": []
+  }
+}

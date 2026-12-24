@@ -1,0 +1,14 @@
+{
+  "kind": "project",
+  "entry": {
+    "name": "Mapbook",
+    "subject": [
+      "map"
+    ],
+    "repo": "https://github.com/janedoe/Mapbook",
+    "dates": "Jan 2025",
+    "status": "unavailable",
+    "why": "a sample project marked unavailable"
+  },
+  "items": []
+}

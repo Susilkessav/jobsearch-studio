@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "JobSearch Studio",
+  "version": "0.17.132",
+  "version_name": "early preview",
+  "description": "Fills supported job application forms from your own facts. You review each form and press Submit yourself.",
+  "permissions": [
+    "sidePanel",
+    "storage",
+    "activeTab",
+    "scripting",
+    "tabs",
+    "alarms",
+    "tabGroups"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:4328/*",
+    "https://job-boards.greenhouse.io/*",
+    "https://boards.greenhouse.io/*",
+    "https://jobs.ashbyhq.com/*",
+    "https://jobs.lever.co/*",
+    "https://jobs.smartrecruiters.com/*",
+    "https://apply.workable.com/*",
+    "https://*.bamboohr.com/*",
+    "https://jobs.jobvite.com/*",
+    "https://*.icims.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "action": {
+    "default_title": "JobSearch Studio"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1:4328/*"
+      ],
+      "js": [
+        "studio.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

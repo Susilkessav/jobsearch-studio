@@ -1,0 +1,142 @@
+{
+  "kind": "role",
+  "entry": {
+    "employer": "Copperfern",
+    "title": "Data Platform Co-op",
+    "dates": "Jan 2024 -- Jun 2024",
+    "location": "Toledo, OH"
+  },
+  "employer_note": "Regional freight network; the platform served depots and billing, not the public.",
+  "items": [
+    {
+      "id": "copperfern.scan-volume",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Moved 7 PySpark data pipelines to Azure Synapse and Databricks, taking in 18M+ parcel scans a day with loads on time 99.5% of nights.",
+      "why": "Peak season doubled the number of scans.",
+      "numbers": [
+        {
+          "value": "7",
+          "of": "PySpark data pipelines"
+        },
+        {
+          "value": "18M+",
+          "of": "parcel scans a day"
+        },
+        {
+          "value": "99.5%",
+          "of": "of nights on time"
+        }
+      ],
+      "skills": [
+        "python",
+        "spark",
+        "etl",
+        "data pipeline",
+        "synapse",
+        "databricks",
+        "azure",
+        "sap hana",
+        "rest api",
+        "parquet",
+        "data integration"
+      ],
+      "hook": [
+        "parcel scans a day"
+      ],
+      "approved_lines": [
+        "Moved 7 PySpark data pipelines to Azure Synapse and Databricks, taking in \\textbf{18M+} parcel scans a day with loads on time 99.5\\% of nights."
+      ],
+      "problem": "The old server could not keep up with parcel scans.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "copperfern.early-finish",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Shortened the overnight batch 35% by running 10 Airflow DAGs side by side in Docker, so depot managers start the day with a finished report.",
+      "why": "Managers planned routes from yesterday's numbers.",
+      "numbers": [
+        {
+          "value": "35%",
+          "of": "overnight batch time"
+        },
+        {
+          "value": "10",
+          "of": "Airflow DAGs"
+        }
+      ],
+      "skills": [
+        "airflow",
+        "docker",
+        "python",
+        "power bi",
+        "tableau",
+        "data pipeline"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Shortened the overnight batch \\textbf{35\\%} by running 10 Airflow DAGs side by side in Docker, so depot managers start the day with a finished report."
+      ],
+      "problem": "The batch ended after the first trucks had left.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "copperfern.carrier-apis",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Connected 5 carrier systems over REST in Python with a queue for each, so an outage at one partner delays its own parcels and no others.",
+      "why": "Carriers go down without notice.",
+      "numbers": [
+        {
+          "value": "5",
+          "of": "carrier systems"
+        }
+      ],
+      "skills": [
+        "python",
+        "rest api",
+        "data integration",
+        "etl",
+        "data pipeline"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Connected \\textbf{5} carrier systems over REST in Python with a queue for each, so an outage at one partner delays its own parcels and no others."
+      ],
+      "problem": "One slow carrier held up every load.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "copperfern.layers",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Sorted raw scanner files into Bronze, Silver and Gold layers of Parquet in Databricks, so a lost parcel can be replayed from its first scan.",
+      "why": "A lost parcel could not be traced.",
+      "numbers": [
+        {
+          "value": "3",
+          "of": "table layers"
+        }
+      ],
+      "skills": [
+        "databricks",
+        "spark",
+        "parquet",
+        "data lake",
+        "machine learning",
+        "data pipeline",
+        "etl",
+        "sql"
+      ],
+      "hook": [
+        "replayed from its first scan"
+      ],
+      "approved_lines": [
+        "Sorted raw scanner files into Bronze, Silver and Gold layers of Parquet in Databricks, so a lost parcel can be replayed from its first scan."
+      ],
+      "problem": "Raw files were overwritten each night.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

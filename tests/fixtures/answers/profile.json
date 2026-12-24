@@ -1,0 +1,15 @@
+{
+  "_readme": "A made-up person for tests (STUDIO_PROFILE). Nothing here is real.",
+  "name": {"first": "Alex", "last": "Sample", "full": "Alex Sample", "preferred": "Alex"},
+  "contact": {"email": "alex@example.com", "phone": "+1 555-010-0199"},
+  "location": {"city": "Denver", "state": "Colorado", "stateCode": "CO", "country": "United States", "display": "Denver, CO", "street": "1 Example Street", "postalCode": "80000"},
+  "links": {"linkedin": "https://www.linkedin.com/in/alex-sample-example", "github": "https://github.com/alex-sample-example", "website": "https://alex.example.com"},
+  "education": {
+    "latest": {"school": "Example State University", "degree": "Master of Science", "degreeLevel": "Master's", "major": "Applied Computing", "location": "Denver, CO", "start": "September 2022", "end": "May 2024", "graduationYear": "2024", "graduationMonth": "May", "completed": true, "gpa": "3.8", "disciplineNearest": ["Computer Science"]},
+    "previous": {"school": "Sample College", "degree": "Bachelor of Science", "degreeLevel": "Bachelor's", "major": "Mathematics", "location": "Boulder, CO", "start": "September 2018", "end": "May 2022", "graduationYear": "2022", "gpa": "3.5"}
+  },
+  "workAuthorization": {"sensitive": true, "authorizedNow": "Yes", "sponsorshipNowOrFuture": "Yes", "status": "made-up status"},
+  "experience": {"currentlyEmployed": "No", "yearsProfessional": "2", "lastEmployer": "Example Systems", "lastTitle": "Data Intern"},
+  "preferences": {"sensitive": true, "willingToRelocate": "Yes", "startDate": "2 weeks", "salaryExpectation": "100000", "remotePreference": "Any", "howHeard": "LinkedIn", "locationPreference": "Anywhere in the US (open to relocating)"},
+  "eeo": {"sensitive": true, "gender": "Male", "pronouns": null, "race": "Asian", "hispanicLatino": "No", "veteran": "Not a veteran", "disability": "No disability"}
+}

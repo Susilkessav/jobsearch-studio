@@ -1,0 +1,145 @@
+{
+  "kind": "project",
+  "entry": {
+    "name": "ChefNotes",
+    "subject": [
+      "cooking",
+      "recipe",
+      "kitchen",
+      "grocery",
+      "baking"
+    ],
+    "repo": "https://github.com/janedoe/ChefNotes",
+    "dates": "Jul 2026",
+    "descriptor": "Recipe Helper with Checked Answers",
+    "status": "ready"
+  },
+  "items": [
+    {
+      "id": "chefnotes.agent",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Gave a Python cooking agent 5 tools and RAG over tested recipes, so a substitute for eggs comes from a real cake and not from a guess.",
+      "why": "A cook finds out an hour later.",
+      "numbers": [
+        {
+          "value": "5",
+          "of": "agent tools"
+        }
+      ],
+      "skills": [
+        "python",
+        "llm",
+        "agents",
+        "rag",
+        "embeddings",
+        "vector database",
+        "prompt engineering",
+        "langchain"
+      ],
+      "hook": [
+        "comes from a real cake"
+      ],
+      "approved_lines": [
+        {
+          "text": "Gave a Python cooking agent \\textbf{5} tools and RAG over tested recipes, so a substitute for eggs comes from a real cake and not from a guess.",
+          "tag": "chefnotes.agent,chefnotes.canning"
+        }
+      ],
+      "problem": "Answers sounded right and failed in the oven.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "chefnotes.canning",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Refused unsafe canning advice by comparing each LLM answer with food safety tables, with guardrails that swap in the listed cooking time.",
+      "why": "Safety tables exist and are public.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "guardrails",
+        "llm",
+        "prompt engineering"
+      ],
+      "hook": [
+        "Refused unsafe canning advice"
+      ],
+      "approved_lines": [
+        "Refused unsafe canning advice by comparing each LLM answer with food safety tables, with guardrails that swap in the listed cooking time."
+      ],
+      "problem": "A wrong canning time can make people ill.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "chefnotes.quantities",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Recalculated every quantity in an LLM answer from the stored recipe, so a cook who doubles a batch never ends up with too much salt.",
+      "why": "Models are poor at small sums.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "guardrails",
+        "llm",
+        "data analysis"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Recalculated every quantity in an LLM answer from the stored recipe, so a cook who doubles a batch never ends up with too much salt."
+      ],
+      "problem": "Doubled recipes had wrong amounts.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "chefnotes.eval",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Graded answers against 12 recipes with known results in an evaluation set, so a new prompt must beat the old one before it is used.",
+      "why": "A nicer answer was often a worse one.",
+      "numbers": [
+        {
+          "value": "12",
+          "of": "recipes with known results"
+        }
+      ],
+      "skills": [
+        "python",
+        "evaluation",
+        "llm evaluation",
+        "data analysis",
+        "machine learning",
+        "feature engineering"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Graded answers against \\textbf{12} recipes with known results in an evaluation set, so a new prompt must beat the old one before it is used."
+      ],
+      "problem": "Prompt changes were judged by taste.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "chefnotes.review",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Read each change Claude Code suggested as a pull request, with pytest and CI run first, so no recipe logic was merged on trust alone.",
+      "why": "A wrong unit is hard to see.",
+      "numbers": [],
+      "skills": [
+        "claude",
+        "git",
+        "code review",
+        "ci/cd",
+        "python",
+        "pytest",
+        "unit testing"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Read each change Claude Code suggested as a pull request, with pytest and CI run first, so no recipe logic was merged on trust alone."
+      ],
+      "problem": "Suggested code looked right too easily.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

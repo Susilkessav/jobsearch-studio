@@ -1,0 +1,209 @@
+{
+ "id": "workday/my-experience",
+ "version": 3,
+ "system": "workday",
+ "note": "Workday's My Experience step. Field names from Workday's ids (workExperience-N--jobTitle \u2026, education-N--\u2026). First written from the open-source Autofill-Jobs filler; to be checked against a saved page. v2: optional fields skip when a site doesn't have them (some have no Field of Study); degree tries your exact degree (\"Master of Science\") first; covers tells the regular fill to leave entry fields alone. v3 (Litera, Dec 10): the section may be titled \"Professional Experience\"; its Add button too.",
+ "match": {
+  "host": "myworkday(jobs|site)\\.com$",
+  "has": [
+   "[data-automation-id=applyFlowPage]"
+  ],
+  "step": "My Experience"
+ },
+ "blocks": [
+  {
+   "forEach": "work",
+   "as": "w",
+   "do": [
+    {
+     "op": "press",
+     "target": {
+      "section": "Work Experience"
+     },
+     "button": "^(Add|Add Another)$",
+     "alt": "^Add (Another )?(Work|Professional) Experience$",
+     "purpose": "add",
+     "expect": {
+      "more": {
+       "idContains": "jobTitle"
+      }
+     },
+     "say": "Add Work Experience"
+    },
+    {
+     "op": "text",
+     "target": {
+      "idContains": "jobTitle",
+      "entry": "last"
+     },
+     "value": "$w.title",
+     "say": "Job Title"
+    },
+    {
+     "op": "text",
+     "target": {
+      "idContains": "companyName",
+      "entry": "last"
+     },
+     "value": "$w.company",
+     "say": "Company"
+    },
+    {
+     "op": "text",
+     "target": {
+      "idContains": "--location",
+      "entry": "last"
+     },
+     "value": "$w.location",
+     "say": "Location",
+     "optional": true
+    },
+    {
+     "op": "checkbox",
+     "target": {
+      "idContains": "currentlyWorkHere",
+      "entry": "last"
+     },
+     "value": "$w.current|bool",
+     "say": "I currently work here",
+     "optional": true
+    },
+    {
+     "op": "date",
+     "target": {
+      "idContains": "startDate-dateSectionMonth",
+      "entry": "last"
+     },
+     "value": "$w.start|month",
+     "say": "From month"
+    },
+    {
+     "op": "date",
+     "target": {
+      "idContains": "startDate-dateSectionYear",
+      "entry": "last"
+     },
+     "value": "$w.start|year",
+     "say": "From year"
+    },
+    {
+     "op": "date",
+     "target": {
+      "idContains": "endDate-dateSectionMonth",
+      "entry": "last"
+     },
+     "value": "$w.end|month",
+     "unless": "$w.current",
+     "say": "To month"
+    },
+    {
+     "op": "date",
+     "target": {
+      "idContains": "endDate-dateSectionYear",
+      "entry": "last"
+     },
+     "value": "$w.end|year",
+     "unless": "$w.current",
+     "say": "To year"
+    },
+    {
+     "op": "text",
+     "target": {
+      "idContains": "roleDescription",
+      "entry": "last"
+     },
+     "value": "$w.summary",
+     "say": "Role Description",
+     "optional": true
+    }
+   ]
+  },
+  {
+   "forEach": "education",
+   "as": "e",
+   "do": [
+    {
+     "op": "press",
+     "target": {
+      "section": "Education"
+     },
+     "button": "^(Add|Add Another)$",
+     "alt": "^Add (Another )?Education$",
+     "purpose": "add",
+     "expect": {
+      "more": {
+       "idContains": "degree"
+      }
+     },
+     "say": "Add Education"
+    },
+    {
+     "op": "search",
+     "target": {
+      "idContains": "school",
+      "entry": "last"
+     },
+     "value": "$e.institution",
+     "say": "School or University"
+    },
+    {
+     "op": "select",
+     "target": {
+      "idContains": "degree",
+      "entry": "last"
+     },
+     "value": [
+      "$e.degree",
+      "$e.degreeLevel|degree"
+     ],
+     "say": "Degree"
+    },
+    {
+     "op": "search",
+     "target": {
+      "idContains": "fieldOfStudy",
+      "entry": "last"
+     },
+     "value": "$e.area",
+     "say": "Field of Study",
+     "optional": true
+    },
+    {
+     "op": "text",
+     "target": {
+      "idContains": "gradeAverage",
+      "entry": "last"
+     },
+     "value": "$e.gpa",
+     "say": "Overall Result (GPA)",
+     "optional": true
+    },
+    {
+     "op": "date",
+     "target": {
+      "idContains": "firstYearAttended-dateSectionYear",
+      "entry": "last"
+     },
+     "value": "$e.start|year",
+     "say": "From year",
+     "optional": true
+    },
+    {
+     "op": "date",
+     "target": {
+      "idContains": "lastYearAttended-dateSectionYear",
+      "entry": "last"
+     },
+     "value": "$e.end|year",
+     "say": "To year",
+     "optional": true
+    }
+   ]
+  }
+ ],
+ "stopBefore": "Save and Continue",
+ "covers": [
+  "^workExperience-\\d+--",
+  "^education-\\d+--"
+ ]
+}

@@ -1,0 +1,144 @@
+{
+  "updated": "2026-12-23",
+  "levels": {
+    "tested": "A saved real page and a live supervised run both pass.",
+    "partial": "Works on a stand-in page and in live runs, but not every variant has been seen; check each field.",
+    "unsupported": "Fill only tries the fields it recognises. Check every field yourself."
+  },
+  "platforms": [
+    {
+      "platform": "Greenhouse",
+      "host": "(^|\\.)greenhouse\\.io$",
+      "steps": [
+        {
+          "step": "Application form (also embedded on company sites)",
+          "level": "tested",
+          "evidence": "Saved Bertram, Flexport and Stripe pages; live Bertram application submitted Nov 2026"
+        },
+        {
+          "step": "Cover letter and resume attachments",
+          "level": "tested",
+          "evidence": "Saved Bertram page; check the page shows each file before you submit"
+        },
+        {
+          "step": "Emailed security code",
+          "level": "tested",
+          "evidence": "Stand-in code boxes and live Bertram code"
+        }
+      ]
+    },
+    {
+      "platform": "Workday",
+      "host": "(^|\\.)myworkday(jobs|site)?\\.com$",
+      "steps": [
+        {
+          "step": "Job page: Apply, then Apply Manually",
+          "level": "partial",
+          "evidence": "Stand-in page; live Cisco and WGU"
+        },
+        {
+          "step": "Sign in, create account, email verification",
+          "level": "partial",
+          "evidence": "Stand-in page; live Cisco and WGU"
+        },
+        {
+          "step": "My Information",
+          "level": "partial",
+          "evidence": "Live Cisco and WGU"
+        },
+        {
+          "step": "My Experience (work and education entries)",
+          "level": "partial",
+          "evidence": "Recipe on stand-in pages, one with search boxes as saved Workday pages draw them; two live sites, before the last search fixes"
+        },
+        {
+          "step": "Application Questions and Voluntary Disclosures",
+          "level": "partial",
+          "evidence": "Ordinary field fill; seen live on WGU only"
+        },
+        {
+          "step": "Review",
+          "level": "unsupported",
+          "evidence": "Nothing to fill; you review and submit"
+        }
+      ]
+    },
+    {
+      "platform": "Kula",
+      "host": "(^|\\.)kula\\.ai$",
+      "steps": [
+        {
+          "step": "Application form and profile entries",
+          "level": "partial",
+          "evidence": "Saved AI Fund page only"
+        }
+      ]
+    },
+    {
+      "platform": "Ashby",
+      "host": "(^|\\.)ashbyhq\\.com$",
+      "steps": [
+        {
+          "step": "Application form: text, resume, Yes/No, Location",
+          "level": "partial",
+          "evidence": "11 saved forms; live Fills since Nov, 35 jobs on Dec 23 with every field Fill tried accepted, but no filled form has been checked field by field yet. Open the Application tab, then Fill"
+        }
+      ]
+    },
+    {
+      "platform": "Lever",
+      "host": "(^|\\.)lever\\.co$",
+      "steps": [
+        {
+          "step": "Application form: text, resume, Location, checkbox questions",
+          "level": "partial",
+          "evidence": "Saved forms, and 38 live Fills on 17 jobs since Nov, 11 of them sent; no filled form checked field by field yet. Sponsorship and other sensitive answers need your OK"
+        }
+      ]
+    },
+    {
+      "platform": "Workable",
+      "host": "(^|\\.)workable\\.com$",
+      "steps": [
+        {
+          "step": "Application form",
+          "level": "unsupported",
+          "evidence": "Saved public page scored (Nov 19, npm run form-samples); no live run yet. Fill tries the fields it recognises"
+        }
+      ]
+    },
+    {
+      "platform": "Recruitee",
+      "host": "(^|\\.)recruitee\\.com$",
+      "steps": [
+        {
+          "step": "Application form",
+          "level": "unsupported",
+          "evidence": "Saved public page scored (Nov 19, npm run form-samples); no live run yet. Fill tries the fields it recognises"
+        }
+      ]
+    },
+    {
+      "platform": "SmartRecruiters",
+      "host": "(^|\\.)smartrecruiters\\.com$",
+      "steps": [
+        {
+          "step": "Application form",
+          "level": "unsupported",
+          "evidence": "Your own Fill on 13 real jobs, 1 of them sent; Next, the screening page and entry titles on made-up pages drawn as saved ones (Dec 23). Its page refuses Studio's hidden browser or shows a CAPTCHA: those stay yours"
+        }
+      ]
+    },
+    {
+      "platform": "Rippling",
+      "host": "(^|\\.)rippling\\.com$",
+      "steps": [
+        {
+          "step": "Application form",
+          "level": "unsupported",
+          "evidence": "Saved public page scored (Nov 19, npm run form-samples); no live run yet. Fill tries the fields it recognises"
+        }
+      ]
+    }
+  ]
+}

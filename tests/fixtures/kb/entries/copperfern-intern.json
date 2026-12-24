@@ -1,0 +1,179 @@
+{
+  "kind": "role",
+  "entry": {
+    "employer": "Copperfern",
+    "title": "Data Platform Intern",
+    "dates": "Jul 2024 -- Apr 2025",
+    "location": "Toledo, OH"
+  },
+  "employer_note": "Regional freight network; the platform served depots and billing, not the public.",
+  "items": [
+    {
+      "id": "copperfern.late-scan",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Compared 5 weeks of failed runs that looked random, by depot, hour and error in SQL. Cut failed loads 31% across 9 nightly Airflow workflows by linking them to a daylight-saving shift and storing scan times in UTC. Showed with Python that a clock change, not slow depots, lost the scans by comparing 5 weeks of failed runs, so the fix took one afternoon.",
+      "why": "The depots were blamed for poor reliability, and the clock was the cause.",
+      "numbers": [
+        {
+          "value": "31%",
+          "of": "failed loads"
+        },
+        {
+          "value": "9",
+          "of": "nightly Airflow workflows"
+        },
+        {
+          "value": "5",
+          "of": "weeks of failed runs"
+        }
+      ],
+      "skills": [
+        "python",
+        "sql",
+        "airflow",
+        "debugging",
+        "data quality",
+        "data analysis",
+        "data pipeline"
+      ],
+      "hook": [
+        "daylight-saving shift",
+        "clock change, not slow depots"
+      ],
+      "approved_lines": [
+        "Cut failed loads \\textbf{31\\%} across 9 nightly Airflow workflows by linking them to a daylight-saving shift and storing scan times in UTC.",
+        "Showed with Python that a clock change, not slow depots, lost the scans by comparing \\textbf{5} weeks of failed runs, so the fix took one afternoon."
+      ],
+      "problem": "Parcel scans went missing on some nights.",
+      "my_part": "Did the work alone.",
+      "team": "Reported to a data platform manager.",
+      "users": "Depot managers and the billing team.",
+      "decisions": [
+        "UTC everywhere over a fix for each depot"
+      ],
+      "steps": [
+        "Compared failed runs by hour",
+        "Reproduced the lost scans",
+        "Stored scan times in UTC"
+      ],
+      "measured": "Failed loads in the 5 weeks before and after."
+    },
+    {
+      "id": "copperfern.route-model",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Modeled star-schema delivery tables in SQL with the routing and finance teams, so Power BI and the invoices count a parcel the same way. Retired 14 clashing lateness formulas by moving them into one star-schema layer in SQL, so every depot is scored by the same clock.",
+      "why": "Each team had its own formula.",
+      "numbers": [
+        {
+          "value": "14",
+          "of": "lateness formulas"
+        }
+      ],
+      "skills": [
+        "model serving",
+        "sql",
+        "python",
+        "data modeling",
+        "data warehouse",
+        "power bi",
+        "cross-functional",
+        "machine learning"
+      ],
+      "hook": [
+        "count a parcel the same way",
+        "clashing lateness formulas"
+      ],
+      "approved_lines": [
+        "Modeled star-schema delivery tables in \\textbf{SQL} with the routing and finance teams, so Power BI and the invoices count a parcel the same way.",
+        "Retired 14 clashing lateness formulas by moving them into one star-schema layer in SQL, so every depot is scored by the same clock."
+      ],
+      "problem": "Reports and invoices disagreed about late parcels.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "copperfern.manifest-tests",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Wrote Great Expectations tests for 60 governed tables, so a manifest with a missing depot code is held back before billing sees it.",
+      "why": "A wrong depot code sent an invoice to the wrong customer.",
+      "numbers": [
+        {
+          "value": "60",
+          "of": "governed tables"
+        }
+      ],
+      "skills": [
+        "python",
+        "data quality",
+        "data governance",
+        "sql",
+        "databricks"
+      ],
+      "hook": [
+        "held back before billing"
+      ],
+      "approved_lines": [
+        "Wrote Great Expectations tests for \\textbf{60} governed tables, so a manifest with a missing depot code is held back before billing sees it."
+      ],
+      "problem": "Bad manifests reached billing.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "copperfern.depot-gates",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Required GitHub Actions checks and a dry run on all 11 depot pipelines, so a renamed column is caught in review and not overnight.",
+      "why": "Nobody was awake to fix it.",
+      "numbers": [
+        {
+          "value": "11",
+          "of": "depot pipelines"
+        }
+      ],
+      "skills": [
+        "ci/cd",
+        "git",
+        "python",
+        "docker",
+        "code review",
+        "data pipeline"
+      ],
+      "hook": [
+        "caught in review"
+      ],
+      "approved_lines": [
+        "Required GitHub Actions checks and a dry run on all \\textbf{11} depot pipelines, so a renamed column is caught in review and not overnight."
+      ],
+      "problem": "Renamed columns broke the night run.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "copperfern.lineage",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Linked Microsoft Fabric to the Databricks catalog, so planners can trace any of 60 governed tables back to the scanner it came from.",
+      "why": "Questions about one number took days.",
+      "numbers": [
+        {
+          "value": "60",
+          "of": "governed tables"
+        }
+      ],
+      "skills": [
+        "fabric",
+        "databricks",
+        "data governance",
+        "azure",
+        "data integration"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Linked Microsoft Fabric to the Databricks catalog, so planners can trace any of \\textbf{60} governed tables back to the scanner it came from."
+      ],
+      "problem": "Planners could not tell where a number came from.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

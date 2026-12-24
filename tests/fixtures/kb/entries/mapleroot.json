@@ -1,0 +1,109 @@
+{
+  "kind": "role",
+  "entry": {
+    "employer": "Mapleroot",
+    "title": "Web Developer",
+    "dates": "Sep 2026 -- Present",
+    "location": "Remote",
+    "volunteer": true
+  },
+  "items": [
+    {
+      "id": "mapleroot.tree-map",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Reworked a city tree map to share WebGPU buffers between JavaScript layers, so 40,000 trees pan smoothly on an old library laptop. Profiled the tree map in JavaScript and found each marker redrawn twice, then reused one WebGPU buffer so 40,000 trees load without a freeze.",
+      "why": "Neighbors use library laptops to find the trees they look after.",
+      "numbers": [
+        {
+          "value": "40,000",
+          "of": "trees on the map"
+        }
+      ],
+      "skills": [
+        "javascript",
+        "python",
+        "debugging",
+        "data visualization",
+        "git"
+      ],
+      "hook": [
+        "share WebGPU buffers",
+        "redrawn twice"
+      ],
+      "approved_lines": [
+        "Reworked a city tree map to share WebGPU buffers between JavaScript layers, so \\textbf{40,000} trees pan smoothly on an old library laptop.",
+        "Profiled the tree map in JavaScript and found each marker redrawn twice, then reused one WebGPU buffer so 40,000 trees load without a freeze."
+      ],
+      "problem": "The map froze on older computers.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "mapleroot.rainfall",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Repaired a rainfall model that watered trees during storms by replaying 30 days of weather in Python, so volunteers skip needless trips.",
+      "why": "Volunteers were driving out for nothing.",
+      "numbers": [
+        {
+          "value": "30",
+          "of": "days of weather replayed"
+        }
+      ],
+      "skills": [
+        "python",
+        "data analysis",
+        "git",
+        "time series"
+      ],
+      "hook": [
+        "watered trees during storms"
+      ],
+      "approved_lines": [
+        "Repaired a rainfall model that watered trees during storms by replaying \\textbf{30} days of weather in Python, so volunteers skip needless trips."
+      ],
+      "problem": "The model asked for watering on wet days.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "mapleroot.reminders",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Fixed a planting assistant that answered its own reminders by tagging what Claude wrote, so one question from a neighbor gets a single reply.",
+      "why": "Neighbors got two answers to one question.",
+      "numbers": [],
+      "skills": [
+        "javascript",
+        "claude",
+        "debugging",
+        "git"
+      ],
+      "hook": [
+        "answered its own reminders"
+      ],
+      "approved_lines": [
+        "Fixed a planting assistant that answered its own reminders by tagging what Claude wrote, so one question from a neighbor gets a single reply."
+      ],
+      "problem": "The assistant replied to itself.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "mapleroot.setup",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Wrote a Python setup script that installs the map and its sample trees, so a new volunteer can make a first change in the same evening.",
+      "why": "Volunteers have one free evening a week.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "git"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Wrote a Python setup script that installs the map and its sample trees, so a new volunteer can make a first change in the same evening."
+      ],
+      "problem": "Setting up took a new volunteer days.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

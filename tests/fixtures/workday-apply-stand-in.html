@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- Step 10b STAND-IN for a Workday application page after sign-in. The page container (applyFlowPage), the
+     data-automation-id style and the trap field come from the live sign-in page; the fields below follow Workday's
+     accessible widgets (labelled inputs, "Select One" buttons that open a role=listbox, a resume upload input) but are
+     NOT copied from a signed-in page. Replace with a snapshot from "Save this page's layout for testing". -->
+<html><head><meta charset="utf-8"><title>My Information</title><style>body{font:14px sans-serif} input,button,textarea{display:block;margin:4px 0;width:320px;min-height:28px} [role=listbox]{border:1px solid #999;width:320px} [role=option]{padding:4px}</style></head>
+<body><div data-automation-id="applyFlowPage"><h2>My Information</h2>
+<div data-automation-id="formField-source"><label id="l-src" for="src">How Did You Hear About Us?*</label><button id="src" type="button" aria-haspopup="listbox" aria-labelledby="l-src" data-automation-id="sourcePrompt" data-options="LinkedIn|Indeed|Company Website|Employee Referral">Select One</button></div>
+<div data-automation-id="formField-country"><label for="ctry">Country*</label><button id="ctry" type="button" aria-haspopup="listbox" data-automation-id="countryDropdown" data-options="Canada|India|United States of America">United States of America</button></div>
+<div data-automation-id="formField-legalNameSection_firstName"><label for="fn">Given Name(s)*</label><input id="fn" type="text" data-automation-id="legalNameSection_firstName" aria-required="true"></div>
+<div data-automation-id="formField-legalNameSection_lastName"><label for="ln">Family Name*</label><input id="ln" type="text" data-automation-id="legalNameSection_lastName" aria-required="true"></div>
+<div data-automation-id="formField-email"><label for="em">Email Address</label><input id="em" type="text" data-automation-id="email"></div>
+<div data-automation-id="formField-countryRegion"><label for="st">State*</label><button id="st" type="button" aria-haspopup="listbox" data-automation-id="addressSection_countryRegion" data-options="Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|Wisconsin|Wyoming">Select One</button></div>
+<div data-automation-id="formField-phoneType"><label for="pt">Phone Device Type*</label><button id="pt" type="button" aria-haspopup="listbox" data-automation-id="phone-device-type" data-options="Home|Mobile|Work">Select One</button></div>
+<div data-automation-id="formField-phone"><label for="ph">Phone Number*</label><input id="ph" type="text" data-automation-id="phone-number"></div>
+<div data-automation-id="formField-sponsor"><label for="sp">Will you now or in the future require sponsorship?*</label><button id="sp" type="button" aria-haspopup="listbox" data-automation-id="sponsorPrompt" data-options="Yes|No">Select One</button></div>
+<fieldset><legend>Have you previously worked for Acme?*</legend><input type="radio" id="pw-y" name="pw"><label for="pw-y">Yes</label><input type="radio" id="pw-n" name="pw"><label for="pw-n">No</label></fieldset>
+<section data-automation-id="resumeSection"><h3>Resume/CV</h3><input type="file" data-automation-id="file-upload-input-ref" style="opacity:0;position:absolute;width:1px;height:1px"><div data-automation-id="file-upload-drop-zone">Drop file here</div><div id="files"></div></section>
+<div style="position:absolute;left:-1px;width:1px;height:1px;overflow:hidden"><input type="text" data-automation-id="beecatcher" tabindex="-1"></div>
+<button data-automation-id="pageFooterNextButton" type="button" onclick="window.__next=true">Save and Continue</button>
+</div>
+<script>
+// Workday-like listbox: the option list exists only while open; choosing sets the button's text.
+// ?lists=portal: plain <li> rows (no role=option) in a list at the end of the page, named by the button's aria-controls.
+// ?lists=mousedown: opens on mousedown only (a bare click() does nothing).
+// ?lists=virtual: a scrolling list that draws only the rows in view (as long Workday lists can).
+const MODE = new URLSearchParams(location.search).get('lists') || '';
+const closeAll = () => document.querySelectorAll('[role=listbox]').forEach(l => l.remove());
+function openFor(btn) {
+  closeAll(); const opts = btn.dataset.options.split('|'), id = 'list-' + btn.id; btn.setAttribute('aria-controls', id); btn.setAttribute('aria-expanded', 'true');
+  if (MODE === 'portal') { document.body.insertAdjacentHTML('beforeend', `<ul role="listbox" id="${id}" data-for="${btn.id}" tabindex="-1">${opts.map(o => `<li><div>${o}</div></li>`).join('')}</ul>`); return; }
+  if (MODE === 'virtual') {
+    btn.insertAdjacentHTML('afterend', `<div role="listbox" id="${id}" data-for="${btn.id}" style="height:160px;overflow-y:auto;position:relative"><div style="height:${opts.length * 32}px"></div></div>`);
+    const box = document.getElementById(id), draw = () => { box.querySelectorAll('[role=option]').forEach(o => o.remove()); const first = Math.floor(box.scrollTop / 32);
+      opts.slice(first, first + 6).forEach((o, i) => box.insertAdjacentHTML('beforeend', `<div role="option" style="position:absolute;top:${(first + i) * 32}px;height:32px">${o}</div>`)); };
+    box.addEventListener('scroll', draw); draw(); return;
+  }
+  btn.insertAdjacentHTML('afterend', `<div role="listbox" id="${id}" data-for="${btn.id}">${opts.map(o => `<div role="option">${o}</div>`).join('')}</div>`);
+}
+document.addEventListener(MODE === 'mousedown' ? 'mousedown' : 'click', e => {
+  const btn = e.target.closest('button[aria-haspopup=listbox]'); if (btn) openFor(btn);
+});
+document.addEventListener('click', e => {
+  const opt = e.target.closest('[role=option], [role=listbox] li'); if (!opt) { if (!e.target.closest('button[aria-haspopup=listbox]')) closeAll(); return; }
+  const list = opt.closest('[role=listbox]'), b = document.getElementById(list.dataset.for); b.textContent = opt.textContent.trim(); b.setAttribute('aria-expanded', 'false'); list.remove();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('[role=listbox]').forEach(l => l.remove()); });
+document.querySelector('[data-automation-id="file-upload-input-ref"]').addEventListener('change', e => { document.getElementById('files').textContent = [...e.target.files].map(f => f.name).join(', ') + ' Successfully Uploaded!'; });
+</script></body></html>

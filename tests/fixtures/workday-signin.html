@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- Step 10 fixture: Workday's apply sign-in wall, markup copied from nvidia.wd5.myworkdayjobs.com (2026:
+     data-automation-ids, the click_filter overlay over an aria-hidden submit button, the "I agree" box, the
+     beecatcher trap field), with a small stand-in for Workday's behaviour:
+     chooser -> Sign In <-> Create Account -> verification code -> "My Information" form.
+     ?taken=1: the email already has an account. ?captcha=1: a CAPTCHA shows. ?verify=1: after Create, Workday's sign-in comes back
+     with an alert that a verification email was sent (Venture Global). ?activated=1: an "Account Activated" alert. Correct password: Test-Passw0rd! -->
+<html><head><meta charset="utf-8"><title>Sign In</title><style>body{font:14px sans-serif} input,button{display:block;margin:6px 0;width:300px;height:30px} [data-automation-id="click_filter"]{position:absolute;inset:0;cursor:pointer} .wrap{position:relative;width:300px;height:40px} .trap{position:absolute;left:-1px;width:1px;height:1px;overflow:hidden}</style></head>
+<body><main><!-- As on one employer's real page: the sign-in box is inside applyFlowPage. --><div data-automation-id="applyFlowPage"><h2 data-automation-id="jobTitleHeading">Senior Site Reliability Engineer</h2><div id="root"></div></div>
+<div class="trap"><input type="text" data-automation-id="beecatcher" tabindex="-1"></div></main>
+<script>
+const P = new URLSearchParams(location.search), root = document.getElementById('root');
+window.__log = [];
+const accounts = P.get('taken') ? {'test-applicant@example.com': 'Test-Passw0rd!'} : {};
+const views = {
+  chooser: () => `<div data-automation-id="signInContent"><h2>Sign In</h2><button data-automation-id="GoogleSignInButton">Sign in with Google</button><button data-automation-id="SignInWithEmailButton">Sign in with email</button></div>`,
+  signIn: () => `<div data-automation-id="signInContent"><h2>Sign In</h2><form data-automation-id="signInFormo"><label for="e">Email Address*</label><input id="e" type="text" data-automation-id="email" autocomplete="email"><label for="p">Password*</label><input id="p" type="password" data-automation-id="password" autocomplete="current-password">${captcha()}<div class="wrap" data-automation-id="noCaptchaWrapper"><div role="button" aria-label="Sign In" data-automation-id="click_filter"></div><button type="submit" data-automation-id="signInSubmitButton" tabindex="-2" aria-hidden="true">Sign In</button></div></form><button data-automation-id="createAccountLink">Create Account</button><button data-automation-id="forgotPasswordLink">Forgot your password?</button></div>`,
+  create: () => `<div data-automation-id="signInContent"><h3>Create Account</h3><div data-automation-id="passwordRulesList"><p>Password Requirements:</p><ul><li>A minimum of 8 characters</li></ul></div><form data-automation-id="signInFormo"><label for="e">Email Address*</label><input id="e" type="text" data-automation-id="email" autocomplete="email"><label for="p">Password*</label><input id="p" type="password" data-automation-id="password" autocomplete="new-password"><label for="v">Verify New Password*</label><input id="v" type="password" data-automation-id="verifyPassword" autocomplete="new-password"><input id="c" type="checkbox" data-automation-id="createAccountCheckbox"><label for="c">I agree</label>${captcha()}<div class="wrap" data-automation-id="noCaptchaWrapper"><div role="button" aria-label="Create Account" data-automation-id="click_filter"></div><button type="submit" data-automation-id="createAccountSubmitButton" tabindex="-2" aria-hidden="true">Create Account</button></div></form><button data-automation-id="signInLink">Sign In</button></div>`,
+  code: () => `<div data-automation-id="signInContent"><h2>Verify your account</h2><p>We sent a code to your email.</p><label for="o">Verification Code</label><input id="o" type="text" data-automation-id="verificationCode"><button data-automation-id="verifyButton">Verify</button></div>`,
+  form: () => `<form data-automation-id="applyFlowMyInfoPage"><h2>My Information</h2><label for="fn">Given Name(s)*</label><input id="fn" name="legalNameSection_firstName"></form>`,
+};
+const captcha = () => P.get('captcha') ? '<iframe title="Widget containing checkbox for hCaptcha security challenge" src="https://newassets.hcaptcha.com/captcha/v1/abc/static/hcaptcha.html#frame=checkbox" style="width:300px;height:80px"></iframe>' : '';
+const val = id => root.querySelector(`[data-automation-id="${id}"]`)?.value;
+const error = t => { root.querySelector('[data-automation-id="errorMessage"]')?.remove(); root.querySelector('form').insertAdjacentHTML('afterbegin', `<div data-automation-id="errorMessage" role="alert">${t}</div>`); };
+function show(v) { root.innerHTML = views[v](); window.__view = v; }
+root.addEventListener('click', e => {
+  const id = e.target.closest('[data-automation-id]')?.dataset.automationId, wrap = e.target.closest('[data-automation-id="noCaptchaWrapper"]');
+  if (id === 'SignInWithEmailButton') show('signIn');
+  else if (id === 'createAccountLink') show('create');
+  else if (id === 'signInLink') show('signIn');
+  else if (id === 'click_filter' && wrap) {
+    const email = val('email'), pw = val('password');
+    window.__log.push({view: window.__view, email, checkbox: !!root.querySelector('[data-automation-id="createAccountCheckbox"]')?.checked, trap: document.querySelector('[data-automation-id="beecatcher"]').value});
+    if (window.__view === 'create') {
+      if (pw !== val('verifyPassword')) return error('Passwords do not match');
+      if (!root.querySelector('[data-automation-id="createAccountCheckbox"]').checked) return error('You must agree to create an account');
+      if (accounts[email]) return error('An account already exists for this email address.');
+      accounts[email] = pw;
+      if (P.get('verify') || P.get('activated')) setTimeout(() => { show('signIn'); error(P.get('verify') ? 'An email has been sent to you. Please verify your account.' : 'Account Activated'); }, 300);
+      else setTimeout(() => show('code'), 300);
+    } else {
+      if (accounts[email] !== pw) return error('Wrong email address or password.');
+      setTimeout(() => show('form'), 300);
+    }
+  } else if (id === 'verifyButton') { window.__log.push({view: 'code', code: val('verificationCode')}); if (val('verificationCode') === '482913') setTimeout(() => show('form'), 300); else root.insertAdjacentHTML('afterbegin', '<div data-automation-id="errorMessage" role="alert">Invalid code</div>'); }
+});
+show('chooser');
+</script></body></html>

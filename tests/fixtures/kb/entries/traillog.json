@@ -1,0 +1,95 @@
+{
+  "kind": "project",
+  "entry": {
+    "name": "Trail Log",
+    "subject": [
+      "health",
+      "wellness",
+      "fitness",
+      "hiking",
+      "wearable"
+    ],
+    "repo": "https://github.com/janedoe/trail-log",
+    "dates": "Oct 2026",
+    "descriptor": "Hiking Diary Sync Service",
+    "status": "ready"
+  },
+  "items": [
+    {
+      "id": "traillog.import",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Kept each hike and its last saved point in one SQL transaction, so a phone that dies on a ridge continues the same hike once charged.",
+      "why": "Batteries die in the cold.",
+      "numbers": [],
+      "skills": [
+        "swift",
+        "sql",
+        "postgresql",
+        "distributed systems"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Kept each hike and its last saved point in one SQL transaction, so a phone that dies on a ridge continues the same hike once charged."
+      ],
+      "problem": "A dead battery split one hike in two.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "traillog.sync",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Held finished hikes on the phone until FastAPI confirmed them in PostgreSQL, so a valley with no signal never costs a hiker the route.",
+      "why": "Most trails have no signal.",
+      "numbers": [],
+      "skills": [
+        "fastapi",
+        "postgresql",
+        "python",
+        "rest api",
+        "oauth",
+        "docker"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Held finished hikes on the phone until FastAPI confirmed them in PostgreSQL, so a valley with no signal never costs a hiker the route."
+      ],
+      "problem": "Hikes were lost without a signal.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "traillog.tests",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "GitHub Actions runs the suite against PostgreSQL. Caught hikes that ended before they began by adding 25 unit tests in CI for trails that cross a border into another time zone. Added 25 unit tests in CI from recorded hikes, after a trail across a time zone border had made one climb look an hour too short.",
+      "why": "A few trails cross a time zone.",
+      "numbers": [
+        {
+          "value": "25",
+          "of": "unit tests"
+        }
+      ],
+      "skills": [
+        "swift",
+        "python",
+        "postgresql",
+        "pytest",
+        "integration testing",
+        "unit testing",
+        "ci/cd",
+        "git",
+        "test automation"
+      ],
+      "hook": [
+        "ended before they began",
+        "an hour too short"
+      ],
+      "approved_lines": [
+        "Caught hikes that ended before they began by adding \\textbf{25} unit tests in CI for trails that cross a border into another time zone.",
+        "Added \\textbf{25} unit tests in CI from recorded hikes, after a trail across a time zone border had made one climb look an hour too short."
+      ],
+      "problem": "Some hikes had a negative length.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

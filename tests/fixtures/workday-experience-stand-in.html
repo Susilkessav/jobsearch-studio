@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Stand-in for Workday's "My Experience" step, using Workday's id conventions as the open-source Autofill-Jobs filler
+     reads them (workExperience-N--jobTitle, …--startDate-dateSectionMonth-input, education-N--fieldOfStudy in a
+     multiselectInputContainer with a monikerSearchBox, Add buttons labelled "Add Work Experience"). N is a page-wide
+     widget counter, not the entry's position. NOT a copy of Workday's real markup: the real recipe is checked against
+     a saved one employer layout. Matching one employer's saved page: the real checkbox is hidden behind a drawn box, dates are
+     spin buttons that take typed digits only (an invisible input over a visible "MM" display), and the sections appear after the progress bar (?late=1). -->
+<html><head><meta charset="utf-8"><title>My Experience</title></head><body><main>
+<div data-automation-id="applyFlowPage">
+  <ol data-automation-id="progressBar"><li>My Information</li><li data-automation-id="progressBarActiveStep"><label>current step 2 of 4</label><div></div><label>My Experience</label></li><li>Review</li></ol>
+  <h2 data-automation-id="pageHeading">My Experience</h2>
+  <div id="sections" hidden>
+  <div role="group" aria-labelledby="wh"><h3 id="wh">Work Experience</h3><div id="work"></div><button type="button" data-automation-id="Add" aria-label="Add Work Experience">Add</button></div>
+  <div role="group" aria-labelledby="eh"><h3 id="eh">Education</h3><div id="edu"></div><button type="button" data-automation-id="Add" aria-label="Add Education">Add</button></div>
+  <div role="group" aria-labelledby="ch"><h3 id="ch">Certifications</h3><div id="cert"></div><button type="button" data-automation-id="Add" aria-label="Add Certifications">Add</button></div>
+  </div>
+  <div><input type="file" data-automation-id="file-upload-input-ref"></div>
+  <footer><button type="button" data-automation-id="bottom-navigation-next-button">Save and Continue</button></footer>
+</div>
+<script>
+  setTimeout(() => { document.getElementById('sections').hidden = false; }, /late=1/.test(location.search) ? 1500 : 0);
+  // ?blank=1: each section opens with one blank entry already showing (WGU).
+  if (/blank=1/.test(location.search)) setTimeout(() => { addWork(); addEdu(); }, 0);
+  window.pressed = []; document.addEventListener('click', e => { const b = e.target.closest('button, [role=option], input[type=checkbox], [data-automation-id=multiselectInputContainer]'); if (b) window.pressed.push((b.getAttribute('aria-label') || b.innerText || b.type || '').trim()); }, true);
+  let w = 10; // Workday's widget counter: ids jump, entries are found by order
+  const input = (id, label, type = 'text') => `<div data-automation-id="formField-${id.split('--')[1]}"><label for="${id}" id="${id}-label">${label}</label><input type="${type}" id="${id}" data-automation-id="${id.split('--')[1]}"></div>`;
+  const date = (id, label) => `<div data-automation-id="formField-${id.split('--')[1]}"><fieldset><legend>${label}</legend><div role="group" data-automation-id="dateInputWrapper">
+    <span style="position:relative"><span id="${id}-dateSectionMonth-display" data-automation-id="dateSectionMonth-display">MM</span><input role="spinbutton" aria-label="Month" aria-valuetext="MM" id="${id}-dateSectionMonth-input" data-automation-id="dateSectionMonth-input" data-max="2" style="position:absolute;left:0;opacity:0;width:1px;height:1px"></span>/<span style="position:relative"><span id="${id}-dateSectionYear-display" data-automation-id="dateSectionYear-display">YYYY</span><input role="spinbutton" aria-label="Year" aria-valuetext="YYYY" id="${id}-dateSectionYear-input" data-automation-id="dateSectionYear-input" data-max="4" style="position:absolute;left:0;opacity:0;width:1px;height:1px"></span></div></fieldset></div>`;
+  // Spin buttons as on one employer: a value is taken, shown in the "…-display" element and aria-valuenow, the input
+  // is emptied, and the cursor jumps to the next part. Typed digits go to whichever part has the cursor, so digits sent
+  // after the jump land in the year.
+  const showPart = (t, v) => { const d = document.getElementById(t.id.replace(/-input$/, '-display')); d.textContent = v; t.setAttribute('aria-valuenow', v); t.value = '';
+    if (String(v).length >= Number(t.dataset.max)) { const all = [...document.querySelectorAll('[role=spinbutton]')]; all[all.indexOf(t) + 1]?.focus(); } };
+  // As on one employer, a value set directly is refused (?dates=none: typed digits are refused too).
+  const DATES = new URLSearchParams(location.search).get('dates') || 'keys';
+  document.addEventListener('input', ev => { const t = ev.target; if (t.getAttribute?.('role') === 'spinbutton') t.value = ''; }, true);
+  document.addEventListener('keydown', ev => { const t = document.activeElement; if (DATES === 'none' || t?.getAttribute?.('role') !== 'spinbutton' || !/^\d$/.test(ev.key)) return; ev.preventDefault(); t.dataset.typed = ((t.dataset.typed || '') + ev.key).slice(-Number(t.dataset.max)); showPart(t, t.dataset.typed); }, true);
+  function addWork() {
+    w += 7; const p = `workExperience-${w}`, box = document.getElementById('work');
+    box.insertAdjacentHTML('beforeend', `<div data-automation-id="workExperienceSection"><h4>Work Experience ${box.children.length + 1}</h4><button type="button" class="del">Delete</button>
+      ${input(p + '--jobTitle', 'Job Title*')}${input(p + '--companyName', 'Company*')}${input(p + '--location', 'Location')}
+      <div data-automation-id="formField-currentlyWorkHere"><label for="${p}--currentlyWorkHere">I currently work here</label><div><input type="checkbox" id="${p}--currentlyWorkHere" name="currentlyWorkHere" style="position:absolute;opacity:0;width:1px;height:1px"><span class="drawn" style="display:inline-block;width:18px;height:18px;border:1px solid #888"></span></div></div>${date(p + '--startDate', 'From*')}${date(p + '--endDate', 'To*')}
+      <div><label for="${p}--roleDescription">Role Description</label><textarea id="${p}--roleDescription" data-automation-id="roleDescription"></textarea></div></div>`);
+    document.querySelector('[aria-label="Add Work Experience"]').textContent = 'Add Another';
+  }
+  // ?cisco=1: one employer's degree list and no Field of Study.
+  const CISCO = /cisco=1/.test(location.search);
+  const CISCO_DEGREES = ['Bachelor of Business Administration', 'Doctor of Engineering', 'High School Diploma', 'Master of Science', "Bachelor's equivalent (international or other)", "Master's equivalent (international or other)", 'Bachelor of Science', 'Associate of Science'];
+  const STUDY = ['Computer Engineering', 'Mathematics and Physics', 'Data Science', 'Data Analytics'];
+  function addEdu() {
+    w += 7; const p = `education-${w}`, box = document.getElementById('edu');
+    box.insertAdjacentHTML('beforeend', `<div data-automation-id="educationSection"><h4>Education ${box.children.length + 1}</h4><button type="button" class="del">Delete</button>
+      ${input(p + '--schoolName', 'School or University*')}
+      <div data-automation-id="formField-degree"><label for="${p}--degree">Degree*</label><button type="button" aria-haspopup="listbox" id="${p}--degree" data-automation-id="degree">Select One</button><ul role="listbox" hidden>${CISCO ? CISCO_DEGREES.map(d => `<li role="option">${d}</li>`).join('') : `<li role="option">Bachelor's Degree</li><li role="option">Master's Degree</li>`}</ul></div>
+      ${CISCO ? '' : `<div data-automation-id="formField-fieldOfStudy"><label for="${p}--fieldOfStudy">Field of Study</label><div data-automation-id="multiselectInputContainer"><input id="${p}--fieldOfStudy" data-automation-id="monikerSearchBox"></div><div class="results" hidden></div></div>`}
+      ${input(p + '--gradeAverage', 'Overall Result (GPA)')}${date(p + '--firstYearAttended', 'From')}${date(p + '--lastYearAttended', 'To (Actual or Expected)')}</div>`);
+    document.querySelector('[aria-label="Add Education"]').textContent = 'Add Another';
+  }
+  document.addEventListener('click', ev => {
+    const del = ev.target.closest('button.del'); if (del) { del.closest('[data-automation-id$=Section]').remove(); return; }
+    const add = ev.target.closest('[data-automation-id=Add]');
+    if (add) { const g = add.getAttribute('aria-label'); if (g === 'Add Work Experience') addWork(); else if (g === 'Add Education') addEdu(); else document.getElementById('cert').insertAdjacentHTML('beforeend', '<p>cert</p>'); }
+    const deg = ev.target.closest('[data-automation-id=degree]'); if (deg) deg.nextElementSibling.hidden = false;
+    const opt = ev.target.closest('[role=option]'); if (opt) { const b = opt.parentElement.previousElementSibling; b.textContent = opt.textContent; opt.parentElement.hidden = true; }
+    const row = ev.target.closest('.results [aria-label]');
+    if (row) { const field = row.closest('[data-automation-id=formField-fieldOfStudy]'); field.querySelector('input').value = row.getAttribute('aria-label'); field.querySelector('.results').hidden = true; }
+  });
+  // Workday's search: results appear after Enter, as virtualized rows named by aria-label.
+  document.addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter' || ev.target.dataset.automationId !== 'monikerSearchBox') return;
+    const q = ev.target.value.toLowerCase(), res = ev.target.closest('[data-automation-id=formField-fieldOfStudy]').querySelector('.results');
+    setTimeout(() => { res.innerHTML = `<div class="ReactVirtualized__Grid__innerScrollContainer">${STUDY.filter(s => s.toLowerCase().includes(q.split(' ')[0])).map(s => `<div aria-label="${s}"><div>${s}</div></div>`).join('')}</div>`; res.hidden = false; }, 150);
+  });
+</script></main></body></html>

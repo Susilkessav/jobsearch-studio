@@ -1,0 +1,43 @@
+{
+  "_readme": "Made-up. One fixed summary per role family; placed only once approved is true.",
+  "data_engineer": {
+    "approved": false,
+    "text": "Sample data engineer who builds and tests small, well-documented systems."
+  },
+  "data_analyst": {
+    "approved": false,
+    "text": "Sample data analyst who builds and tests small, well-documented systems."
+  },
+  "market_analyst": {
+    "approved": false,
+    "text": "Sample market analyst who builds and tests small, well-documented systems."
+  },
+  "data_scientist": {
+    "approved": false,
+    "text": "Sample data scientist who builds and tests small, well-documented systems."
+  },
+  "ml_engineer": {
+    "approved": false,
+    "text": "Sample ml engineer who builds and tests small, well-documented systems."
+  },
+  "mlops": {
+    "approved": false,
+    "text": "Sample mlops who builds and tests small, well-documented systems."
+  },
+  "ai_engineer": {
+    "approved": false,
+    "text": "Sample ai engineer who builds and tests small, well-documented systems."
+  },
+  "fde": {
+    "approved": false,
+    "text": "Sample fde who builds and tests small, well-documented systems."
+  },
+  "software_engineer": {
+    "approved": false,
+    "text": "Sample software engineer who builds and tests small, well-documented systems."
+  },
+  "full_stack": {
+    "approved": false,
+    "text": "Sample full stack who builds and tests small, well-documented systems."
+  }
+}

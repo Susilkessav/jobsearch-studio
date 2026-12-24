@@ -1,0 +1,68 @@
+{
+  "name": "jobsearch-studio",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "0.1.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "dev": "node_modules/node/bin/node --import tsx ops/up.ts",
+    "build": "npm run typecheck && vite build --config apps/web/vite.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node_modules/node/bin/node ops/test.mjs",
+    "start": "npm run up",
+    "backup": "node_modules/node/bin/node --import tsx ops/backup.ts",
+    "restore": "node_modules/node/bin/node --import tsx ops/restore.ts",
+    "doctor": "node_modules/node/bin/node --import tsx ops/doctor.ts",
+    "up": "node_modules/node/bin/node --watch-path=apps/server/src --watch-path=packages/contracts/src --watch-preserve-output --import tsx ops/up.ts",
+    "import-ledger": "node_modules/node/bin/node --import tsx ops/import-ledger.ts",
+    "pilot-report": "node_modules/node/bin/node --import tsx ops/pilot-report.ts",
+    "record-fixture": "node_modules/node/bin/node --import tsx ops/record-fixture.ts",
+    "seed-answers": "node_modules/node/bin/node --import tsx ops/seed-answers.ts",
+    "service": "node_modules/node/bin/node --import tsx ops/service.ts",
+    "pages": "node_modules/node/bin/node --import tsx ops/pages.ts",
+    "check": "npm run build && node ops/test.mjs tests/integration/whole-dashboard.test.ts",
+    "golden": "node_modules/node/bin/node --import tsx ops/golden.ts",
+    "form-samples": "node_modules/node/bin/node --import tsx ops/form-samples.ts",
+    "sponsors": "node_modules/node/bin/node --import tsx ops/sponsors.ts",
+    "sample": "node --input-type=module -e \"import(process.cwd()+'/ops/sample-kb.mjs').then(m=>console.log(m.installSample()?'The sample person is in resume/kb.':'resume/kb already has facts, so nothing was changed.'))\"",
+    "kb": "node resume/kb/build.js",
+    "kb:mine": "node resume/kb/mine.js",
+    "kb:interview": "node resume/kb/interview.js",
+    "retriage": "node_modules/node/bin/node --import tsx ops/retriage.ts",
+    "fill-coverage": "node_modules/node/bin/node --import tsx ops/fill-coverage.ts"
+  },
+  "dependencies": {
+    "@codemirror/language": "6.13.1",
+    "@codemirror/legacy-modes": "6.5.5",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.15",
+    "@fastify/static": "11.0.0",
+    "@lezer/highlight": "1.2.5",
+    "better-sqlite3": "13.0.3",
+    "codemirror": "6.0.2",
+    "fastify": "5.12.10",
+    "he": "1.2.0",
+    "pdfjs-dist": "4.10.38",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "undici": "7.30.5"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "7.6.13",
+    "@types/he": "1.2.3",
+    "@types/node": "24.10.0",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "node": "24.21.0",
+    "playwright": "^1.56.1",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "vite": "8.3.7"
+  }
+}

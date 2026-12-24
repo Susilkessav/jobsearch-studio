@@ -1,0 +1,117 @@
+{
+  "kind": "project",
+  "entry": {
+    "name": "TableCall",
+    "subject": [
+      "voice",
+      "call",
+      "scheduling",
+      "restaurant"
+    ],
+    "repo": "https://github.com/janedoe/TableCall",
+    "dates": "Mar 2026",
+    "live": "https://example.com/tablecall",
+    "descriptor": "Phone Agent for Restaurant Bookings",
+    "status": "ready"
+  },
+  "items": [
+    {
+      "id": "tablecall.agent",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Launched a phone agent on Next.js and OpenAI that books a restaurant table in one call, so the host can stay with guests at busy hours.",
+      "why": "The host cannot be in two places.",
+      "numbers": [],
+      "skills": [
+        "openai",
+        "llm",
+        "typescript",
+        "next.js",
+        "agents",
+        "websockets",
+        "prompt engineering"
+      ],
+      "hook": [
+        "in one call"
+      ],
+      "approved_lines": [
+        "Launched a phone agent on Next.js and OpenAI that books a restaurant table in one call, so the host can stay with guests at busy hours."
+      ],
+      "problem": "Calls went unanswered at dinner time.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "tablecall.calendar",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Joined the booking calendar through OAuth and a REST API with a hold on each table, so no two callers are promised the same seats.",
+      "why": "The calendar was read and then written later.",
+      "numbers": [],
+      "skills": [
+        "oauth",
+        "rest api",
+        "typescript",
+        "next.js",
+        "data integration",
+        "debugging"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Joined the booking calendar through OAuth and a REST API with a hold on each table, so no two callers are promised the same seats."
+      ],
+      "problem": "Two callers could get one table.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "tablecall.pause",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Lengthened the pause before a reply from 0.3s to 0.9s after listening to test calls, so a caller has the time to think about a date.",
+      "why": "People pause when they check a date.",
+      "numbers": [
+        {
+          "value": "0.3s",
+          "of": "first pause"
+        },
+        {
+          "value": "0.9s",
+          "of": "chosen pause"
+        }
+      ],
+      "skills": [
+        "typescript",
+        "debugging",
+        "openai"
+      ],
+      "hook": [
+        "time to think about a date"
+      ],
+      "approved_lines": [
+        "Lengthened the pause before a reply from 0.3s to \\textbf{0.9s} after listening to test calls, so a caller has the time to think about a date."
+      ],
+      "problem": "The agent spoke while callers were thinking.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "tablecall.floor-plan",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Drew a React and TypeScript floor plan that fills in as the call goes on, so the host can fix a wrong table before the caller hangs up.",
+      "why": "A wrong table is easy to fix during the call.",
+      "numbers": [],
+      "skills": [
+        "full stack",
+        "react",
+        "typescript",
+        "html/css",
+        "next.js"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Drew a React and TypeScript floor plan that fills in as the call goes on, so the host can fix a wrong table before the caller hangs up."
+      ],
+      "problem": "The host saw a booking only after the call.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

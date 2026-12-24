@@ -1,0 +1,91 @@
+{
+  "kind": "project",
+  "entry": {
+    "name": "Kiln Lab",
+    "subject": [
+      "ceramics",
+      "manufacturing",
+      "kiln",
+      "process",
+      "sensor"
+    ],
+    "repo": "https://github.com/janedoe/kiln-lab",
+    "dates": "Nov 2025",
+    "status": "ready"
+  },
+  "items": [
+    {
+      "id": "kilnlab.forecast",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Predicted the end of a firing from 3 kiln readings with time series models in Python.",
+      "why": "Fuel is the largest cost.",
+      "numbers": [
+        {
+          "value": "3",
+          "of": "kiln readings"
+        }
+      ],
+      "skills": [
+        "python",
+        "pandas",
+        "numpy",
+        "time series",
+        "machine learning",
+        "feature engineering",
+        "data analysis"
+      ],
+      "hook": [],
+      "approved_lines": [],
+      "problem": "Firings ended too early or too late.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "kilnlab.align",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Lined up kiln, room and glaze readings in pandas on rows of 10 seconds, so a cracked pot can be matched to the minute it had cooled.",
+      "why": "A crack could not be matched to a cause.",
+      "numbers": [
+        {
+          "value": "10",
+          "of": "seconds between rows"
+        }
+      ],
+      "skills": [
+        "python",
+        "pandas",
+        "time series",
+        "feature engineering",
+        "data analysis",
+        "data quality"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Lined up kiln, room and glaze readings in pandas on rows of \\textbf{10} seconds, so a cracked pot can be matched to the minute it had cooled."
+      ],
+      "problem": "Each logger had its own clock.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "kilnlab.cooling",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Estimated how heat soaks through clay in Python by fitting cooling curves, so a potter can shorten a firing without opening the kiln.",
+      "why": "Opening a kiln early breaks the pots.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "numpy",
+        "data analysis",
+        "machine learning"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Estimated how heat soaks through clay in Python by fitting cooling curves, so a potter can shorten a firing without opening the kiln."
+      ],
+      "problem": "Firing times came from old habit.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

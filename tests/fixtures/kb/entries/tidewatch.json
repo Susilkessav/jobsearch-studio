@@ -1,0 +1,165 @@
+{
+  "kind": "project",
+  "entry": {
+    "name": "Tidewatch",
+    "subject": [
+      "flood",
+      "river",
+      "weather",
+      "water",
+      "gauge"
+    ],
+    "repo": "https://github.com/janedoe/Tidewatch",
+    "dates": "May 2026",
+    "demo": "https://example.com/tidewatch-demo",
+    "descriptor": "Live Flood Alert Service",
+    "status": "ready"
+  },
+  "items": [
+    {
+      "id": "tidewatch.services",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Split a flood alert system into 4 streaming Python services on Kafka and a FastAPI dashboard, so the LLM can fail and alerts still go out.",
+      "why": "A plain alert now beats a well written one later.",
+      "numbers": [
+        {
+          "value": "4",
+          "of": "services"
+        }
+      ],
+      "skills": [
+        "kafka",
+        "streaming",
+        "llm",
+        "python",
+        "dashboards",
+        "microservices",
+        "docker",
+        "distributed systems",
+        "fastapi",
+        "websockets"
+      ],
+      "hook": [
+        "alerts still go out"
+      ],
+      "approved_lines": [
+        "Split a flood alert system into \\textbf{4} streaming Python services on Kafka and a FastAPI dashboard, so the LLM can fail and alerts still go out."
+      ],
+      "problem": "One slow part held up every alert.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "tidewatch.levels",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Streamed river levels to a FastAPI dashboard over WebSockets within 2s of a reading, so a town watches the water and not a loading icon.",
+      "why": "Water can rise a foot in minutes.",
+      "numbers": [
+        {
+          "value": "2s",
+          "of": "after a reading"
+        }
+      ],
+      "skills": [
+        "websockets",
+        "fastapi",
+        "streaming",
+        "python",
+        "dashboards",
+        "rest api"
+      ],
+      "hook": [
+        "not a loading icon"
+      ],
+      "approved_lines": [
+        "Streamed river levels to a FastAPI dashboard over WebSockets within \\textbf{2s} of a reading, so a town watches the water and not a loading icon."
+      ],
+      "problem": "The page had to be refreshed by hand.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "tidewatch.offsets",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Saved each Kafka offset only once its alert was stored, so a restart in the middle of a storm repeats a warning instead of losing it.",
+      "why": "A repeated warning does no harm.",
+      "numbers": [],
+      "skills": [
+        "kafka",
+        "streaming",
+        "python",
+        "distributed systems",
+        "data pipeline"
+      ],
+      "hook": [
+        "repeats a warning instead of losing it"
+      ],
+      "approved_lines": [
+        "Saved each Kafka offset only once its alert was stored, so a restart in the middle of a storm repeats a warning instead of losing it."
+      ],
+      "problem": "A restart could drop an alert.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "tidewatch.gauges",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Used an LLM to map 6 river gauges with different units onto one Kafka topic in Python, so a sudden rise shows up as a single curve.",
+      "why": "A rise looked like an error.",
+      "numbers": [
+        {
+          "value": "6",
+          "of": "river gauges"
+        }
+      ],
+      "skills": [
+        "llm",
+        "python",
+        "kafka",
+        "streaming",
+        "rest api",
+        "data pipeline",
+        "docker"
+      ],
+      "hook": [
+        "a single curve"
+      ],
+      "approved_lines": [
+        "Used an LLM to map \\textbf{6} river gauges with different units onto one Kafka topic in Python, so a sudden rise shows up as a single curve."
+      ],
+      "problem": "Each gauge had its own units.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "tidewatch.deploy",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Shipped all 4 services to AWS with Docker and GitHub Actions, adding monitoring that sends a message when a river gauge goes quiet.",
+      "why": "Silence is a fault, not good news.",
+      "numbers": [
+        {
+          "value": "4",
+          "of": "services"
+        }
+      ],
+      "skills": [
+        "observability",
+        "docker",
+        "aws",
+        "ci/cd",
+        "git",
+        "python",
+        "monitoring"
+      ],
+      "hook": [
+        "goes quiet"
+      ],
+      "approved_lines": [
+        "Shipped all \\textbf{4} services to AWS with Docker and GitHub Actions, adding monitoring that sends a message when a river gauge goes quiet."
+      ],
+      "problem": "A quiet gauge looked like calm water.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

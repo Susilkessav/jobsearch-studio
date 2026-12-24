@@ -1,0 +1,218 @@
+{
+  "kind": "project",
+  "entry": {
+    "name": "LedgerLift",
+    "subject": [
+      "legacy",
+      "automation",
+      "agent",
+      "workflow",
+      "browser"
+    ],
+    "repo": "https://github.com/janedoe/LedgerLift",
+    "dates": "Aug 2026",
+    "demo": "https://example.com/ledgerlift-demo",
+    "descriptor": "Agent for Old Invoice Portals",
+    "status": "ready"
+  },
+  "items": [
+    {
+      "id": "ledgerlift.route-finder",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Taught a Claude agent to find its way through an old invoice portal, then saved the route so the next run needs Python and no model.",
+      "why": "Paying for a model on every run made no sense.",
+      "numbers": [
+        {
+          "value": "0",
+          "of": "model calls on a saved route"
+        }
+      ],
+      "skills": [
+        "python",
+        "claude",
+        "llm",
+        "agents",
+        "playwright",
+        "rest api"
+      ],
+      "hook": [
+        "saved the route"
+      ],
+      "approved_lines": [
+        "Taught a Claude agent to find its way through an old invoice portal, then saved the route so the next run needs Python and no model."
+      ],
+      "problem": "The portal has no API.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "ledgerlift.ledger",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Let 2 workers share one SQLite ledger by taking a write lock before each invoice, so the same bill is never entered by both of them.",
+      "why": "Each worker kept its own list.",
+      "numbers": [
+        {
+          "value": "2",
+          "of": "workers"
+        }
+      ],
+      "skills": [
+        "python",
+        "rdbms",
+        "distributed systems"
+      ],
+      "hook": [
+        "never entered by both"
+      ],
+      "approved_lines": [
+        "Let \\textbf{2} workers share one SQLite ledger by taking a write lock before each invoice, so the same bill is never entered by both of them."
+      ],
+      "problem": "Two workers entered the same bill.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "ledgerlift.no-double-pay",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Stopped double entries after a dropped connection by searching the portal for the invoice number first and keeping the entry found there.",
+      "why": "Paying twice is worse than paying late.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "distributed systems",
+        "debugging",
+        "end-to-end testing"
+      ],
+      "hook": [
+        "Stopped double entries"
+      ],
+      "approved_lines": [
+        "Stopped double entries after a dropped connection by searching the portal for the invoice number first and keeping the entry found there."
+      ],
+      "problem": "A dropped connection hid whether a payment went in.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "ledgerlift.route-score",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Rated each saved route on its last 50 runs and retired any that kept failing, so a portal redesign is noticed before the month closes.",
+      "why": "Portals change without warning.",
+      "numbers": [
+        {
+          "value": "50",
+          "of": "last runs of a route"
+        }
+      ],
+      "skills": [
+        "python",
+        "llm evaluation",
+        "evaluation",
+        "data analysis"
+      ],
+      "hook": [
+        "portal redesign is noticed"
+      ],
+      "approved_lines": [
+        "Rated each saved route on its last \\textbf{50} runs and retired any that kept failing, so a portal redesign is noticed before the month closes."
+      ],
+      "problem": "Old routes failed without anyone noticing.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "ledgerlift.replays",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Replayed 75 saved portal pages in pytest on each commit, so CI catches a broken route without logging in or paying for an LLM call.",
+      "why": "A test must never pay a bill.",
+      "numbers": [
+        {
+          "value": "75",
+          "of": "saved portal pages"
+        }
+      ],
+      "skills": [
+        "python",
+        "pytest",
+        "unit testing",
+        "integration testing",
+        "test automation",
+        "llm",
+        "ci/cd",
+        "playwright"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Replayed \\textbf{75} saved portal pages in pytest on each commit, so CI catches a broken route without logging in or paying for an LLM call."
+      ],
+      "problem": "Testing on the live portal was slow and risky.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "ledgerlift.limits",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Held every invoice above a set limit for a person to read, with guardrails that stop the agent if the total on the page has changed.",
+      "why": "A person has to answer for large payments.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "guardrails",
+        "agents",
+        "llm"
+      ],
+      "hook": [
+        "total on the page has changed"
+      ],
+      "approved_lines": [
+        "Held every invoice above a set limit for a person to read, with guardrails that stop the agent if the total on the page has changed."
+      ],
+      "problem": "An agent could pay a wrong total.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "ledgerlift.pause",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Added a pause button that gives the Playwright browser to a person, after which the agent reads the page again and drops its old plan.",
+      "why": "The page is often different after a person used it.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "agents",
+        "playwright"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Added a pause button that gives the Playwright browser to a person, after which the agent reads the page again and drops its old plan."
+      ],
+      "problem": "Taking over broke the run.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "ledgerlift.tools",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Offered 4 small tools through a REST API with strict inputs, so an agent that sends a bad date gets a clear message and no half entry.",
+      "why": "Cleaning up a half entry takes longer than typing it.",
+      "numbers": [
+        {
+          "value": "4",
+          "of": "small tools"
+        }
+      ],
+      "skills": [
+        "python",
+        "agents",
+        "rest api"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Offered \\textbf{4} small tools through a REST API with strict inputs, so an agent that sends a bad date gets a clear message and no half entry."
+      ],
+      "problem": "Bad inputs left half entries.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

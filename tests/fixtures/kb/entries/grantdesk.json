@@ -1,0 +1,111 @@
+{
+  "kind": "project",
+  "entry": {
+    "name": "Grant Desk",
+    "subject": [
+      "grant",
+      "nonprofit",
+      "charity",
+      "funding",
+      "donor"
+    ],
+    "repo": "https://github.com/janedoe/grant-desk",
+    "dates": "Nov 2026",
+    "descriptor": "Local Grant Application Workspace",
+    "status": "ready"
+  },
+  "items": [
+    {
+      "id": "grantdesk.sums",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Matched each sum an LLM writes in a grant letter to the budget file in TypeScript, so a charity never promises money it does not have.",
+      "why": "A wrong sum ends an application.",
+      "numbers": [],
+      "skills": [
+        "typescript",
+        "node.js",
+        "llm",
+        "guardrails",
+        "prompt engineering"
+      ],
+      "hook": [
+        "never promises money"
+      ],
+      "approved_lines": [
+        "Matched each sum an LLM writes in a grant letter to the budget file in TypeScript, so a charity never promises money it does not have."
+      ],
+      "problem": "Drafts had sums from nowhere.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "grantdesk.gateway",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Sent LLM requests through a Node.js gateway with caching and a log of each one, so asking the same thing again costs a charity nothing.",
+      "why": "Charities count every dollar.",
+      "numbers": [],
+      "skills": [
+        "observability",
+        "caching",
+        "typescript",
+        "node.js",
+        "llm",
+        "llm observability",
+        "monitoring",
+        "rest api"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Sent LLM requests through a Node.js gateway with caching and a log of each one, so asking the same thing again costs a charity nothing."
+      ],
+      "problem": "The same question was paid for many times.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "grantdesk.drafts",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Recorded each form page in SQLite before it was sent, so a crash on the last page brings back a full draft and not an empty application.",
+      "why": "Grant sites sign people out.",
+      "numbers": [],
+      "skills": [
+        "typescript",
+        "sql",
+        "rdbms",
+        "node.js",
+        "debugging"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Recorded each form page in SQLite before it was sent, so a crash on the last page brings back a full draft and not an empty application."
+      ],
+      "problem": "A crash lost an evening of writing.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "grantdesk.form",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Opened the React form in Playwright at large text sizes, which found a Save button that had slid off the screen for readers who need them.",
+      "why": "Nobody on the team used large text.",
+      "numbers": [],
+      "skills": [
+        "full stack",
+        "react",
+        "typescript",
+        "node.js",
+        "integration testing",
+        "caching",
+        "playwright",
+        "end-to-end testing"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Opened the React form in Playwright at large text sizes, which found a Save button that had slid off the screen for readers who need them."
+      ],
+      "problem": "Some readers could not save.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

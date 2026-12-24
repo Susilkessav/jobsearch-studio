@@ -1,0 +1,92 @@
+{
+  "_readme": "A made-up person. Nothing here is real.",
+  "name": {
+    "first": "Jane",
+    "last": "Doe",
+    "full": "Jane Doe",
+    "preferred": "Jane"
+  },
+  "contact": {
+    "email": "jane.doe@example.com",
+    "phone": "+1 555-010-0100"
+  },
+  "location": {
+    "city": "Columbus",
+    "state": "Ohio",
+    "stateCode": "OH",
+    "country": "United States",
+    "display": "Columbus, OH",
+    "street": "1 Example Street",
+    "postalCode": "43004"
+  },
+  "links": {
+    "linkedin": "https://linkedin.com/in/janedoe",
+    "github": "https://github.com/janedoe",
+    "website": "https://janedoe.github.io/"
+  },
+  "education": {
+    "latest": {
+      "school": "Example State University",
+      "degree": "Master of Science",
+      "degreeLevel": "Master's",
+      "major": "Data Analytics and Policy",
+      "location": "Columbus, OH",
+      "start": "August 2023",
+      "end": "May 2025",
+      "graduationYear": "2025",
+      "graduationMonth": "May",
+      "completed": true,
+      "gpa": "3.4",
+      "disciplineNearest": [
+        "Data Science",
+        "Computer Science",
+        "Engineering",
+        "Information Systems",
+        "Statistics"
+      ]
+    },
+    "previous": {
+      "school": "Example Institute of Technology",
+      "degree": "Bachelor of Applied Science",
+      "degreeLevel": "Bachelor's",
+      "major": "Mathematics and Physics",
+      "location": "Dayton, OH",
+      "start": "August 2018",
+      "end": "May 2022",
+      "graduationYear": "2022",
+      "gpa": "3.1"
+    }
+  },
+  "workAuthorization": {
+    "sensitive": true,
+    "authorizedNow": "Yes",
+    "sponsorshipNowOrFuture": "Yes",
+    "status": "made-up status"
+  },
+  "experience": {
+    "currentlyEmployed": "No",
+    "yearsProfessional": "2",
+    "lastEmployer": "Copperfern",
+    "lastTitle": "Data Platform Intern",
+    "whyLeft": "The internship ended."
+  },
+  "preferences": {
+    "sensitive": true,
+    "willingToRelocate": "Yes",
+    "startDate": "Immediately",
+    "salaryExpectation": "90000",
+    "remotePreference": "Open to remote, hybrid or on site",
+    "howHeard": "LinkedIn",
+    "locationPreference": "Anywhere in the US (open to relocating)"
+  },
+  "eeo": {
+    "sensitive": true,
+    "gender": "Decline to answer",
+    "pronouns": null,
+    "race": "Decline to answer",
+    "hispanicLatino": "Decline to answer",
+    "veteran": "Decline to answer",
+    "disability": "Decline to answer",
+    "note": "made up"
+  }
+}

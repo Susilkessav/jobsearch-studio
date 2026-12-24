@@ -1,0 +1,222 @@
+{
+  "kind": "project",
+  "entry": {
+    "name": "Shelfwise",
+    "subject": [
+      "review",
+      "rating",
+      "ecommerce",
+      "library",
+      "retail"
+    ],
+    "repo": "https://github.com/janedoe/shelfwise",
+    "dates": "Feb 2025",
+    "descriptor": "Reader Review Analysis and Release Pipeline",
+    "status": "ready"
+  },
+  "items": [
+    {
+      "id": "shelfwise.setups",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Tried 4 RAG setups on questions librarians had already answered, picking the one that was right most often over the one that read best.",
+      "why": "Librarians had the right answers on file.",
+      "numbers": [
+        {
+          "value": "4",
+          "of": "RAG setups"
+        }
+      ],
+      "skills": [
+        "python",
+        "rag",
+        "llm",
+        "llm evaluation",
+        "evaluation",
+        "llm observability",
+        "langchain"
+      ],
+      "hook": [
+        "right most often"
+      ],
+      "approved_lines": [
+        "Tried \\textbf{4} RAG setups on questions librarians had already answered, picking the one that was right most often over the one that read best."
+      ],
+      "problem": "The best sounding setup was often wrong.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "shelfwise.quotes",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Linked Claude to 20,000+ reader reviews with embeddings and a vector database, so each suggestion quotes the reader who made it.",
+      "why": "Readers trust other readers.",
+      "numbers": [
+        {
+          "value": "20,000+",
+          "of": "reader reviews"
+        }
+      ],
+      "skills": [
+        "python",
+        "rag",
+        "claude",
+        "llm",
+        "embeddings",
+        "vector database",
+        "langchain",
+        "rest api"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Linked Claude to \\textbf{20,000+} reader reviews with embeddings and a vector database, so each suggestion quotes the reader who made it."
+      ],
+      "problem": "Suggestions gave no reason.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "shelfwise.loans",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Plotted 12 months of loans in a Streamlit dashboard, which showed that long waits and not poor reviews kept good books on the shelf.",
+      "why": "The library was about to buy more titles.",
+      "numbers": [
+        {
+          "value": "12",
+          "of": "months of loans"
+        }
+      ],
+      "skills": [
+        "python",
+        "dashboards",
+        "streamlit",
+        "data visualization",
+        "data analysis",
+        "pandas"
+      ],
+      "hook": [
+        "long waits and not poor reviews"
+      ],
+      "approved_lines": [
+        "Plotted \\textbf{12} months of loans in a Streamlit dashboard, which showed that long waits and not poor reviews kept good books on the shelf."
+      ],
+      "problem": "Good books were rarely borrowed.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "shelfwise.forecast",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Predicted weekly loans with 2 time series models in Python and tested both on months left out, so a holiday rush fooled neither one.",
+      "why": "Loans jump at holidays.",
+      "numbers": [
+        {
+          "value": "2",
+          "of": "time series models"
+        }
+      ],
+      "skills": [
+        "python",
+        "time series",
+        "machine learning",
+        "pandas",
+        "data analysis",
+        "feature engineering"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Predicted weekly loans with \\textbf{2} time series models in Python and tested both on months left out, so a holiday rush fooled neither one."
+      ],
+      "problem": "Staff rosters were a guess.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "shelfwise.split",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Separated reviews 70/15/15 by reader in scikit-learn once the same readers turned up in every set, so scores come from new readers.",
+      "why": "A few readers wrote most reviews.",
+      "numbers": [
+        {
+          "value": "70/15/15",
+          "of": "train, validation and test"
+        }
+      ],
+      "skills": [
+        "python",
+        "machine learning",
+        "scikit-learn",
+        "pandas",
+        "data analysis",
+        "feature engineering",
+        "nlp"
+      ],
+      "hook": [
+        "same readers turned up"
+      ],
+      "approved_lines": [
+        "Separated reviews \\textbf{70/15/15} by reader in scikit-learn once the same readers turned up in every set, so scores come from new readers."
+      ],
+      "problem": "Scores were too good to be true.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "shelfwise.dags",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Chained 2 Airflow DAGs with MLflow to retrain and compare models each month, so a weaker model is never released by accident.",
+      "why": "It was worse twice in a row.",
+      "numbers": [
+        {
+          "value": "2",
+          "of": "Airflow DAGs"
+        }
+      ],
+      "skills": [
+        "airflow",
+        "mlops",
+        "python",
+        "ci/cd",
+        "docker",
+        "data pipeline",
+        "mlflow",
+        "monitoring"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Chained \\textbf{2} Airflow DAGs with MLflow to retrain and compare models each month, so a weaker model is never released by accident."
+      ],
+      "problem": "A newer model was assumed to be better.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "shelfwise.jobs",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Loaded loan records into BigQuery with 3 PySpark jobs, so a branch manager can ask in SQL which titles to order before the summer.",
+      "why": "Exports took a week.",
+      "numbers": [
+        {
+          "value": "3",
+          "of": "PySpark jobs"
+        }
+      ],
+      "skills": [
+        "spark",
+        "python",
+        "sql",
+        "etl",
+        "data pipeline",
+        "data warehouse",
+        "bigquery",
+        "gcp"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Loaded loan records into BigQuery with \\textbf{3} PySpark jobs, so a branch manager can ask in SQL which titles to order before the summer."
+      ],
+      "problem": "Each question needed a new export.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

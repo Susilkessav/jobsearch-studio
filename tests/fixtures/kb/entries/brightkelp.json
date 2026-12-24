@@ -1,0 +1,159 @@
+{
+  "kind": "role",
+  "entry": {
+    "employer": "Brightkelp Tech",
+    "title": "Machine Learning Intern",
+    "dates": "Jun 2020 -- Dec 2020",
+    "location": "Portland, ME"
+  },
+  "items": [
+    {
+      "id": "brightkelp.model-release",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Scheduled model updates with S3, Lambda and SageMaker, replacing a checklist that took an engineer 5+ hours before every boat trip.",
+      "why": "A missed step meant a boat left with an old model.",
+      "numbers": [
+        {
+          "value": "5+",
+          "of": "hours before each boat trip"
+        }
+      ],
+      "skills": [
+        "aws",
+        "s3",
+        "lambda",
+        "sagemaker",
+        "mlops",
+        "python",
+        "model serving"
+      ],
+      "hook": [
+        "before every boat trip"
+      ],
+      "approved_lines": [
+        "Scheduled model updates with S3, Lambda and SageMaker, replacing a checklist that took an engineer \\textbf{5+} hours before every boat trip."
+      ],
+      "problem": "Each update was done by hand from a checklist.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "brightkelp.photos",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Trained a TensorFlow network to spot kelp disease in murky underwater photos, holding 91% precision on farms it had never been shown.",
+      "why": "Murky water hides the first signs.",
+      "numbers": [
+        {
+          "value": "91%",
+          "of": "precision"
+        },
+        {
+          "value": "3",
+          "of": "kelp diseases"
+        }
+      ],
+      "skills": [
+        "python",
+        "tensorflow",
+        "computer vision",
+        "deep learning",
+        "machine learning"
+      ],
+      "hook": [
+        "murky underwater photos"
+      ],
+      "approved_lines": [
+        "Trained a TensorFlow network to spot kelp disease in murky underwater photos, holding \\textbf{91\\%} precision on farms it had never been shown."
+      ],
+      "problem": "Divers judged sick kelp by eye.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "brightkelp.tablet",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Converted the kelp model to ONNX so it runs on the tablet of a boat, making it 55% smaller while precision held on the same farm photos.",
+      "why": "There is no signal at the farms.",
+      "numbers": [
+        {
+          "value": "55%",
+          "of": "model size"
+        },
+        {
+          "value": "91%",
+          "of": "precision"
+        }
+      ],
+      "skills": [
+        "onnx",
+        "python",
+        "deep learning",
+        "machine learning",
+        "model serving"
+      ],
+      "hook": [
+        "tablet of a boat"
+      ],
+      "approved_lines": [
+        "Converted the kelp model to ONNX so it runs on the tablet of a boat, making it \\textbf{55\\%} smaller while precision held on the same farm photos."
+      ],
+      "problem": "The model was too large for the tablet.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "brightkelp.predictions",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Served kelp predictions from a FastAPI container in under 200ms P95 in testing, so a diver has the answer before leaving the water.",
+      "why": "A second dive costs a day.",
+      "numbers": [
+        {
+          "value": "200ms",
+          "of": "P95 latency in testing"
+        }
+      ],
+      "skills": [
+        "flask",
+        "fastapi",
+        "docker",
+        "python",
+        "model serving",
+        "rest api"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Served kelp predictions from a FastAPI container in under \\textbf{200ms} P95 in testing, so a diver has the answer before leaving the water."
+      ],
+      "problem": "Divers waited for an email with the result.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "brightkelp.checks",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Set up GitHub Actions with pytest and 4 release checks, so a model that misses the test photos never gets to a tablet on the pilot boats.",
+      "why": "Nobody compared it with the last one.",
+      "numbers": [
+        {
+          "value": "4",
+          "of": "release checks"
+        }
+      ],
+      "skills": [
+        "ci/cd",
+        "git",
+        "docker",
+        "python",
+        "pytest",
+        "unit testing"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Set up GitHub Actions with pytest and \\textbf{4} release checks, so a model that misses the test photos never gets to a tablet on the pilot boats."
+      ],
+      "problem": "A weak model once went out to a boat.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

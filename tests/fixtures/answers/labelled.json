@@ -1,0 +1,30 @@
+{
+  "_readme": "Made-up forms for fillReplay, with what each field must hold. value: null means it must be left for the person. A field with no label is reported as unlabelled and never counts as right.",
+  "approvals": [["Will you now or in the future require sponsorship?", "Yes"], ["Gender", "Male"], ["Race", "Asian"], ["Can you work from our office 3 days a week?", "Yes"], ["Are you authorized to work in the U.S. without company sponsorship?", "Yes"], ["Are you legally authorized to work in the United States?", "Yes"]],
+  "saved": [["Do you live within commuting distance of our Austin office?", "Yes"], ["Today's date", "11/01/2026"]],
+  "forms": [
+    {"company": "Northwind", "fields": [
+      {"id": "n1", "label": "First name", "value": "Alex"},
+      {"id": "n2", "label": "Email", "value": "alex@example.com"},
+      {"id": "n3", "label": "Are you legally authorized to work in the US?", "options": ["Yes", "No"], "value": "Yes"},
+      {"id": "n4", "label": "Are you authorized to work in the U.S. without company sponsorship?", "options": ["Yes", "No"], "value": null},
+      {"id": "n5", "label": "Will you now, or in the future, need visa sponsorship?", "options": ["No", "Yes"], "value": "Yes"},
+      {"id": "n6", "label": "Gender", "options": ["Female", "Male"], "value": "Male"},
+      {"id": "n7", "label": "Race", "options": ["South Asian", "East Asian", "White"], "value": null},
+      {"id": "n8", "label": "Are you comfortable with the pay band of $90,000 to $120,000?", "value": null},
+      {"id": "n9", "label": "Have you previously worked at Northwind?", "options": ["Yes", "No"], "value": "No"},
+      {"id": "n10", "label": "Favorite color"}
+    ]},
+    {"company": "Contoso", "fields": [
+      {"id": "c1", "label": "Do you have mobile development experience?", "value": null},
+      {"id": "c2", "label": "GitHub", "value": "https://github.com/alex-sample-example"},
+      {"id": "c3", "label": "Are you a U.S. Person?", "options": ["Yes", "No"], "value": null},
+      {"id": "c4", "label": "Are you authorized to work in that country?", "options": ["Yes", "No"], "value": "Yes"},
+      {"id": "c5", "label": "Can you commute to Billerica?", "options": ["Yes", "No"], "value": null},
+      {"id": "c6", "label": "Today's date", "value": null},
+      {"id": "c7", "label": "Are you able to be on site 4 days per week?", "options": ["Yes", "No"], "value": "Yes"},
+      {"id": "c8", "label": "Desired hourly compensation", "value": null},
+      {"id": "c9", "label": "Do you hold an active security clearance?", "options": ["Yes", "No"], "value": null}
+    ]}
+  ]
+}

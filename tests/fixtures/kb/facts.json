@@ -1,0 +1,2036 @@
+{
+  "_readme": "A made-up person (Jane Doe) so the tests and a first run have facts to read. Nothing here is real. Replace the files in entries/ with your own, then run npm run kb.",
+  "header": {
+    "must_contain": [
+      "Columbus, OH",
+      "+1 (555) 010-0100",
+      "jane.doe@example.com",
+      "linkedin.com/in/janedoe",
+      "github.com/janedoe",
+      "janedoe.github.io"
+    ],
+    "never": "Work authorization, relocation notes"
+  },
+  "education": [
+    "Example State University -- Master of Science in Data Analytics and Policy Aug 2023 -- May 2025",
+    "Example Institute of Technology -- B.A.Sc. in Mathematics and Physics Aug 2018 -- May 2022"
+  ],
+  "roles": {
+    "mapleroot": {
+      "employer": "Mapleroot",
+      "title": "Web Developer",
+      "dates": "Sep 2026 -- Present",
+      "location": "Remote",
+      "volunteer": true
+    },
+    "copperfern-intern": {
+      "employer": "Copperfern",
+      "title": "Data Platform Intern",
+      "dates": "Jul 2024 -- Apr 2025",
+      "location": "Toledo, OH"
+    },
+    "copperfern-coop": {
+      "employer": "Copperfern",
+      "title": "Data Platform Co-op",
+      "dates": "Jan 2024 -- Jun 2024",
+      "location": "Toledo, OH"
+    },
+    "quillon": {
+      "employer": "Quillon",
+      "title": "Backend Developer Intern",
+      "dates": "Jun 2021 -- Nov 2021",
+      "location": "Dayton, OH"
+    },
+    "brightkelp": {
+      "employer": "Brightkelp Tech",
+      "title": "Machine Learning Intern",
+      "dates": "Jun 2020 -- Dec 2020",
+      "location": "Portland, ME"
+    }
+  },
+  "employer_notes": {
+    "Copperfern": "Regional freight network; the platform served depots and billing, not the public."
+  },
+  "projects": {
+    "ledgerlift": {
+      "name": "LedgerLift",
+      "subject": [
+        "legacy",
+        "automation",
+        "agent",
+        "workflow",
+        "browser"
+      ],
+      "repo": "https://github.com/janedoe/LedgerLift",
+      "dates": "Aug 2026",
+      "demo": "https://example.com/ledgerlift-demo",
+      "descriptor": "Agent for Old Invoice Portals",
+      "status": "ready"
+    },
+    "tablecall": {
+      "name": "TableCall",
+      "subject": [
+        "voice",
+        "call",
+        "scheduling",
+        "restaurant"
+      ],
+      "repo": "https://github.com/janedoe/TableCall",
+      "dates": "Mar 2026",
+      "live": "https://example.com/tablecall",
+      "descriptor": "Phone Agent for Restaurant Bookings",
+      "status": "ready"
+    },
+    "tidewatch": {
+      "name": "Tidewatch",
+      "subject": [
+        "flood",
+        "river",
+        "weather",
+        "water",
+        "gauge"
+      ],
+      "repo": "https://github.com/janedoe/Tidewatch",
+      "dates": "May 2026",
+      "demo": "https://example.com/tidewatch-demo",
+      "descriptor": "Live Flood Alert Service",
+      "status": "ready"
+    },
+    "chefnotes": {
+      "name": "ChefNotes",
+      "subject": [
+        "cooking",
+        "recipe",
+        "kitchen",
+        "grocery",
+        "baking"
+      ],
+      "repo": "https://github.com/janedoe/ChefNotes",
+      "dates": "Jul 2026",
+      "descriptor": "Recipe Helper with Checked Answers",
+      "status": "ready"
+    },
+    "shelfwise": {
+      "name": "Shelfwise",
+      "subject": [
+        "review",
+        "rating",
+        "ecommerce",
+        "library",
+        "retail"
+      ],
+      "repo": "https://github.com/janedoe/shelfwise",
+      "dates": "Feb 2025",
+      "descriptor": "Reader Review Analysis and Release Pipeline",
+      "status": "ready"
+    },
+    "kilnlab": {
+      "name": "Kiln Lab",
+      "subject": [
+        "ceramics",
+        "manufacturing",
+        "kiln",
+        "process",
+        "sensor"
+      ],
+      "repo": "https://github.com/janedoe/kiln-lab",
+      "dates": "Nov 2025",
+      "status": "ready"
+    },
+    "liftwatch": {
+      "name": "Lift Watch",
+      "subject": [
+        "telemetry",
+        "device",
+        "sensor",
+        "maintenance"
+      ],
+      "repo": "https://github.com/janedoe/lift-watch",
+      "dates": "Oct 2024",
+      "descriptor": "Synthetic Elevator Records",
+      "status": "ready"
+    },
+    "traillog": {
+      "name": "Trail Log",
+      "subject": [
+        "health",
+        "wellness",
+        "fitness",
+        "hiking",
+        "wearable"
+      ],
+      "repo": "https://github.com/janedoe/trail-log",
+      "dates": "Oct 2026",
+      "descriptor": "Hiking Diary Sync Service",
+      "status": "ready"
+    },
+    "grantdesk": {
+      "name": "Grant Desk",
+      "subject": [
+        "grant",
+        "nonprofit",
+        "charity",
+        "funding",
+        "donor"
+      ],
+      "repo": "https://github.com/janedoe/grant-desk",
+      "dates": "Nov 2026",
+      "descriptor": "Local Grant Application Workspace",
+      "status": "ready"
+    },
+    "zinepress": {
+      "name": "Zine Press",
+      "subject": [
+        "zine",
+        "editor"
+      ],
+      "private": true,
+      "dates": "Sep 2025",
+      "status": "ready"
+    },
+    "mapbook": {
+      "name": "Mapbook",
+      "subject": [
+        "map"
+      ],
+      "repo": "https://github.com/janedoe/Mapbook",
+      "dates": "Jan 2025",
+      "status": "unavailable",
+      "why": "a sample project marked unavailable"
+    }
+  },
+  "facts": [
+    {
+      "id": "mapleroot.tree-map",
+      "role": "mapleroot",
+      "source": "Made-up sample",
+      "how": "Reworked a city tree map to share WebGPU buffers between JavaScript layers, so 40,000 trees pan smoothly on an old library laptop. Profiled the tree map in JavaScript and found each marker redrawn twice, then reused one WebGPU buffer so 40,000 trees load without a freeze.",
+      "why": "Neighbors use library laptops to find the trees they look after.",
+      "numbers": [
+        {
+          "value": "40,000",
+          "of": "trees on the map"
+        }
+      ],
+      "skills": [
+        "javascript",
+        "python",
+        "debugging",
+        "data visualization",
+        "git"
+      ],
+      "hook": [
+        "share WebGPU buffers",
+        "redrawn twice"
+      ],
+      "problem": "The map froze on older computers.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Reworked a city tree map to share WebGPU buffers between JavaScript layers, so \\textbf{40,000} trees pan smoothly on an old library laptop.",
+        "Profiled the tree map in JavaScript and found each marker redrawn twice, then reused one WebGPU buffer so 40,000 trees load without a freeze."
+      ]
+    },
+    {
+      "id": "mapleroot.rainfall",
+      "role": "mapleroot",
+      "source": "Made-up sample",
+      "how": "Repaired a rainfall model that watered trees during storms by replaying 30 days of weather in Python, so volunteers skip needless trips.",
+      "why": "Volunteers were driving out for nothing.",
+      "numbers": [
+        {
+          "value": "30",
+          "of": "days of weather replayed"
+        }
+      ],
+      "skills": [
+        "python",
+        "data analysis",
+        "git",
+        "time series"
+      ],
+      "hook": [
+        "watered trees during storms"
+      ],
+      "problem": "The model asked for watering on wet days.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Repaired a rainfall model that watered trees during storms by replaying \\textbf{30} days of weather in Python, so volunteers skip needless trips."
+      ]
+    },
+    {
+      "id": "mapleroot.reminders",
+      "role": "mapleroot",
+      "source": "Made-up sample",
+      "how": "Fixed a planting assistant that answered its own reminders by tagging what Claude wrote, so one question from a neighbor gets a single reply.",
+      "why": "Neighbors got two answers to one question.",
+      "numbers": [],
+      "skills": [
+        "javascript",
+        "claude",
+        "debugging",
+        "git"
+      ],
+      "hook": [
+        "answered its own reminders"
+      ],
+      "problem": "The assistant replied to itself.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Fixed a planting assistant that answered its own reminders by tagging what Claude wrote, so one question from a neighbor gets a single reply."
+      ]
+    },
+    {
+      "id": "mapleroot.setup",
+      "role": "mapleroot",
+      "source": "Made-up sample",
+      "how": "Wrote a Python setup script that installs the map and its sample trees, so a new volunteer can make a first change in the same evening.",
+      "why": "Volunteers have one free evening a week.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "git"
+      ],
+      "hook": [],
+      "problem": "Setting up took a new volunteer days.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Wrote a Python setup script that installs the map and its sample trees, so a new volunteer can make a first change in the same evening."
+      ]
+    },
+    {
+      "id": "copperfern.late-scan",
+      "role": "copperfern-intern",
+      "source": "Made-up sample",
+      "how": "Compared 5 weeks of failed runs that looked random, by depot, hour and error in SQL. Cut failed loads 31% across 9 nightly Airflow workflows by linking them to a daylight-saving shift and storing scan times in UTC. Showed with Python that a clock change, not slow depots, lost the scans by comparing 5 weeks of failed runs, so the fix took one afternoon.",
+      "why": "The depots were blamed for poor reliability, and the clock was the cause.",
+      "numbers": [
+        {
+          "value": "31%",
+          "of": "failed loads"
+        },
+        {
+          "value": "9",
+          "of": "nightly Airflow workflows"
+        },
+        {
+          "value": "5",
+          "of": "weeks of failed runs"
+        }
+      ],
+      "skills": [
+        "python",
+        "sql",
+        "airflow",
+        "debugging",
+        "data quality",
+        "data analysis",
+        "data pipeline"
+      ],
+      "hook": [
+        "daylight-saving shift",
+        "clock change, not slow depots"
+      ],
+      "problem": "Parcel scans went missing on some nights.",
+      "my_part": "Did the work alone.",
+      "team": "Reported to a data platform manager.",
+      "users": "Depot managers and the billing team.",
+      "decisions": [
+        "UTC everywhere over a fix for each depot"
+      ],
+      "steps": [
+        "Compared failed runs by hour",
+        "Reproduced the lost scans",
+        "Stored scan times in UTC"
+      ],
+      "measured": "Failed loads in the 5 weeks before and after.",
+      "bullets": [
+        "Cut failed loads \\textbf{31\\%} across 9 nightly Airflow workflows by linking them to a daylight-saving shift and storing scan times in UTC.",
+        "Showed with Python that a clock change, not slow depots, lost the scans by comparing \\textbf{5} weeks of failed runs, so the fix took one afternoon."
+      ]
+    },
+    {
+      "id": "copperfern.route-model",
+      "role": "copperfern-intern",
+      "source": "Made-up sample",
+      "how": "Modeled star-schema delivery tables in SQL with the routing and finance teams, so Power BI and the invoices count a parcel the same way. Retired 14 clashing lateness formulas by moving them into one star-schema layer in SQL, so every depot is scored by the same clock.",
+      "why": "Each team had its own formula.",
+      "numbers": [
+        {
+          "value": "14",
+          "of": "lateness formulas"
+        }
+      ],
+      "skills": [
+        "model serving",
+        "sql",
+        "python",
+        "data modeling",
+        "data warehouse",
+        "power bi",
+        "cross-functional",
+        "machine learning"
+      ],
+      "hook": [
+        "count a parcel the same way",
+        "clashing lateness formulas"
+      ],
+      "problem": "Reports and invoices disagreed about late parcels.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Modeled star-schema delivery tables in \\textbf{SQL} with the routing and finance teams, so Power BI and the invoices count a parcel the same way.",
+        "Retired 14 clashing lateness formulas by moving them into one star-schema layer in SQL, so every depot is scored by the same clock."
+      ]
+    },
+    {
+      "id": "copperfern.manifest-tests",
+      "role": "copperfern-intern",
+      "source": "Made-up sample",
+      "how": "Wrote Great Expectations tests for 60 governed tables, so a manifest with a missing depot code is held back before billing sees it.",
+      "why": "A wrong depot code sent an invoice to the wrong customer.",
+      "numbers": [
+        {
+          "value": "60",
+          "of": "governed tables"
+        }
+      ],
+      "skills": [
+        "python",
+        "data quality",
+        "data governance",
+        "sql",
+        "databricks"
+      ],
+      "hook": [
+        "held back before billing"
+      ],
+      "problem": "Bad manifests reached billing.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Wrote Great Expectations tests for \\textbf{60} governed tables, so a manifest with a missing depot code is held back before billing sees it."
+      ]
+    },
+    {
+      "id": "copperfern.depot-gates",
+      "role": "copperfern-intern",
+      "source": "Made-up sample",
+      "how": "Required GitHub Actions checks and a dry run on all 11 depot pipelines, so a renamed column is caught in review and not overnight.",
+      "why": "Nobody was awake to fix it.",
+      "numbers": [
+        {
+          "value": "11",
+          "of": "depot pipelines"
+        }
+      ],
+      "skills": [
+        "ci/cd",
+        "git",
+        "python",
+        "docker",
+        "code review",
+        "data pipeline"
+      ],
+      "hook": [
+        "caught in review"
+      ],
+      "problem": "Renamed columns broke the night run.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Required GitHub Actions checks and a dry run on all \\textbf{11} depot pipelines, so a renamed column is caught in review and not overnight."
+      ]
+    },
+    {
+      "id": "copperfern.lineage",
+      "role": "copperfern-intern",
+      "source": "Made-up sample",
+      "how": "Linked Microsoft Fabric to the Databricks catalog, so planners can trace any of 60 governed tables back to the scanner it came from.",
+      "why": "Questions about one number took days.",
+      "numbers": [
+        {
+          "value": "60",
+          "of": "governed tables"
+        }
+      ],
+      "skills": [
+        "fabric",
+        "databricks",
+        "data governance",
+        "azure",
+        "data integration"
+      ],
+      "hook": [],
+      "problem": "Planners could not tell where a number came from.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Linked Microsoft Fabric to the Databricks catalog, so planners can trace any of \\textbf{60} governed tables back to the scanner it came from."
+      ]
+    },
+    {
+      "id": "copperfern.scan-volume",
+      "role": "copperfern-coop",
+      "source": "Made-up sample",
+      "how": "Moved 7 PySpark data pipelines to Azure Synapse and Databricks, taking in 18M+ parcel scans a day with loads on time 99.5% of nights.",
+      "why": "Peak season doubled the number of scans.",
+      "numbers": [
+        {
+          "value": "7",
+          "of": "PySpark data pipelines"
+        },
+        {
+          "value": "18M+",
+          "of": "parcel scans a day"
+        },
+        {
+          "value": "99.5%",
+          "of": "of nights on time"
+        }
+      ],
+      "skills": [
+        "python",
+        "spark",
+        "etl",
+        "data pipeline",
+        "synapse",
+        "databricks",
+        "azure",
+        "sap hana",
+        "rest api",
+        "parquet",
+        "data integration"
+      ],
+      "hook": [
+        "parcel scans a day"
+      ],
+      "problem": "The old server could not keep up with parcel scans.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Moved 7 PySpark data pipelines to Azure Synapse and Databricks, taking in \\textbf{18M+} parcel scans a day with loads on time 99.5\\% of nights."
+      ]
+    },
+    {
+      "id": "copperfern.early-finish",
+      "role": "copperfern-coop",
+      "source": "Made-up sample",
+      "how": "Shortened the overnight batch 35% by running 10 Airflow DAGs side by side in Docker, so depot managers start the day with a finished report.",
+      "why": "Managers planned routes from yesterday's numbers.",
+      "numbers": [
+        {
+          "value": "35%",
+          "of": "overnight batch time"
+        },
+        {
+          "value": "10",
+          "of": "Airflow DAGs"
+        }
+      ],
+      "skills": [
+        "airflow",
+        "docker",
+        "python",
+        "power bi",
+        "tableau",
+        "data pipeline"
+      ],
+      "hook": [],
+      "problem": "The batch ended after the first trucks had left.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Shortened the overnight batch \\textbf{35\\%} by running 10 Airflow DAGs side by side in Docker, so depot managers start the day with a finished report."
+      ]
+    },
+    {
+      "id": "copperfern.carrier-apis",
+      "role": "copperfern-coop",
+      "source": "Made-up sample",
+      "how": "Connected 5 carrier systems over REST in Python with a queue for each, so an outage at one partner delays its own parcels and no others.",
+      "why": "Carriers go down without notice.",
+      "numbers": [
+        {
+          "value": "5",
+          "of": "carrier systems"
+        }
+      ],
+      "skills": [
+        "python",
+        "rest api",
+        "data integration",
+        "etl",
+        "data pipeline"
+      ],
+      "hook": [],
+      "problem": "One slow carrier held up every load.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Connected \\textbf{5} carrier systems over REST in Python with a queue for each, so an outage at one partner delays its own parcels and no others."
+      ]
+    },
+    {
+      "id": "copperfern.layers",
+      "role": "copperfern-coop",
+      "source": "Made-up sample",
+      "how": "Sorted raw scanner files into Bronze, Silver and Gold layers of Parquet in Databricks, so a lost parcel can be replayed from its first scan.",
+      "why": "A lost parcel could not be traced.",
+      "numbers": [
+        {
+          "value": "3",
+          "of": "table layers"
+        }
+      ],
+      "skills": [
+        "databricks",
+        "spark",
+        "parquet",
+        "data lake",
+        "machine learning",
+        "data pipeline",
+        "etl",
+        "sql"
+      ],
+      "hook": [
+        "replayed from its first scan"
+      ],
+      "problem": "Raw files were overwritten each night.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Sorted raw scanner files into Bronze, Silver and Gold layers of Parquet in Databricks, so a lost parcel can be replayed from its first scan."
+      ]
+    },
+    {
+      "id": "quillon.captions",
+      "role": "quillon",
+      "source": "Made-up sample",
+      "how": "Raised caption tagging accuracy 12% by fine-tuning a Hugging Face model in PyTorch on 4,000 newspaper captions labeled by hand.",
+      "why": "Old newspapers use words the model had not seen.",
+      "numbers": [
+        {
+          "value": "12%",
+          "of": "caption tagging accuracy"
+        },
+        {
+          "value": "4,000",
+          "of": "newspaper captions"
+        }
+      ],
+      "skills": [
+        "python",
+        "fine-tuning",
+        "nlp",
+        "hugging face",
+        "deep learning",
+        "pytorch",
+        "machine learning",
+        "security"
+      ],
+      "hook": [
+        "labeled by hand"
+      ],
+      "problem": "A general model misread old captions.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Raised caption tagging accuracy \\textbf{12\\%} by fine-tuning a Hugging Face model in PyTorch on 4,000 newspaper captions labeled by hand."
+      ]
+    },
+    {
+      "id": "quillon.page-scans",
+      "role": "quillon",
+      "source": "Made-up sample",
+      "how": "Queued 2,500+ scanned pages a day through a Python service and an Airflow ETL job, so a box of newspapers is searchable overnight.",
+      "why": "Readers asked for papers nobody had scanned.",
+      "numbers": [
+        {
+          "value": "2,500+",
+          "of": "scanned pages a day"
+        }
+      ],
+      "skills": [
+        "python",
+        "airflow",
+        "etl",
+        "nlp",
+        "data pipeline"
+      ],
+      "hook": [],
+      "problem": "Boxes of newspapers waited weeks.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Queued \\textbf{2,500+} scanned pages a day through a Python service and an Airflow ETL job, so a box of newspapers is searchable overnight."
+      ]
+    },
+    {
+      "id": "quillon.odd-pages",
+      "role": "quillon",
+      "source": "Made-up sample",
+      "how": "Flagged torn and sideways pages with scikit-learn anomaly detection, reducing manual page checks 22% for the editors of the archive.",
+      "why": "Most pages were fine.",
+      "numbers": [
+        {
+          "value": "22%",
+          "of": "manual page checks"
+        }
+      ],
+      "skills": [
+        "python",
+        "anomaly detection",
+        "machine learning",
+        "scikit-learn",
+        "security"
+      ],
+      "hook": [],
+      "problem": "Editors looked at every page.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Flagged torn and sideways pages with scikit-learn anomaly detection, reducing manual page checks \\textbf{22\\%} for the editors of the archive."
+      ]
+    },
+    {
+      "id": "quillon.ocr-groups",
+      "role": "quillon",
+      "source": "Made-up sample",
+      "how": "Grouped misread words by typeface with a Python script, cutting review 18% because editors now fix one font instead of single words.",
+      "why": "One old font caused most of the errors.",
+      "numbers": [
+        {
+          "value": "18%",
+          "of": "page review time"
+        }
+      ],
+      "skills": [
+        "python",
+        "data analysis",
+        "security"
+      ],
+      "hook": [
+        "one font instead of single words"
+      ],
+      "problem": "Editors fixed the same misread letter for days.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Grouped misread words by typeface with a Python script, cutting review \\textbf{18\\%} because editors now fix one font instead of single words."
+      ]
+    },
+    {
+      "id": "quillon.ocr-ranking",
+      "role": "quillon",
+      "source": "Made-up sample",
+      "how": "Parsed the misread word files in Python and ranked them by typeface, cutting page review time 18% without another editor at the desk.",
+      "why": "One old font caused most of the errors.",
+      "numbers": [
+        {
+          "value": "18%",
+          "of": "page review time"
+        }
+      ],
+      "skills": [
+        "python",
+        "data analysis",
+        "security"
+      ],
+      "hook": [],
+      "problem": "Nobody knew which font to fix first.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Parsed the misread word files in Python and ranked them by typeface, cutting page review time \\textbf{18\\%} without another editor at the desk."
+      ]
+    },
+    {
+      "id": "quillon.tag-service",
+      "role": "quillon",
+      "source": "Made-up sample",
+      "how": "Packaged the tagging model with Docker on AWS after it gave different tags on each laptop, so editors and the website now see the same ones.",
+      "why": "Each laptop had its own library versions.",
+      "numbers": [],
+      "skills": [
+        "docker",
+        "aws",
+        "python",
+        "linux",
+        "model serving"
+      ],
+      "hook": [
+        "different tags on each laptop"
+      ],
+      "problem": "The same page had different tags on each laptop.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Packaged the tagging model with Docker on AWS after it gave different tags on each laptop, so editors and the website now see the same ones."
+      ]
+    },
+    {
+      "id": "brightkelp.model-release",
+      "role": "brightkelp",
+      "source": "Made-up sample",
+      "how": "Scheduled model updates with S3, Lambda and SageMaker, replacing a checklist that took an engineer 5+ hours before every boat trip.",
+      "why": "A missed step meant a boat left with an old model.",
+      "numbers": [
+        {
+          "value": "5+",
+          "of": "hours before each boat trip"
+        }
+      ],
+      "skills": [
+        "aws",
+        "s3",
+        "lambda",
+        "sagemaker",
+        "mlops",
+        "python",
+        "model serving"
+      ],
+      "hook": [
+        "before every boat trip"
+      ],
+      "problem": "Each update was done by hand from a checklist.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Scheduled model updates with S3, Lambda and SageMaker, replacing a checklist that took an engineer \\textbf{5+} hours before every boat trip."
+      ]
+    },
+    {
+      "id": "brightkelp.photos",
+      "role": "brightkelp",
+      "source": "Made-up sample",
+      "how": "Trained a TensorFlow network to spot kelp disease in murky underwater photos, holding 91% precision on farms it had never been shown.",
+      "why": "Murky water hides the first signs.",
+      "numbers": [
+        {
+          "value": "91%",
+          "of": "precision"
+        },
+        {
+          "value": "3",
+          "of": "kelp diseases"
+        }
+      ],
+      "skills": [
+        "python",
+        "tensorflow",
+        "computer vision",
+        "deep learning",
+        "machine learning"
+      ],
+      "hook": [
+        "murky underwater photos"
+      ],
+      "problem": "Divers judged sick kelp by eye.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Trained a TensorFlow network to spot kelp disease in murky underwater photos, holding \\textbf{91\\%} precision on farms it had never been shown."
+      ]
+    },
+    {
+      "id": "brightkelp.tablet",
+      "role": "brightkelp",
+      "source": "Made-up sample",
+      "how": "Converted the kelp model to ONNX so it runs on the tablet of a boat, making it 55% smaller while precision held on the same farm photos.",
+      "why": "There is no signal at the farms.",
+      "numbers": [
+        {
+          "value": "55%",
+          "of": "model size"
+        },
+        {
+          "value": "91%",
+          "of": "precision"
+        }
+      ],
+      "skills": [
+        "onnx",
+        "python",
+        "deep learning",
+        "machine learning",
+        "model serving"
+      ],
+      "hook": [
+        "tablet of a boat"
+      ],
+      "problem": "The model was too large for the tablet.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Converted the kelp model to ONNX so it runs on the tablet of a boat, making it \\textbf{55\\%} smaller while precision held on the same farm photos."
+      ]
+    },
+    {
+      "id": "brightkelp.predictions",
+      "role": "brightkelp",
+      "source": "Made-up sample",
+      "how": "Served kelp predictions from a FastAPI container in under 200ms P95 in testing, so a diver has the answer before leaving the water.",
+      "why": "A second dive costs a day.",
+      "numbers": [
+        {
+          "value": "200ms",
+          "of": "P95 latency in testing"
+        }
+      ],
+      "skills": [
+        "flask",
+        "fastapi",
+        "docker",
+        "python",
+        "model serving",
+        "rest api"
+      ],
+      "hook": [],
+      "problem": "Divers waited for an email with the result.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Served kelp predictions from a FastAPI container in under \\textbf{200ms} P95 in testing, so a diver has the answer before leaving the water."
+      ]
+    },
+    {
+      "id": "brightkelp.checks",
+      "role": "brightkelp",
+      "source": "Made-up sample",
+      "how": "Set up GitHub Actions with pytest and 4 release checks, so a model that misses the test photos never gets to a tablet on the pilot boats.",
+      "why": "Nobody compared it with the last one.",
+      "numbers": [
+        {
+          "value": "4",
+          "of": "release checks"
+        }
+      ],
+      "skills": [
+        "ci/cd",
+        "git",
+        "docker",
+        "python",
+        "pytest",
+        "unit testing"
+      ],
+      "hook": [],
+      "problem": "A weak model once went out to a boat.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Set up GitHub Actions with pytest and \\textbf{4} release checks, so a model that misses the test photos never gets to a tablet on the pilot boats."
+      ]
+    },
+    {
+      "id": "ledgerlift.route-finder",
+      "role": "project:ledgerlift",
+      "source": "Made-up sample",
+      "how": "Taught a Claude agent to find its way through an old invoice portal, then saved the route so the next run needs Python and no model.",
+      "why": "Paying for a model on every run made no sense.",
+      "numbers": [
+        {
+          "value": "0",
+          "of": "model calls on a saved route"
+        }
+      ],
+      "skills": [
+        "python",
+        "claude",
+        "llm",
+        "agents",
+        "playwright",
+        "rest api"
+      ],
+      "hook": [
+        "saved the route"
+      ],
+      "problem": "The portal has no API.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Taught a Claude agent to find its way through an old invoice portal, then saved the route so the next run needs Python and no model."
+      ]
+    },
+    {
+      "id": "ledgerlift.ledger",
+      "role": "project:ledgerlift",
+      "source": "Made-up sample",
+      "how": "Let 2 workers share one SQLite ledger by taking a write lock before each invoice, so the same bill is never entered by both of them.",
+      "why": "Each worker kept its own list.",
+      "numbers": [
+        {
+          "value": "2",
+          "of": "workers"
+        }
+      ],
+      "skills": [
+        "python",
+        "rdbms",
+        "distributed systems"
+      ],
+      "hook": [
+        "never entered by both"
+      ],
+      "problem": "Two workers entered the same bill.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Let \\textbf{2} workers share one SQLite ledger by taking a write lock before each invoice, so the same bill is never entered by both of them."
+      ]
+    },
+    {
+      "id": "ledgerlift.no-double-pay",
+      "role": "project:ledgerlift",
+      "source": "Made-up sample",
+      "how": "Stopped double entries after a dropped connection by searching the portal for the invoice number first and keeping the entry found there.",
+      "why": "Paying twice is worse than paying late.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "distributed systems",
+        "debugging",
+        "end-to-end testing"
+      ],
+      "hook": [
+        "Stopped double entries"
+      ],
+      "problem": "A dropped connection hid whether a payment went in.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Stopped double entries after a dropped connection by searching the portal for the invoice number first and keeping the entry found there."
+      ]
+    },
+    {
+      "id": "ledgerlift.route-score",
+      "role": "project:ledgerlift",
+      "source": "Made-up sample",
+      "how": "Rated each saved route on its last 50 runs and retired any that kept failing, so a portal redesign is noticed before the month closes.",
+      "why": "Portals change without warning.",
+      "numbers": [
+        {
+          "value": "50",
+          "of": "last runs of a route"
+        }
+      ],
+      "skills": [
+        "python",
+        "llm evaluation",
+        "evaluation",
+        "data analysis"
+      ],
+      "hook": [
+        "portal redesign is noticed"
+      ],
+      "problem": "Old routes failed without anyone noticing.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Rated each saved route on its last \\textbf{50} runs and retired any that kept failing, so a portal redesign is noticed before the month closes."
+      ]
+    },
+    {
+      "id": "ledgerlift.replays",
+      "role": "project:ledgerlift",
+      "source": "Made-up sample",
+      "how": "Replayed 75 saved portal pages in pytest on each commit, so CI catches a broken route without logging in or paying for an LLM call.",
+      "why": "A test must never pay a bill.",
+      "numbers": [
+        {
+          "value": "75",
+          "of": "saved portal pages"
+        }
+      ],
+      "skills": [
+        "python",
+        "pytest",
+        "unit testing",
+        "integration testing",
+        "test automation",
+        "llm",
+        "ci/cd",
+        "playwright"
+      ],
+      "hook": [],
+      "problem": "Testing on the live portal was slow and risky.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Replayed \\textbf{75} saved portal pages in pytest on each commit, so CI catches a broken route without logging in or paying for an LLM call."
+      ]
+    },
+    {
+      "id": "ledgerlift.limits",
+      "role": "project:ledgerlift",
+      "source": "Made-up sample",
+      "how": "Held every invoice above a set limit for a person to read, with guardrails that stop the agent if the total on the page has changed.",
+      "why": "A person has to answer for large payments.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "guardrails",
+        "agents",
+        "llm"
+      ],
+      "hook": [
+        "total on the page has changed"
+      ],
+      "problem": "An agent could pay a wrong total.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Held every invoice above a set limit for a person to read, with guardrails that stop the agent if the total on the page has changed."
+      ]
+    },
+    {
+      "id": "ledgerlift.pause",
+      "role": "project:ledgerlift",
+      "source": "Made-up sample",
+      "how": "Added a pause button that gives the Playwright browser to a person, after which the agent reads the page again and drops its old plan.",
+      "why": "The page is often different after a person used it.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "agents",
+        "playwright"
+      ],
+      "hook": [],
+      "problem": "Taking over broke the run.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Added a pause button that gives the Playwright browser to a person, after which the agent reads the page again and drops its old plan."
+      ]
+    },
+    {
+      "id": "ledgerlift.tools",
+      "role": "project:ledgerlift",
+      "source": "Made-up sample",
+      "how": "Offered 4 small tools through a REST API with strict inputs, so an agent that sends a bad date gets a clear message and no half entry.",
+      "why": "Cleaning up a half entry takes longer than typing it.",
+      "numbers": [
+        {
+          "value": "4",
+          "of": "small tools"
+        }
+      ],
+      "skills": [
+        "python",
+        "agents",
+        "rest api"
+      ],
+      "hook": [],
+      "problem": "Bad inputs left half entries.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Offered \\textbf{4} small tools through a REST API with strict inputs, so an agent that sends a bad date gets a clear message and no half entry."
+      ]
+    },
+    {
+      "id": "tablecall.agent",
+      "role": "project:tablecall",
+      "source": "Made-up sample",
+      "how": "Launched a phone agent on Next.js and OpenAI that books a restaurant table in one call, so the host can stay with guests at busy hours.",
+      "why": "The host cannot be in two places.",
+      "numbers": [],
+      "skills": [
+        "openai",
+        "llm",
+        "typescript",
+        "next.js",
+        "agents",
+        "websockets",
+        "prompt engineering"
+      ],
+      "hook": [
+        "in one call"
+      ],
+      "problem": "Calls went unanswered at dinner time.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Launched a phone agent on Next.js and OpenAI that books a restaurant table in one call, so the host can stay with guests at busy hours."
+      ]
+    },
+    {
+      "id": "tablecall.calendar",
+      "role": "project:tablecall",
+      "source": "Made-up sample",
+      "how": "Joined the booking calendar through OAuth and a REST API with a hold on each table, so no two callers are promised the same seats.",
+      "why": "The calendar was read and then written later.",
+      "numbers": [],
+      "skills": [
+        "oauth",
+        "rest api",
+        "typescript",
+        "next.js",
+        "data integration",
+        "debugging"
+      ],
+      "hook": [],
+      "problem": "Two callers could get one table.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Joined the booking calendar through OAuth and a REST API with a hold on each table, so no two callers are promised the same seats."
+      ]
+    },
+    {
+      "id": "tablecall.pause",
+      "role": "project:tablecall",
+      "source": "Made-up sample",
+      "how": "Lengthened the pause before a reply from 0.3s to 0.9s after listening to test calls, so a caller has the time to think about a date.",
+      "why": "People pause when they check a date.",
+      "numbers": [
+        {
+          "value": "0.3s",
+          "of": "first pause"
+        },
+        {
+          "value": "0.9s",
+          "of": "chosen pause"
+        }
+      ],
+      "skills": [
+        "typescript",
+        "debugging",
+        "openai"
+      ],
+      "hook": [
+        "time to think about a date"
+      ],
+      "problem": "The agent spoke while callers were thinking.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Lengthened the pause before a reply from 0.3s to \\textbf{0.9s} after listening to test calls, so a caller has the time to think about a date."
+      ]
+    },
+    {
+      "id": "tablecall.floor-plan",
+      "role": "project:tablecall",
+      "source": "Made-up sample",
+      "how": "Drew a React and TypeScript floor plan that fills in as the call goes on, so the host can fix a wrong table before the caller hangs up.",
+      "why": "A wrong table is easy to fix during the call.",
+      "numbers": [],
+      "skills": [
+        "full stack",
+        "react",
+        "typescript",
+        "html/css",
+        "next.js"
+      ],
+      "hook": [],
+      "problem": "The host saw a booking only after the call.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Drew a React and TypeScript floor plan that fills in as the call goes on, so the host can fix a wrong table before the caller hangs up."
+      ]
+    },
+    {
+      "id": "tidewatch.services",
+      "role": "project:tidewatch",
+      "source": "Made-up sample",
+      "how": "Split a flood alert system into 4 streaming Python services on Kafka and a FastAPI dashboard, so the LLM can fail and alerts still go out.",
+      "why": "A plain alert now beats a well written one later.",
+      "numbers": [
+        {
+          "value": "4",
+          "of": "services"
+        }
+      ],
+      "skills": [
+        "kafka",
+        "streaming",
+        "llm",
+        "python",
+        "dashboards",
+        "microservices",
+        "docker",
+        "distributed systems",
+        "fastapi",
+        "websockets"
+      ],
+      "hook": [
+        "alerts still go out"
+      ],
+      "problem": "One slow part held up every alert.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Split a flood alert system into \\textbf{4} streaming Python services on Kafka and a FastAPI dashboard, so the LLM can fail and alerts still go out."
+      ]
+    },
+    {
+      "id": "tidewatch.levels",
+      "role": "project:tidewatch",
+      "source": "Made-up sample",
+      "how": "Streamed river levels to a FastAPI dashboard over WebSockets within 2s of a reading, so a town watches the water and not a loading icon.",
+      "why": "Water can rise a foot in minutes.",
+      "numbers": [
+        {
+          "value": "2s",
+          "of": "after a reading"
+        }
+      ],
+      "skills": [
+        "websockets",
+        "fastapi",
+        "streaming",
+        "python",
+        "dashboards",
+        "rest api"
+      ],
+      "hook": [
+        "not a loading icon"
+      ],
+      "problem": "The page had to be refreshed by hand.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Streamed river levels to a FastAPI dashboard over WebSockets within \\textbf{2s} of a reading, so a town watches the water and not a loading icon."
+      ]
+    },
+    {
+      "id": "tidewatch.offsets",
+      "role": "project:tidewatch",
+      "source": "Made-up sample",
+      "how": "Saved each Kafka offset only once its alert was stored, so a restart in the middle of a storm repeats a warning instead of losing it.",
+      "why": "A repeated warning does no harm.",
+      "numbers": [],
+      "skills": [
+        "kafka",
+        "streaming",
+        "python",
+        "distributed systems",
+        "data pipeline"
+      ],
+      "hook": [
+        "repeats a warning instead of losing it"
+      ],
+      "problem": "A restart could drop an alert.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Saved each Kafka offset only once its alert was stored, so a restart in the middle of a storm repeats a warning instead of losing it."
+      ]
+    },
+    {
+      "id": "tidewatch.gauges",
+      "role": "project:tidewatch",
+      "source": "Made-up sample",
+      "how": "Used an LLM to map 6 river gauges with different units onto one Kafka topic in Python, so a sudden rise shows up as a single curve.",
+      "why": "A rise looked like an error.",
+      "numbers": [
+        {
+          "value": "6",
+          "of": "river gauges"
+        }
+      ],
+      "skills": [
+        "llm",
+        "python",
+        "kafka",
+        "streaming",
+        "rest api",
+        "data pipeline",
+        "docker"
+      ],
+      "hook": [
+        "a single curve"
+      ],
+      "problem": "Each gauge had its own units.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Used an LLM to map \\textbf{6} river gauges with different units onto one Kafka topic in Python, so a sudden rise shows up as a single curve."
+      ]
+    },
+    {
+      "id": "tidewatch.deploy",
+      "role": "project:tidewatch",
+      "source": "Made-up sample",
+      "how": "Shipped all 4 services to AWS with Docker and GitHub Actions, adding monitoring that sends a message when a river gauge goes quiet.",
+      "why": "Silence is a fault, not good news.",
+      "numbers": [
+        {
+          "value": "4",
+          "of": "services"
+        }
+      ],
+      "skills": [
+        "observability",
+        "docker",
+        "aws",
+        "ci/cd",
+        "git",
+        "python",
+        "monitoring"
+      ],
+      "hook": [
+        "goes quiet"
+      ],
+      "problem": "A quiet gauge looked like calm water.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Shipped all \\textbf{4} services to AWS with Docker and GitHub Actions, adding monitoring that sends a message when a river gauge goes quiet."
+      ]
+    },
+    {
+      "id": "chefnotes.agent",
+      "role": "project:chefnotes",
+      "source": "Made-up sample",
+      "how": "Gave a Python cooking agent 5 tools and RAG over tested recipes, so a substitute for eggs comes from a real cake and not from a guess.",
+      "why": "A cook finds out an hour later.",
+      "numbers": [
+        {
+          "value": "5",
+          "of": "agent tools"
+        }
+      ],
+      "skills": [
+        "python",
+        "llm",
+        "agents",
+        "rag",
+        "embeddings",
+        "vector database",
+        "prompt engineering",
+        "langchain"
+      ],
+      "hook": [
+        "comes from a real cake"
+      ],
+      "problem": "Answers sounded right and failed in the oven.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        {
+          "text": "Gave a Python cooking agent \\textbf{5} tools and RAG over tested recipes, so a substitute for eggs comes from a real cake and not from a guess.",
+          "tag": "chefnotes.agent,chefnotes.canning"
+        }
+      ]
+    },
+    {
+      "id": "chefnotes.canning",
+      "role": "project:chefnotes",
+      "source": "Made-up sample",
+      "how": "Refused unsafe canning advice by comparing each LLM answer with food safety tables, with guardrails that swap in the listed cooking time.",
+      "why": "Safety tables exist and are public.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "guardrails",
+        "llm",
+        "prompt engineering"
+      ],
+      "hook": [
+        "Refused unsafe canning advice"
+      ],
+      "problem": "A wrong canning time can make people ill.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Refused unsafe canning advice by comparing each LLM answer with food safety tables, with guardrails that swap in the listed cooking time."
+      ]
+    },
+    {
+      "id": "chefnotes.quantities",
+      "role": "project:chefnotes",
+      "source": "Made-up sample",
+      "how": "Recalculated every quantity in an LLM answer from the stored recipe, so a cook who doubles a batch never ends up with too much salt.",
+      "why": "Models are poor at small sums.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "guardrails",
+        "llm",
+        "data analysis"
+      ],
+      "hook": [],
+      "problem": "Doubled recipes had wrong amounts.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Recalculated every quantity in an LLM answer from the stored recipe, so a cook who doubles a batch never ends up with too much salt."
+      ]
+    },
+    {
+      "id": "chefnotes.eval",
+      "role": "project:chefnotes",
+      "source": "Made-up sample",
+      "how": "Graded answers against 12 recipes with known results in an evaluation set, so a new prompt must beat the old one before it is used.",
+      "why": "A nicer answer was often a worse one.",
+      "numbers": [
+        {
+          "value": "12",
+          "of": "recipes with known results"
+        }
+      ],
+      "skills": [
+        "python",
+        "evaluation",
+        "llm evaluation",
+        "data analysis",
+        "machine learning",
+        "feature engineering"
+      ],
+      "hook": [],
+      "problem": "Prompt changes were judged by taste.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Graded answers against \\textbf{12} recipes with known results in an evaluation set, so a new prompt must beat the old one before it is used."
+      ]
+    },
+    {
+      "id": "chefnotes.review",
+      "role": "project:chefnotes",
+      "source": "Made-up sample",
+      "how": "Read each change Claude Code suggested as a pull request, with pytest and CI run first, so no recipe logic was merged on trust alone.",
+      "why": "A wrong unit is hard to see.",
+      "numbers": [],
+      "skills": [
+        "claude",
+        "git",
+        "code review",
+        "ci/cd",
+        "python",
+        "pytest",
+        "unit testing"
+      ],
+      "hook": [],
+      "problem": "Suggested code looked right too easily.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Read each change Claude Code suggested as a pull request, with pytest and CI run first, so no recipe logic was merged on trust alone."
+      ]
+    },
+    {
+      "id": "shelfwise.setups",
+      "role": "project:shelfwise",
+      "source": "Made-up sample",
+      "how": "Tried 4 RAG setups on questions librarians had already answered, picking the one that was right most often over the one that read best.",
+      "why": "Librarians had the right answers on file.",
+      "numbers": [
+        {
+          "value": "4",
+          "of": "RAG setups"
+        }
+      ],
+      "skills": [
+        "python",
+        "rag",
+        "llm",
+        "llm evaluation",
+        "evaluation",
+        "llm observability",
+        "langchain"
+      ],
+      "hook": [
+        "right most often"
+      ],
+      "problem": "The best sounding setup was often wrong.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Tried \\textbf{4} RAG setups on questions librarians had already answered, picking the one that was right most often over the one that read best."
+      ]
+    },
+    {
+      "id": "shelfwise.quotes",
+      "role": "project:shelfwise",
+      "source": "Made-up sample",
+      "how": "Linked Claude to 20,000+ reader reviews with embeddings and a vector database, so each suggestion quotes the reader who made it.",
+      "why": "Readers trust other readers.",
+      "numbers": [
+        {
+          "value": "20,000+",
+          "of": "reader reviews"
+        }
+      ],
+      "skills": [
+        "python",
+        "rag",
+        "claude",
+        "llm",
+        "embeddings",
+        "vector database",
+        "langchain",
+        "rest api"
+      ],
+      "hook": [],
+      "problem": "Suggestions gave no reason.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Linked Claude to \\textbf{20,000+} reader reviews with embeddings and a vector database, so each suggestion quotes the reader who made it."
+      ]
+    },
+    {
+      "id": "shelfwise.loans",
+      "role": "project:shelfwise",
+      "source": "Made-up sample",
+      "how": "Plotted 12 months of loans in a Streamlit dashboard, which showed that long waits and not poor reviews kept good books on the shelf.",
+      "why": "The library was about to buy more titles.",
+      "numbers": [
+        {
+          "value": "12",
+          "of": "months of loans"
+        }
+      ],
+      "skills": [
+        "python",
+        "dashboards",
+        "streamlit",
+        "data visualization",
+        "data analysis",
+        "pandas"
+      ],
+      "hook": [
+        "long waits and not poor reviews"
+      ],
+      "problem": "Good books were rarely borrowed.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Plotted \\textbf{12} months of loans in a Streamlit dashboard, which showed that long waits and not poor reviews kept good books on the shelf."
+      ]
+    },
+    {
+      "id": "shelfwise.forecast",
+      "role": "project:shelfwise",
+      "source": "Made-up sample",
+      "how": "Predicted weekly loans with 2 time series models in Python and tested both on months left out, so a holiday rush fooled neither one.",
+      "why": "Loans jump at holidays.",
+      "numbers": [
+        {
+          "value": "2",
+          "of": "time series models"
+        }
+      ],
+      "skills": [
+        "python",
+        "time series",
+        "machine learning",
+        "pandas",
+        "data analysis",
+        "feature engineering"
+      ],
+      "hook": [],
+      "problem": "Staff rosters were a guess.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Predicted weekly loans with \\textbf{2} time series models in Python and tested both on months left out, so a holiday rush fooled neither one."
+      ]
+    },
+    {
+      "id": "shelfwise.split",
+      "role": "project:shelfwise",
+      "source": "Made-up sample",
+      "how": "Separated reviews 70/15/15 by reader in scikit-learn once the same readers turned up in every set, so scores come from new readers.",
+      "why": "A few readers wrote most reviews.",
+      "numbers": [
+        {
+          "value": "70/15/15",
+          "of": "train, validation and test"
+        }
+      ],
+      "skills": [
+        "python",
+        "machine learning",
+        "scikit-learn",
+        "pandas",
+        "data analysis",
+        "feature engineering",
+        "nlp"
+      ],
+      "hook": [
+        "same readers turned up"
+      ],
+      "problem": "Scores were too good to be true.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Separated reviews \\textbf{70/15/15} by reader in scikit-learn once the same readers turned up in every set, so scores come from new readers."
+      ]
+    },
+    {
+      "id": "shelfwise.dags",
+      "role": "project:shelfwise",
+      "source": "Made-up sample",
+      "how": "Chained 2 Airflow DAGs with MLflow to retrain and compare models each month, so a weaker model is never released by accident.",
+      "why": "It was worse twice in a row.",
+      "numbers": [
+        {
+          "value": "2",
+          "of": "Airflow DAGs"
+        }
+      ],
+      "skills": [
+        "airflow",
+        "mlops",
+        "python",
+        "ci/cd",
+        "docker",
+        "data pipeline",
+        "mlflow",
+        "monitoring"
+      ],
+      "hook": [],
+      "problem": "A newer model was assumed to be better.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Chained \\textbf{2} Airflow DAGs with MLflow to retrain and compare models each month, so a weaker model is never released by accident."
+      ]
+    },
+    {
+      "id": "shelfwise.jobs",
+      "role": "project:shelfwise",
+      "source": "Made-up sample",
+      "how": "Loaded loan records into BigQuery with 3 PySpark jobs, so a branch manager can ask in SQL which titles to order before the summer.",
+      "why": "Exports took a week.",
+      "numbers": [
+        {
+          "value": "3",
+          "of": "PySpark jobs"
+        }
+      ],
+      "skills": [
+        "spark",
+        "python",
+        "sql",
+        "etl",
+        "data pipeline",
+        "data warehouse",
+        "bigquery",
+        "gcp"
+      ],
+      "hook": [],
+      "problem": "Each question needed a new export.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Loaded loan records into BigQuery with \\textbf{3} PySpark jobs, so a branch manager can ask in SQL which titles to order before the summer."
+      ]
+    },
+    {
+      "id": "kilnlab.forecast",
+      "role": "project:kilnlab",
+      "source": "Made-up sample",
+      "how": "Predicted the end of a firing from 3 kiln readings with time series models in Python.",
+      "why": "Fuel is the largest cost.",
+      "numbers": [
+        {
+          "value": "3",
+          "of": "kiln readings"
+        }
+      ],
+      "skills": [
+        "python",
+        "pandas",
+        "numpy",
+        "time series",
+        "machine learning",
+        "feature engineering",
+        "data analysis"
+      ],
+      "hook": [],
+      "problem": "Firings ended too early or too late.",
+      "my_part": "Did the work alone.",
+      "bullets": []
+    },
+    {
+      "id": "kilnlab.align",
+      "role": "project:kilnlab",
+      "source": "Made-up sample",
+      "how": "Lined up kiln, room and glaze readings in pandas on rows of 10 seconds, so a cracked pot can be matched to the minute it had cooled.",
+      "why": "A crack could not be matched to a cause.",
+      "numbers": [
+        {
+          "value": "10",
+          "of": "seconds between rows"
+        }
+      ],
+      "skills": [
+        "python",
+        "pandas",
+        "time series",
+        "feature engineering",
+        "data analysis",
+        "data quality"
+      ],
+      "hook": [],
+      "problem": "Each logger had its own clock.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Lined up kiln, room and glaze readings in pandas on rows of \\textbf{10} seconds, so a cracked pot can be matched to the minute it had cooled."
+      ]
+    },
+    {
+      "id": "kilnlab.cooling",
+      "role": "project:kilnlab",
+      "source": "Made-up sample",
+      "how": "Estimated how heat soaks through clay in Python by fitting cooling curves, so a potter can shorten a firing without opening the kiln.",
+      "why": "Opening a kiln early breaks the pots.",
+      "numbers": [],
+      "skills": [
+        "python",
+        "numpy",
+        "data analysis",
+        "machine learning"
+      ],
+      "hook": [],
+      "problem": "Firing times came from old habit.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Estimated how heat soaks through clay in Python by fitting cooling curves, so a potter can shorten a firing without opening the kiln."
+      ]
+    },
+    {
+      "id": "liftwatch.pipeline",
+      "role": "project:liftwatch",
+      "source": "Made-up sample",
+      "how": "Generated 500K synthetic elevator trips and loaded them into Snowflake with PySpark and Airflow, skipping any trip already stored.",
+      "why": "Late trips arrived twice.",
+      "numbers": [
+        {
+          "value": "500K",
+          "of": "synthetic elevator trips"
+        }
+      ],
+      "skills": [
+        "python",
+        "spark",
+        "etl",
+        "data pipeline",
+        "airflow",
+        "data warehouse",
+        "snowflake",
+        "sql",
+        "dbt"
+      ],
+      "hook": [],
+      "problem": "No public elevator records exist.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Generated \\textbf{500K} synthetic elevator trips and loaded them into Snowflake with PySpark and Airflow, skipping any trip already stored."
+      ]
+    },
+    {
+      "id": "liftwatch.contracts",
+      "role": "project:liftwatch",
+      "source": "Made-up sample",
+      "how": "Guarded the tables with 18 dbt data quality checks, so an elevator that reports a floor below the basement is turned away on arrival.",
+      "why": "One bad sensor spoiled a whole week.",
+      "numbers": [
+        {
+          "value": "18",
+          "of": "data quality checks"
+        }
+      ],
+      "skills": [
+        "python",
+        "data quality",
+        "sql",
+        "data pipeline",
+        "dbt"
+      ],
+      "hook": [],
+      "problem": "Impossible floors reached the reports.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Guarded the tables with \\textbf{18} dbt data quality checks, so an elevator that reports a floor below the basement is turned away on arrival."
+      ]
+    },
+    {
+      "id": "liftwatch.model",
+      "role": "project:liftwatch",
+      "source": "Made-up sample",
+      "how": "Predicted door faults 3 days early with XGBoost on synthetic trips, so a repair can be booked before anyone is stuck between floors.",
+      "why": "Most stops begin with a slow door.",
+      "numbers": [
+        {
+          "value": "3",
+          "of": "days of warning"
+        }
+      ],
+      "skills": [
+        "python",
+        "machine learning",
+        "scikit-learn",
+        "feature engineering",
+        "xgboost"
+      ],
+      "hook": [],
+      "problem": "Doors were repaired after they failed.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Predicted door faults \\textbf{3} days early with XGBoost on synthetic trips, so a repair can be booked before anyone is stuck between floors."
+      ]
+    },
+    {
+      "id": "traillog.import",
+      "role": "project:traillog",
+      "source": "Made-up sample",
+      "how": "Kept each hike and its last saved point in one SQL transaction, so a phone that dies on a ridge continues the same hike once charged.",
+      "why": "Batteries die in the cold.",
+      "numbers": [],
+      "skills": [
+        "swift",
+        "sql",
+        "postgresql",
+        "distributed systems"
+      ],
+      "hook": [],
+      "problem": "A dead battery split one hike in two.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Kept each hike and its last saved point in one SQL transaction, so a phone that dies on a ridge continues the same hike once charged."
+      ]
+    },
+    {
+      "id": "traillog.sync",
+      "role": "project:traillog",
+      "source": "Made-up sample",
+      "how": "Held finished hikes on the phone until FastAPI confirmed them in PostgreSQL, so a valley with no signal never costs a hiker the route.",
+      "why": "Most trails have no signal.",
+      "numbers": [],
+      "skills": [
+        "fastapi",
+        "postgresql",
+        "python",
+        "rest api",
+        "oauth",
+        "docker"
+      ],
+      "hook": [],
+      "problem": "Hikes were lost without a signal.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Held finished hikes on the phone until FastAPI confirmed them in PostgreSQL, so a valley with no signal never costs a hiker the route."
+      ]
+    },
+    {
+      "id": "traillog.tests",
+      "role": "project:traillog",
+      "source": "Made-up sample",
+      "how": "GitHub Actions runs the suite against PostgreSQL. Caught hikes that ended before they began by adding 25 unit tests in CI for trails that cross a border into another time zone. Added 25 unit tests in CI from recorded hikes, after a trail across a time zone border had made one climb look an hour too short.",
+      "why": "A few trails cross a time zone.",
+      "numbers": [
+        {
+          "value": "25",
+          "of": "unit tests"
+        }
+      ],
+      "skills": [
+        "swift",
+        "python",
+        "postgresql",
+        "pytest",
+        "integration testing",
+        "unit testing",
+        "ci/cd",
+        "git",
+        "test automation"
+      ],
+      "hook": [
+        "ended before they began",
+        "an hour too short"
+      ],
+      "problem": "Some hikes had a negative length.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Caught hikes that ended before they began by adding \\textbf{25} unit tests in CI for trails that cross a border into another time zone.",
+        "Added \\textbf{25} unit tests in CI from recorded hikes, after a trail across a time zone border had made one climb look an hour too short."
+      ]
+    },
+    {
+      "id": "grantdesk.sums",
+      "role": "project:grantdesk",
+      "source": "Made-up sample",
+      "how": "Matched each sum an LLM writes in a grant letter to the budget file in TypeScript, so a charity never promises money it does not have.",
+      "why": "A wrong sum ends an application.",
+      "numbers": [],
+      "skills": [
+        "typescript",
+        "node.js",
+        "llm",
+        "guardrails",
+        "prompt engineering"
+      ],
+      "hook": [
+        "never promises money"
+      ],
+      "problem": "Drafts had sums from nowhere.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Matched each sum an LLM writes in a grant letter to the budget file in TypeScript, so a charity never promises money it does not have."
+      ]
+    },
+    {
+      "id": "grantdesk.gateway",
+      "role": "project:grantdesk",
+      "source": "Made-up sample",
+      "how": "Sent LLM requests through a Node.js gateway with caching and a log of each one, so asking the same thing again costs a charity nothing.",
+      "why": "Charities count every dollar.",
+      "numbers": [],
+      "skills": [
+        "observability",
+        "caching",
+        "typescript",
+        "node.js",
+        "llm",
+        "llm observability",
+        "monitoring",
+        "rest api"
+      ],
+      "hook": [],
+      "problem": "The same question was paid for many times.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Sent LLM requests through a Node.js gateway with caching and a log of each one, so asking the same thing again costs a charity nothing."
+      ]
+    },
+    {
+      "id": "grantdesk.drafts",
+      "role": "project:grantdesk",
+      "source": "Made-up sample",
+      "how": "Recorded each form page in SQLite before it was sent, so a crash on the last page brings back a full draft and not an empty application.",
+      "why": "Grant sites sign people out.",
+      "numbers": [],
+      "skills": [
+        "typescript",
+        "sql",
+        "rdbms",
+        "node.js",
+        "debugging"
+      ],
+      "hook": [],
+      "problem": "A crash lost an evening of writing.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Recorded each form page in SQLite before it was sent, so a crash on the last page brings back a full draft and not an empty application."
+      ]
+    },
+    {
+      "id": "grantdesk.form",
+      "role": "project:grantdesk",
+      "source": "Made-up sample",
+      "how": "Opened the React form in Playwright at large text sizes, which found a Save button that had slid off the screen for readers who need them.",
+      "why": "Nobody on the team used large text.",
+      "numbers": [],
+      "skills": [
+        "full stack",
+        "react",
+        "typescript",
+        "node.js",
+        "integration testing",
+        "caching",
+        "playwright",
+        "end-to-end testing"
+      ],
+      "hook": [],
+      "problem": "Some readers could not save.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Opened the React form in Playwright at large text sizes, which found a Save button that had slid off the screen for readers who need them."
+      ]
+    },
+    {
+      "id": "zinepress.preview",
+      "role": "project:zinepress",
+      "source": "Made-up sample",
+      "how": "Delayed the page preview until typing stops for a moment, so the React editor keeps up with a fast writer even in a booklet of many pages.",
+      "why": "The preview was drawn on every key.",
+      "numbers": [],
+      "skills": [
+        "typescript",
+        "react",
+        "debugging"
+      ],
+      "hook": [],
+      "problem": "Typing lagged behind.",
+      "my_part": "Did the work alone.",
+      "bullets": [
+        "Delayed the page preview until typing stops for a moment, so the React editor keeps up with a fast writer even in a booklet of many pages."
+      ]
+    }
+  ],
+  "skills_only": {
+    "_why": "Made-up: used in coursework, so SKILLS may list them but no bullet claims them.",
+    "terms": [
+      "java",
+      "go",
+      "excel",
+      "kubernetes",
+      "bash",
+      "r",
+      "mongodb",
+      "mysql",
+      "linux",
+      "agile",
+      "documentation",
+      "sdlc"
+    ],
+    "unconfirmed": []
+  }
+}

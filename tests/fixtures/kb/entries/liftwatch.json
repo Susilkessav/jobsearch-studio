@@ -1,0 +1,100 @@
+{
+  "kind": "project",
+  "entry": {
+    "name": "Lift Watch",
+    "subject": [
+      "telemetry",
+      "device",
+      "sensor",
+      "maintenance"
+    ],
+    "repo": "https://github.com/janedoe/lift-watch",
+    "dates": "Oct 2024",
+    "descriptor": "Synthetic Elevator Records",
+    "status": "ready"
+  },
+  "items": [
+    {
+      "id": "liftwatch.pipeline",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Generated 500K synthetic elevator trips and loaded them into Snowflake with PySpark and Airflow, skipping any trip already stored.",
+      "why": "Late trips arrived twice.",
+      "numbers": [
+        {
+          "value": "500K",
+          "of": "synthetic elevator trips"
+        }
+      ],
+      "skills": [
+        "python",
+        "spark",
+        "etl",
+        "data pipeline",
+        "airflow",
+        "data warehouse",
+        "snowflake",
+        "sql",
+        "dbt"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Generated \\textbf{500K} synthetic elevator trips and loaded them into Snowflake with PySpark and Airflow, skipping any trip already stored."
+      ],
+      "problem": "No public elevator records exist.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "liftwatch.contracts",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Guarded the tables with 18 dbt data quality checks, so an elevator that reports a floor below the basement is turned away on arrival.",
+      "why": "One bad sensor spoiled a whole week.",
+      "numbers": [
+        {
+          "value": "18",
+          "of": "data quality checks"
+        }
+      ],
+      "skills": [
+        "python",
+        "data quality",
+        "sql",
+        "data pipeline",
+        "dbt"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Guarded the tables with \\textbf{18} dbt data quality checks, so an elevator that reports a floor below the basement is turned away on arrival."
+      ],
+      "problem": "Impossible floors reached the reports.",
+      "my_part": "Did the work alone."
+    },
+    {
+      "id": "liftwatch.model",
+      "status": "owner-stated",
+      "source": "Made-up sample",
+      "how": "Predicted door faults 3 days early with XGBoost on synthetic trips, so a repair can be booked before anyone is stuck between floors.",
+      "why": "Most stops begin with a slow door.",
+      "numbers": [
+        {
+          "value": "3",
+          "of": "days of warning"
+        }
+      ],
+      "skills": [
+        "python",
+        "machine learning",
+        "scikit-learn",
+        "feature engineering",
+        "xgboost"
+      ],
+      "hook": [],
+      "approved_lines": [
+        "Predicted door faults \\textbf{3} days early with XGBoost on synthetic trips, so a repair can be booked before anyone is stuck between floors."
+      ],
+      "problem": "Doors were repaired after they failed.",
+      "my_part": "Did the work alone."
+    }
+  ]
+}

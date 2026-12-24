@@ -1,0 +1,39 @@
+Tidepool Systems
+Data Engineer I
+Location: Denver, CO (office based)
+Full-time, salaried
+Pay: not posted
+
+About Tidepool Systems
+Tidepool Systems is a made-up company that runs ferry bookings for small harbors.
+
+Position summary
+You will help build and look after the data pipelines behind our reports. Data arrives from applications, databases, APIs and files, and becomes trusted tables in Snowflake.
+
+What you will do
+- Build and support data ingestion and transformation pipelines using SQL and Python.
+- Pull data from databases, REST APIs, cloud storage and flat files into Snowflake.
+- Keep data in raw, staged and curated layers.
+- Create tables, views, data marts and dimensional models for reporting.
+- Add data quality checks for missing values, duplicates and sudden changes in volume.
+- Schedule, monitor and troubleshoot data jobs, find root causes and write them down.
+- Write unit, integration and data validation tests.
+- Use Git, pull requests and code reviews.
+- Work with analysts, BI developers and finance to understand what they need.
+
+Required
+- Zero to two years of experience in data engineering, software development or a related field. Internships and projects count.
+- Strong SQL, including joins, common table expressions, aggregations and window functions.
+- Working knowledge of Python.
+- Understanding of relational databases, normalization and data modeling.
+- Understanding of ETL and ELT, incremental processing and data validation.
+- Familiarity with REST APIs, JSON and CSV files.
+- Familiarity with Git, testing and debugging.
+
+Preferred
+- Experience with Snowflake or another cloud data warehouse.
+- Experience with dbt, Airflow, Prefect or another workflow orchestration tool.
+- Experience with AWS services such as S3, Lambda and Glue.
+- Experience with Power BI or another business intelligence platform.
+- Familiarity with CI/CD, Docker, Linux, lineage or data governance.
+- A bachelor's degree in computer science, engineering or a related field.

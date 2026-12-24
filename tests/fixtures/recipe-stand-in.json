@@ -1,0 +1,20 @@
+{"id": "standin/my-experience", "version": 1, "system": "standin",
+ "match": {"host": "myworkdayjobs\\.com$", "has": ["[data-automation-id=applyFlowPage]"], "step": "My Experience"},
+ "blocks": [
+  {"forEach": "work", "as": "w", "do": [
+    {"op": "press", "target": {"section": "Work Experience"}, "button": "^(Add|Add Another)$", "purpose": "add", "expect": {"more": {"section": "Work Experience", "id": "jobTitle"}}, "say": "Add Work Experience"},
+    {"op": "text", "target": {"section": "Work Experience", "id": "jobTitle", "entry": "last"}, "value": "$w.title", "say": "Job Title"},
+    {"op": "text", "target": {"section": "Work Experience", "id": "companyName", "entry": "last"}, "value": "$w.company", "say": "Company"},
+    {"op": "checkbox", "target": {"section": "Work Experience", "id": "currentlyWorkHere", "entry": "last"}, "value": "$w.current|bool", "say": "I currently work here"},
+    {"op": "date", "target": {"section": "Work Experience", "id": "startDate-dateSectionMonth-input", "entry": "last"}, "value": "$w.start|month", "say": "From month"},
+    {"op": "date", "target": {"section": "Work Experience", "id": "startDate-dateSectionYear-input", "entry": "last"}, "value": "$w.start|year", "say": "From year"},
+    {"op": "date", "target": {"section": "Work Experience", "id": "endDate-dateSectionMonth-input", "entry": "last"}, "value": "$w.end|month", "unless": "$w.current", "say": "To month"},
+    {"op": "date", "target": {"section": "Work Experience", "id": "endDate-dateSectionYear-input", "entry": "last"}, "value": "$w.end|year", "unless": "$w.current", "say": "To year"},
+    {"op": "text", "target": {"section": "Work Experience", "id": "description", "entry": "last"}, "value": "$w.summary", "say": "Role Description"}]},
+  {"forEach": "education", "as": "e", "do": [
+    {"op": "press", "target": {"section": "Education"}, "button": "^(Add|Add Another)$", "purpose": "add", "expect": {"more": {"section": "Education", "id": "school"}}, "say": "Add Education"},
+    {"op": "search", "target": {"section": "Education", "id": "school", "entry": "last"}, "value": "$e.institution", "say": "School"},
+    {"op": "select", "target": {"section": "Education", "id": "degree", "entry": "last"}, "value": "$e.degreeLevel|degree", "say": "Degree"},
+    {"op": "text", "target": {"section": "Education", "id": "gpa", "entry": "last"}, "value": "$e.gpa", "say": "GPA"}]},
+  {"op": "text", "target": {"section": "Websites", "id": "linkedInAccount"}, "value": "$profile.linkedin", "say": "LinkedIn"}],
+ "stopBefore": "Save and Continue"}
