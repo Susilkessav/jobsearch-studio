@@ -1,7 +1,7 @@
 // The setup page: ten steps from an empty Studio to a checked résumé, in any order, each saved as you go (setup.ts).
 import React, {useEffect, useState} from 'react';
 import {call} from './call.ts';
-import {Choice, Columns, FoldRow, PageTabs, Section, SettingRow, SideCard} from './pieces.tsx';
+import {Choice, Columns, FoldRow, Section, SettingRow, SideCard} from './pieces.tsx';
 
 type Line = {id?: string; text: string; problem?: string; my_part?: string; measured?: string};
 type Entry = {key?: string; lines: Line[]; dates: string; [k: string]: any};
@@ -24,7 +24,9 @@ export function Setup({step}: {step?: string}) {
     try { const r = await fn(); await load(); if (done) setMsg(done(r)); } catch (e) { setMsg((e as Error).message); setBad(true); } finally { setBusy(''); } };
   const next = (s: string) => act('next', async () => { await call('/setup/done', 'POST', {step: s}); location.hash = `#setup/${d.steps[d.steps.indexOf(s) + 1] || 'look'}`; });
   const Step = STEPS[at], props = {d, act, busy, next}, left = d.steps.filter((s: string) => !d.done.includes(s)).length;
-  return <><PageTabs label="Setup steps" tabs={d.steps.map((s: string) => ({key: s, name: NAMES[s], mark: d.done.includes(s) ? 'done' as const : undefined, current: s === at, open: () => { location.hash = `#setup/${s}`; }}))}/>
+  return <><nav className="setup-track" aria-label="Setup steps">{d.steps.map((s: string) => { const done = d.done.includes(s);
+      return <button key={s} className={done ? 'done' : undefined} aria-current={s === at ? 'page' : undefined} title={NAMES[s]} onClick={() => { location.hash = `#setup/${s}`; }}>
+        <span className="setup-bar" aria-hidden="true"/>{done && <i className="tab-mark done" role="img" aria-label="done">✓</i>}<span className="setup-name">{NAMES[s]}</span></button>; })}</nav>
     <p className="view-purpose">{left ? `${n(d.done.length, 'step')} done, ${left} to go. Do them in any order; everything is saved on this Mac and can be changed later.` : <>All set. <a href="#inbox">Find jobs</a> or import one with the button at the top.</>}</p>
     {msg && <p role={bad ? 'alert' : 'status'} className={`banner ${bad ? 'error' : 'notice'}`}>{msg}</p>}
     <Step key={`${at}:${at === 'facts' || at === 'stronger' ? d.version + d.proposed : ''}`} {...props}/></>;

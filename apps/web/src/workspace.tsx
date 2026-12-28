@@ -1,3 +1,4 @@
+import {tone} from './tones.ts';
 import {runControls} from '../../../packages/contracts/src/application-actions.ts';
 import {startupFromApplication, startupHref} from './startup-links.ts';
 import {changeRun} from './application-actions.tsx';
@@ -159,15 +160,15 @@ export function ApplicationWorkspace({jobId, close}: {jobId: string; close: () =
   const canPrepare = early && job.userState !== 'dismissed' && (stretch ||
     // Status not loaded (an error): Apply is still offered while there's no resume.
     r !== undefined && (n?.section ?? 'resume') === 'resume' && !a && !r?.linked && !r?.drafted && !r?.draftTask && t?.workflow?.tab !== 'held');
-  const go = submitted ? <button className="primary" onClick={logReply}>Log a reply</button>
-    : canPrepare ? <button className="primary" disabled={!!busy} onClick={apply} title="Check the fit, write the resume, read the form and queue it">
+  const go = submitted ? <button data-do="go" className="primary" onClick={logReply}>Log a reply</button>
+    : canPrepare ? <button data-do="go" className="primary" disabled={!!busy} onClick={apply} title="Check the fit, write the resume, read the form and queue it">
       {busy === 'apply' ? 'Preparing…' : stretch ? 'Prepare this stretch' : 'Apply'}</button>
-    : n && nextAt && nextAt !== current ? <button className="primary" onClick={() => show(nextAt)}>{GO[nextAt]}</button> : null;
+    : n && nextAt && nextAt !== current ? <button data-do="go" className="primary" onClick={() => show(nextAt)}>{GO[nextAt]}</button> : null;
 
   const more = <>
-    <button disabled={!!busy} onClick={mark(job.userState === 'saved' ? 'seen' : 'saved')}>{job.userState === 'saved' ? 'Unsave' : 'Save'}</button>
-    <button disabled={!!busy} onClick={mark(job.userState === 'dismissed' ? 'seen' : 'dismissed')}>{job.userState === 'dismissed' ? 'Restore' : 'Skip'}</button>
-    {stage?.stage === 'submitted' && <button disabled={!!busy} onClick={reapply}>Apply again</button>}</>;
+    <button data-do="save" disabled={!!busy} onClick={mark(job.userState === 'saved' ? 'seen' : 'saved')}>{job.userState === 'saved' ? 'Unsave' : 'Save'}</button>
+    <button data-do={job.userState === 'dismissed' ? 'again' : 'skip'} disabled={!!busy} onClick={mark(job.userState === 'dismissed' ? 'seen' : 'dismissed')}>{job.userState === 'dismissed' ? 'Restore' : 'Skip'}</button>
+    {stage?.stage === 'submitted' && <button data-do="again" disabled={!!busy} onClick={reapply}>Apply again</button>}</>;
   const day = (at: number | string) => new Date(at).toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
   const how = ({confirmation_page: 'confirmation page seen', email: 'confirmed by email', user_report: 'you reported it'} as Record<string, string>)[submitted?.evidence] || 'recorded';
 
@@ -180,7 +181,7 @@ export function ApplicationWorkspace({jobId, close}: {jobId: string; close: () =
       {r?.drafted && <a href={`#review/${jobId}`}>Resume Studio</a>}
       <a href={`#people/${encodeURIComponent(job.company)}`}>People</a>
     </nav>
-    <div className="job-card-head">
+    <div className={`job-card-head ${tone(t?.workflow?.tab)}`}>
       <div><p className="detail-company">{job.company} · {job.location || 'Location unstated'}</p><h1>{job.title}</h1></div>
       <div className="detail-actions">
         {job.url && <a href={job.url} target="_blank" rel="noreferrer">Employer page ↗</a>}
@@ -197,7 +198,7 @@ export function ApplicationWorkspace({jobId, close}: {jobId: string; close: () =
       <SideCard title="Where it stands">{steps.map(([s, say]) => <SettingRow key={s} name={NAMES[s]}>{say}</SettingRow>)}
         {submitted && <p>Submitted {day(submitted.at)} · {r?.linked ? `resume approved ${day(r.linked.approved_at)}` : 'resume not recorded'} · {how}</p>}</SideCard>
       <SideCard title="Facts">
-        {stage && <SettingRow name="Stage"><span className="pill green">{t?.workflow?.label || stage.label}</span></SettingRow>}
+        {stage && <SettingRow name="Stage"><span className={`pill ${tone(t?.workflow?.tab)}`}>{t?.workflow?.label || stage.label}</span></SettingRow>}
         <SettingRow name="Sponsorship">{sponsorshipLabel(job.sponsorship)}</SettingRow>
         <SettingRow name="Posting">{label(job.availability)}{stage?.posting === 'removed' ? ' · no longer listed' : ''}</SettingRow>
         {job.publishedAt && <SettingRow name="Published">{day(job.publishedAt)}</SettingRow>}

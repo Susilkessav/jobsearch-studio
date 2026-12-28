@@ -1,6 +1,7 @@
 // Jobs → To decide and All jobs (phase 4, docs/DASHBOARD-CLEANUP.md): one row of controls, one short row per job,
 // and the facts of the job you are on at the side. main.tsx loads the list and keeps the filters, so they are still set
 // when you come back from another page.
+import {companyTone} from './tones.ts';
 import React from 'react';
 import type {Job} from '../../../packages/contracts/src/index.ts';
 import {label, originLabel, ORIGINS, sponsorshipLabel} from './labels.ts';
@@ -55,19 +56,22 @@ const ago = (time: number | null) => { if (!time) return 'not yet checked'; cons
 const verdict = (j: Job) => j.workflow?.label || j.stage || (j.fitVerdict === 'SKIP' ? 'Fit check: skip' : j.fitVerdict === 'APPLY' ? 'Fit check: apply' : j.fitVerdict ? 'Fit check: apply with referral' : 'Not checked yet');
 const jobHref = (id: string) => `#application/${encodeURIComponent(id)}`;
 
+// "Sponsorship unstated" beside the name Sponsorship reads twice: only "Unstated".
+const alone = (s: string) => { const t = s.replace(/^Sponsorship /, ''); return t.charAt(0).toUpperCase() + t.slice(1); };
+
 // Everything the row leaves out, for the job you are on.
 function JobFacts({job, inbox, open, apply, skip}: {job: Job; inbox: boolean; open: () => void; apply: () => void; skip: () => void}) {
   return <SideCard title={job.title}>
     <p>{job.company}{job.authenticity === 'employer_verified' ? ' · employer verified' : ''}</p>
-    <div className="detail-actions">{inbox && <><button className="primary" onClick={apply}>Apply</button><button className="secondary" onClick={skip}>Skip</button></>}
-      <button className="secondary" onClick={open}>View evidence</button></div>
+    <div className="facts-actions">{inbox && <><button data-do="go" onClick={apply}>Apply</button><button data-do="skip" onClick={skip}>Skip</button></>}
+      <button data-do="see" onClick={open}>See details</button></div>
     {job.appliedTwin && <SettingRow name="Already applied to this role"><a href={jobHref(job.appliedTwin.id)}>{job.appliedTwin.title}{job.appliedTwin.location ? ` (${job.appliedTwin.location})` : ''}</a>: {job.appliedTwin.label}</SettingRow>}
     <SettingRow name={job.workflow || job.stage ? 'Stage' : 'Fit'}>{verdict(job)}{job.workflow && <p><a href={`${jobHref(job.id)}/${job.workflow.next.section}`}>{job.workflow.next.say}</a></p>}
       {job.earlyCareer?.status === 'stretch' && <p>Stretch · {job.earlyCareer.evidence}</p>}</SettingRow>
-    <SettingRow name="Sponsorship">{sponsorshipLabel(job.sponsorship)}</SettingRow>
+    <SettingRow name="Sponsorship">{alone(sponsorshipLabel(job.sponsorship))}</SettingRow>
     <SettingRow name="Role">{label(job.family)} · {label(job.seniority)}</SettingRow>
     <SettingRow name="Where">{job.location || 'Location unstated'}{job.arrangement !== 'unknown' ? ` · ${label(job.arrangement)}` : ''}</SettingRow>
-    <SettingRow name="Posting">{job.publishedAt ? `Published ${ago(job.publishedAt)}` : `Found ${ago(job.firstSeenAt)}`} · {job.availability === 'open' ? `open, checked ${ago(job.verifiedAt)}` : label(job.availability)}{job.stale && <> <span className="pill amber">Stale evidence</span></>}</SettingRow>
+    <SettingRow name="Posting">{job.publishedAt ? `Published ${ago(job.publishedAt)}` : `Found ${ago(job.firstSeenAt)}`} · {job.availability === 'open' ? `open, checked ${ago(job.verifiedAt)}` : job.availability === 'unknown' ? 'not checked if it is still open' : label(job.availability)}{job.stale && <> <span className="pill amber">May be out of date</span></>}</SettingRow>
     <SettingRow name="Found by">{originLabel(job.origin)} · {job.sourceCount} source{job.sourceCount === 1 ? '' : 's'}</SettingRow>
   </SideCard>;
 }
@@ -79,7 +83,7 @@ export function JobRows({jobs, inbox, dense, on, pick, picked, setPicked, open, 
   // Until you pick one, the first job's facts show at the side; it isn't picked, so A and S do nothing yet.
   return <Columns side={wide && jobs.length ? facts(current || jobs[0]) : undefined}><div><PrepareBar picked={picked} clear={() => setPicked([])} restore={setPicked}/>
     <div className={`job-list${dense ? ' dense' : ''}`}>{jobs.map(j => <React.Fragment key={j.id}>
-      <Row mark={j.company} jobId={j.id} current={j.id === on} pick={() => pick(j.id)} title={<button className="job-title" onClick={() => open(j)}>{j.title}</button>}
+      <Row mark={j.company} tone={companyTone(j.company)} jobId={j.id} current={j.id === on} pick={() => pick(j.id)} title={<button className="job-title" onClick={() => open(j)}>{j.title}</button>}
         say={<>{j.company} · {j.location || 'Location unstated'} · {j.appliedTwin ? <b>Already applied to this role</b> : <span className={j.fitVerdict === 'SKIP' ? undefined : 'good'}>{verdict(j)}</span>}
           {j.sponsorship === 'explicit_yes' && ' · sponsorship offered'} · {j.publishedAt ? `posted ${ago(j.publishedAt)}` : `found ${ago(j.firstSeenAt)}`}</>}>
         <label className="pick" title="Pick to prepare with others"><input type="checkbox" aria-label={`Pick ${j.title} to prepare`} checked={picked.includes(j.id)}

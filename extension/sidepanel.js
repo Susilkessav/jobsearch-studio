@@ -1719,10 +1719,10 @@ async function readyToSubmit(tabId, note) {
 function readyNote(note) {
   document.getElementById('studio-ready')?.remove();
   const d = document.createElement('div'); d.id = 'studio-ready'; d.setAttribute('role', 'status');
-  d.style.cssText = 'position:fixed;z-index:2147483647;left:50%;bottom:16px;transform:translateX(-50%);max-width:620px;display:flex;gap:12px;align-items:center;background:#23533d;color:#fff;font:13px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;padding:10px 14px;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.25)';
+  d.style.cssText = 'position:fixed;z-index:2147483647;left:50%;bottom:16px;transform:translateX(-50%);max-width:620px;display:flex;gap:12px;align-items:center;background:#0b0c0b;color:#f5f7f6;font:13px/1.45 -apple-system,BlinkMacSystemFont,sans-serif;padding:12px 16px;border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.25)';
   const t = document.createElement('span'); t.textContent = note;
   const button = (label, onclick) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = onclick;
-    b.style.cssText = 'flex:none;background:#fff;color:#23533d;border:0;border-radius:6px;padding:6px 10px;font:600 12px -apple-system,sans-serif;cursor:pointer'; return b; };
+    b.style.cssText = 'flex:none;background:#00ff81;color:#0b0c0b;border:0;border-radius:999px;padding:7px 13px;font:600 12px -apple-system,sans-serif;cursor:pointer'; return b; };
   d.append(t, button('Next ready tab →', () => chrome.runtime.sendMessage({studioNextReady: true})), button('×', () => d.remove()));
   document.body.append(d);
 }

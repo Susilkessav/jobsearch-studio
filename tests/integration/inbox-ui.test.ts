@@ -149,7 +149,7 @@ test('Inbox ignores old sort and pagination responses after the view changes',as
   // The rest about a job is at the side, once: the first job's until you pick one.
   const facts=page.locator('.col-side .side-card');
   assert.equal(await facts.getByRole('heading').innerText(),'Initial result');
-  assert.equal(await facts.getByRole('button',{name:'View evidence'}).count(),1);
+  await facts.getByRole('button',{name:'See details'}).waitFor(); // the list may be reloading
   assert.equal(await page.locator('.job-list [aria-current]').count(),0,'nothing is picked until you pick it, so A and S do nothing');
   // One button answers in place, one toast with Undo (Calm Studio phase 6).
   await page.keyboard.press('Escape'); assert.equal(await page.getByRole('group',{name:'Filters'}).isVisible(),false,'Escape closes the filters');
@@ -251,9 +251,9 @@ test('Inbox ignores old sort and pagination responses after the view changes',as
   // One row of numbers, in Pipeline's words, each opening its list.
   // First Studio's state and the one next action, then the numbers (phase 3).
   const now=page.getByRole('region',{name:'Studio now'});
-  assert.match(await now.innerText(),/^\d+ things need you\n[^]*Stopped Auto-apply is Off\./);
+  assert.match(await now.innerText(),/Find a job and apply\n[^]*Stopped Auto-apply is Off\./);
   assert.match((await now.getByRole('link',{name:'Start'}).getAttribute('href'))!,/^#today\/\w+$/); // one button: the first kind of work
-  assert.ok(await page.evaluate(()=>{const [a,b,c]=['.start-card','.row','.counts-row'].map(q=>document.querySelector(q)!);
+  assert.ok(await page.evaluate(()=>{const [a,b,c]=['.stage','.row','.counts-row'].map(q=>document.querySelector(q)!);
     return !!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(b.compareDocumentPosition(c)&Node.DOCUMENT_POSITION_FOLLOWING);}),'state, then next steps, then the numbers at the side');
   const row=page.getByRole('navigation',{name:'Where things stand'});
   await row.locator('a[href="#applications/needs"] b',{hasText:/^2$/}).waitFor();

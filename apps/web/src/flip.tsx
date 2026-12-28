@@ -61,16 +61,16 @@ export function FlipCards({query = '', start = false}: {query?: string; start?: 
     <p role="status">{cards ? 'Nothing left to approve.' : msg ? 'Could not load cards.' : 'Loading cards…'}</p>
     <div className="detail-actions"><button className="secondary" onClick={() => setOpen(false)}>Close</button></div></section>;
   const skip = () => { setPartial(undefined); setSkipped(s => [...s, c.jobId]); };
-  return <OneAtATime label="Approve one card at a time" at={done + 1} total={`${done + list.length}${more ? '+' : ''}`} keys={`Enter approves${willRun ? ' and queues a run' : ''}, S skips`} message={msg}
+  return <OneAtATime label="Approve one card at a time" page={c.jobId} at={done + 1} total={`${done + list.length}${more ? '+' : ''}`} keys={`Enter approves${willRun ? ' and queues a run' : ''}, S skips`} message={msg}
     about={<><h2>{c.company} · {c.title}</h2><p>{[c.resume && 'resume', c.letter && 'letter', c.packet && 'filled form'].filter(Boolean).join(' + ')} to approve{done > 0 && ` · ${done} approved so far`}</p>
       {progress && <p role="status">{progress.result.approved.length ? `Saved: ${progress.result.approved.join(', ')}. ` : ''}
         {progress.result.error && `${progress.result.step}: ${progress.result.error}`}</p>}
       {c.again && <p className="banner notice">This application was sent or cleared to send before. Approving doesn't start it: to send it again, open the job and press Run or Schedule.</p>}
       {blocked && <p className="provenance">Something fails a check: fix it on the job first.</p>}</>}
     actions={<>
-      <button className="primary" disabled={busy || (blocked && !progress)} onClick={() => void approve()}>{busy ? 'Approving…' : progress ? willRun ? 'Retry remaining steps and run' : 'Retry remaining steps' : willRun ? 'Approve and run' : 'Approve shown materials'}</button>
+      <button className="primary" data-do="go" disabled={busy || (blocked && !progress)} onClick={() => void approve()}>{busy ? 'Approving…' : progress ? willRun ? 'Retry remaining steps and run' : 'Retry remaining steps' : willRun ? 'Approve and run' : 'Approve shown materials'}</button>
       {progress && <button disabled={busy} onClick={() => void forget()}>Review current version</button>}
-      <button className="secondary" disabled={busy} onClick={skip}>Skip</button>
+      <button className="secondary" data-do="skip" disabled={busy} onClick={skip}>Skip</button>
       <a href={`#application/${c.jobId}`}>Open the job</a>{c.url && <a href={c.url} target="_blank" rel="noreferrer">Posting ↗</a>}
       <button className="text-button" onClick={() => setOpen(false)}>Close</button></>}>
     <div className="flip-card">

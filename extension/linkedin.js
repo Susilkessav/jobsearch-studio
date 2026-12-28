@@ -120,8 +120,8 @@
   }
 
   const css = 'all:initial;box-sizing:border-box;display:flex;gap:8px;align-items:center;position:relative;min-width:0;width:100%;margin:8px 0;font:13px -apple-system,system-ui,sans-serif;color:#555';
-  const btnCss = 'all:initial;cursor:pointer;font:600 13px -apple-system,system-ui,sans-serif;color:#fff;background:#0a66c2;border-radius:14px;padding:3px 10px';
-  const linkCss = 'all:initial;cursor:pointer;font:13px -apple-system,system-ui,sans-serif;color:#0a66c2;text-decoration:underline';
+  const btnCss = 'all:initial;cursor:pointer;font:600 13px -apple-system,system-ui,sans-serif;color:#0b0c0b;background:#00ff81;border-radius:999px;padding:5px 13px';
+  const linkCss = 'all:initial;cursor:pointer;font:13px -apple-system,system-ui,sans-serif;color:#0b0c0b;text-decoration:underline';
 
   async function draft(box, bar, choice = {}) {
     if (box.__studioDrafting) return;
@@ -186,7 +186,7 @@
     const ok = await insert(box, s);
     status.innerHTML = '';
     const selected = document.createElement('button'); selected.type = 'button'; selected.dataset.selectedJob = '';
-    selected.style.cssText = 'all:initial;box-sizing:border-box;display:block;cursor:pointer;font:600 12px system-ui;color:#0a66c2;white-space:normal;overflow-wrap:anywhere;width:100%;margin-bottom:8px';
+    selected.style.cssText = 'all:initial;box-sizing:border-box;display:block;cursor:pointer;font:600 12px system-ui;color:#0b0c0b;white-space:normal;overflow-wrap:anywhere;width:100%;margin-bottom:8px';
     selected.textContent = `${d.company} · ${d.title || ''} (${d.jobWhy || 'you picked it'}) · Change`;
     selected.onclick = () => { status.replaceChildren(picker(box, bar, d.jobs || [], d.kinds || null, d.jobId, d.kind)); };
     status.append(selected);
@@ -234,7 +234,7 @@
   // Pick the job (and, once there are drafts, who they are to you), then draft again.
   function picker(box, bar, jobs, kinds, jobId, kind) {
     // Keep the relationship control compact; the job chooser wraps long role names.
-    const selCss = 'all:initial;font:12px -apple-system,system-ui,sans-serif;border:1px solid #bbb;border-radius:4px;padding:1px 4px;margin:0 4px 0 0;max-width:170px;background:#fff;color:#000';
+    const selCss = 'all:initial;font:12px -apple-system,system-ui,sans-serif;border:1px solid #c9cdca;border-radius:10px;padding:3px 8px;margin:0 4px 0 0;max-width:170px;background:#fff;color:#000';
     const wrap = document.createElement('span'), opt = (v, t) => Object.assign(document.createElement('option'), {value: v, textContent: t});
     const pickJob = studioJobPicker({jobs, value: jobId || '', suggested: jobs.filter(j => j.reason).map(j => j.jobId)});
     const pickKind = kinds && Object.assign(document.createElement('select'), {style: selCss}); kinds?.forEach(k => pickKind.append(opt(k.kind, k.label))); if (kind && pickKind) pickKind.value = kind;
@@ -261,7 +261,7 @@
       done = true;
       try { await api('/outreach/linkedin-sent', {jobId: d.jobId, name: d.who.name, profileUrl: d.who.profileUrl || '', headline: d.who.headline || '', kind: d.kind, box: d.box, text: sentText, ...(d.wording ? {wording: d.wording, draft: d.draft} : {})}); }
       catch (e) { alert(`Studio couldn't record this message: ${e.message}`); return; }
-      const note = document.createElement('div'); note.style.cssText = 'all:initial;position:fixed;bottom:16px;left:16px;z-index:99999;background:#1d2226;color:#fff;font:13px -apple-system,system-ui,sans-serif;padding:8px 12px;border-radius:8px';
+      const note = document.createElement('div'); note.style.cssText = 'all:initial;position:fixed;bottom:16px;left:16px;z-index:99999;background:#0b0c0b;color:#f5f7f6;font:13px -apple-system,system-ui,sans-serif;padding:12px 16px;border-radius:18px';
       note.textContent = `Studio recorded: you messaged ${d.who.name || 'them'} about ${d.company}. A follow-up reminder is in Today in 5 business days.`; document.body.append(note); setTimeout(() => note.remove(), 6000);
     }, 1500); };
     // Only a button that says Send (text, label or title): in HTML every button without a type is a submit button,
@@ -299,7 +299,7 @@
     details.style.cssText = `${linkCss};flex-shrink:0;padding:5px`; details.hidden = true;
     const s = document.createElement('div'); s.dataset.s = '';
     s.id = `studio-draft-details-${++barCount}`; details.setAttribute('aria-controls', s.id); details.setAttribute('aria-expanded', 'false');
-    s.style.cssText = 'all:initial;box-sizing:border-box;display:none;left:0;right:0;z-index:2147483000;overflow:auto;background:#fff;border:1px solid #c5d5e5;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.16);padding:10px 30px 10px 10px;font:12px -apple-system,system-ui,sans-serif;color:#333;line-height:1.45';
+    s.style.cssText = 'all:initial;box-sizing:border-box;display:none;left:0;right:0;z-index:2147483000;overflow:auto;background:#fff;border:1px solid #e4e6e4;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.16);padding:14px 34px 14px 16px;font:12px -apple-system,system-ui,sans-serif;color:#333;line-height:1.45';
     const x = Object.assign(document.createElement('button'), {textContent: '×', type: 'button', title: 'Hide details'});
     x.setAttribute('aria-label', 'Hide Studio details');
     x.style.cssText = 'all:initial;cursor:pointer;position:absolute;top:4px;right:10px;font:18px system-ui;color:#555';
@@ -357,7 +357,7 @@
       void api('/outreach/linkedin-thread', {name, profileUrl: link ? link.href.split('?')[0] : '', messages}).then(r => {
         const said = [r.replies && `${r.replies === 1 ? 'a reply' : `${r.replies} replies`} from ${r.name}`, r.sent && `${r.sent === 1 ? 'a message' : `${r.sent} messages`} you sent by hand`, r.corrected && 'the text you actually sent'].filter(Boolean);
         if (!r.known || !said.length) return;
-        const note = document.createElement('div'); note.style.cssText = 'all:initial;position:fixed;bottom:16px;left:16px;z-index:99999;background:#1d2226;color:#fff;font:13px -apple-system,system-ui,sans-serif;padding:8px 12px;border-radius:8px';
+        const note = document.createElement('div'); note.style.cssText = 'all:initial;position:fixed;bottom:16px;left:16px;z-index:99999;background:#0b0c0b;color:#f5f7f6;font:13px -apple-system,system-ui,sans-serif;padding:12px 16px;border-radius:18px';
         note.textContent = `Studio recorded ${said.join(', ')}${r.company ? ` (${r.company})` : ''}.${r.replies || r.sent ? ' Their follow-up reminder is off.' : ''}`; document.body.append(note); setTimeout(() => note.remove(), 6000);
       }).catch(() => reported.delete(key));
     }
@@ -376,7 +376,7 @@
     appliedSent.add(id);
     void api('/extension/linkedin-applied', {linkedinJobId: id, text: m[0].slice(0, 300)}).then(r => {
       if (!r.recorded) return;
-      const note = document.createElement('div'); note.style.cssText = 'all:initial;position:fixed;bottom:16px;left:16px;z-index:99999;background:#1d2226;color:#fff;font:13px -apple-system,system-ui,sans-serif;padding:8px 12px;border-radius:8px';
+      const note = document.createElement('div'); note.style.cssText = 'all:initial;position:fixed;bottom:16px;left:16px;z-index:99999;background:#0b0c0b;color:#f5f7f6;font:13px -apple-system,system-ui,sans-serif;padding:12px 16px;border-radius:18px';
       note.textContent = `Studio recorded your application: ${r.company} · ${r.title}.`; document.body.append(note); setTimeout(() => note.remove(), 6000);
     }).catch(() => appliedSent.delete(id));
   }

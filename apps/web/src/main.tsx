@@ -1,3 +1,4 @@
+import {Logo} from './logo.tsx';
 import {sourceHref} from '../../../packages/contracts/src/studio-links.ts';
 import {ApprovalRecovery} from './resume-approval.tsx';
 import {FailedImports, Tasks, taskHref} from './tasks.tsx';
@@ -51,6 +52,7 @@ import type {Job,Source} from '../../../packages/contracts/src/index.ts';
 import {LetterBank} from './cover.tsx';
 import './style.css';
 import {watchForUpdate} from './live.ts';
+import {moveButtons} from './button-moves.ts';
 // Companies to follow, one list (phase 6): the boards you already follow first, each opening its card under
 // Settings → Sources, where checking pace and pausing stay.
 function FollowedBoards({sources}:{sources:Source[]}){const boards=sources.filter(s=>s.connector!=='manual');if(!boards.length)return null;
@@ -68,6 +70,10 @@ function boardOf(input:string){const v=input.trim().replace(/^https?:\/\//,'');c
   if(/^[\w-]+$/.test(v))return {ats:'greenhouse',board:v};throw new Error('Paste the board link, like jobs.ashbyhq.com/acme, jobs.lever.co/acme or job-boards.greenhouse.io/acme.');}
 const ago=(time:number|null)=>{if(!time)return 'Not yet checked';const minutes=Math.max(0,Math.floor((Date.now()-time)/60000));return minutes<1?'Just now':minutes<60?`${minutes}m ago`:minutes<1440?`${Math.floor(minutes/60)}h ago`:`${Math.floor(minutes/1440)}d ago`;};
 async function api<T=any>(path:string,method='GET',body?:unknown):Promise<T>{const response=await fetch(`/api/v1${path}`,{method,headers:body===undefined?{}:{'Content-Type':'application/json','Idempotency-Key':crypto.randomUUID()},body:body===undefined?undefined:JSON.stringify(body)});const data=await response.json();if(!response.ok)throw new Error(data.error||'Request failed.');return data;}
+// The sidebar's signs.
+const NAV: Record<string, React.ReactNode> = {Today:<><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></>,Jobs:<><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8.5 7V5.5A1.5 1.5 0 0 1 10 4h4a1.5 1.5 0 0 1 1.5 1.5V7M3 12.5h18"/></>,
+  Pipeline:<path d="M5 4v16M12 4v11M19 4v6"/>,People:<><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></>,Settings:<><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></>};
+function NavIcon({name}:{name:string}){return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{NAV[name]}</svg>;}
 function Icon({name}:{name:string}){const paths:Record<string,React.ReactNode>={inbox:<><path d="M4 4h16v16H4z"/><path d="M4 13h5l2 3h2l2-3h5"/></>,saved:<path d="M6 3h12v18l-6-4-6 4z"/>,sources:<><circle cx="12" cy="12" r="3"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="m7 7 3 3m4 4 3 3m0-10-3 3m-4 4-3 3"/></>,review:<><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v1"/></>,plus:<path d="M12 5v14M5 12h14"/>,search:<><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></>,arrow:<path d="M5 12h14m-5-5 5 5-5 5"/>,close:<path d="m6 6 12 12M6 18 18 6"/>,check:<path d="m5 12 4 4L19 6"/>,download:<><path d="M12 3v12m-4-4 4 4 4-4M5 17v4h14v-4"/></>};return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]||paths.inbox}</svg>;}
 // #application/<jobId> is the job page and #review/<jobId> the resume studio; everything else is the workspace.
 // Where Fill is Tested, Partial or Unsupported (extension/support.json, the same table the side panel shows).
@@ -172,7 +178,10 @@ function App(){
       if (content) { content.tabIndex=-1; content.focus(); }
     }}>Skip to content</a>
     <button className="rail-toggle" aria-label="Toggle navigation" aria-controls="studio-nav" aria-expanded={rail}
-      onClick={()=>setRail(x=>!x)}>☰</button>
+      title={rail ? 'Hide sidebar' : 'Show sidebar'} onClick={()=>setRail(x=>!x)}>
+      {/* A window with its sidebar marked off: an arrow here looked like Back. A narrow window keeps the menu sign: there it opens over the page. */}
+      <svg className="rail-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/></svg>
+      <span className="rail-menu" aria-hidden="true">☰</span></button>
     {rail && <button className="rail-shade" aria-label="Close navigation" onClick={()=>setRail(false)}/>}
     <div className={rail ? 'rail-open' : 'rail-closed'}><Workspace view={view} active={!studio} part={routePart(lastWorkspace.current.hash.split('/')[1])} item={routePart(lastWorkspace.current.hash.split('/')[2])} focus={routePart(lastWorkspace.current.hash.split('/')[3])}/></div>
     {pane && <aside className="folio job-pane" aria-label="Job"><ApplicationWorkspace key={part} jobId={routePart(part)} close={close}/></aside>}
@@ -273,12 +282,13 @@ function Workspace({view,active,part,item,focus}:{view:string;active:boolean;par
   function field(key:keyof typeof form,title:string,options:{required?:boolean;type?:string;placeholder?:string}={}){return <label className="field">{title}<input type={options.type||'text'} required={options.required} placeholder={options.placeholder} value={form[key]} onChange={e=>setForm({...form,[key]:e.target.value})}/></label>;}
   return <div className="app">
   <aside id="studio-nav" className="sidebar">
-    <a className="brand" href="#today" aria-label="JobSearch Studio home"><span className="brand-mark">JS</span><span>Studio<span className="brand-caption">JOBSEARCH</span></span></a>
+    <a className="brand" href="#today" aria-label="JobSearch Studio home"><Logo/></a>
     <nav aria-label="Workspace">
       {viewGroups.filter(g=>!('hidden' in g)).map(({label,views:destinations})=><button key={label} className={destinations.includes(view)?'active':''}
-        aria-current={destinations.includes(view)?'location':undefined} onClick={()=>navigate(destinations[0]==='deck'?decideMode():destinations[0])}>{label}</button>)}
+        aria-current={destinations.includes(view)?'location':undefined} onClick={()=>navigate(destinations[0]==='deck'?decideMode():destinations[0])}><NavIcon name={label}/>{label}</button>)}
     </nav>
     <div className="local-status"><WorkingChip/></div>
+    <p className="private"><span className="live-dot"/> Private. It all stays on this Mac.</p>
   </aside>
   <main inert={!active || location.hash.startsWith('#application/')} id="workspace-content" tabIndex={-1}>
   <React.Suspense fallback={<div className="empty"><span className="spinner"/>Loading…</div>}>
@@ -287,7 +297,6 @@ function Workspace({view,active,part,item,focus}:{view:string;active:boolean;par
       <Search/>
       <Palette views={viewLabels}/>
       <ThemeButton/>
-      <span className="private"><span className="live-dot"/> Private & local</span>
       <button className="primary" onClick={()=>{setModal(view==='sources'?'source':'import');setError('');}}><Icon name="plus"/>{view==='sources'?'Add employer board':'Import a job'}</button>
     </PageHeader>
     <section className="content">
@@ -361,6 +370,7 @@ function Workspace({view,active,part,item,focus}:{view:string;active:boolean;par
   </div>;
 }
 function Empty({type,action}:{type:string;action:()=>void}){return <div className="empty"><div className="empty-illustration"><div/><div/><div/><span><Icon name={type==='sources'?'sources':'inbox'}/></span></div><div className="eyebrow">YOUR SEARCH STARTS HERE</div><h2>{type==='sources'?'Go straight to the source.':type==='filtered'?'No matches in this view.':'Make room for the right opportunity.'}</h2><p>{type==='sources'?'Add a Greenhouse, Ashby or Lever employer board to collect public openings and track source health.':type==='filtered'?'Try another queue or loosen your filters. Saved jobs remain in your shortlist.':'Import a job you’ve found, or add an employer board. We’ll keep the original evidence and explain what matches.'}</p><button className="secondary" onClick={action}><Icon name="plus"/>{type==='sources'?'Add your first board':'Import an opportunity'}</button><div className="empty-bottom">No sample jobs. Your inventory begins with real evidence.</div></div>;}
+moveButtons();
 createRoot(document.getElementById('root')!).render(<App/>);
 // A newer build is served: a bar to reload, never a reload by itself (see watchForUpdate).
 watchForUpdate(()=>{const bar=document.createElement('div');bar.className='update-bar';bar.setAttribute('role','status');

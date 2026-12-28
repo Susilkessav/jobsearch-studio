@@ -109,7 +109,7 @@ export function Deck({ways, where, setWhere}: {ways: React.ReactNode; where: str
           <div className="dk-co">{c.company}</div>
           <a className="dk-ti" href={`#application/${c.id}`}>{c.title}</a>
           <div className="dk-meta">{c.location || 'Location unstated'}{c.arrangement !== 'unknown' ? ` · ${label(c.arrangement)}` : ''} · {posted(c)} · <span className="origin">{originLabel(c.origin)}</span></div>
-          {c.fit !== null && <div className="dk-fit"><span>fit {c.fit}</span><span className="dk-meter"><i style={{width: `${Math.min(100, c.fit)}%`}}/></span></div>}
+          {c.fit !== null && <div className="dk-fit"><span>fit <b>{c.fit}</b></span><span className="dk-meter"><i style={{width: `${Math.min(100, c.fit)}%`}}/></span></div>}
           {c.asks.total > 0 && <div className="dk-asks">{c.asks.proven} of {c.asks.total} top asks proven{c.asks.missing.length ? <><br/><span className="dk-gap">not in your facts: {c.asks.missing.join(', ')}</span></> : ''}</div>}
           {c.sameOpening?.map(o => <div className="dk-asks" key={o.id}>May be the same opening as <a href={`#application/${o.id}`}>{o.ad ? 'its ad' : "the employer's own posting"}</a>. Choose one.</div>)}
           <div className="dk-tags">
@@ -120,9 +120,9 @@ export function Deck({ways, where, setWhere}: {ways: React.ReactNode; where: str
             {c.later && <span className="pill neutral">From Later</span>}
           </div>
           <div className="dk-acts">
-            <button className="primary" disabled={!!busy} onClick={e => { e.stopPropagation(); void act(c, 'apply'); }}>{busy === c.id ? '…' : 'Apply'}</button>
-            <button className="secondary" disabled={!!busy} onClick={e => { e.stopPropagation(); void act(c, 'skip'); }}>Skip</button>
-            <button className="secondary" disabled={!!busy} onClick={e => { e.stopPropagation(); void act(c, 'later'); }} aria-label="Later in this Deck">⤓</button>
+            <button className="primary" data-do="go" disabled={!!busy} onClick={e => { e.stopPropagation(); void act(c, 'apply'); }}>{busy === c.id ? '…' : 'Apply'}</button>
+            <button className="secondary" data-do="skip" disabled={!!busy} onClick={e => { e.stopPropagation(); void act(c, 'skip'); }}>Skip</button>
+            <button className="secondary" data-do="later" disabled={!!busy} onClick={e => { e.stopPropagation(); void act(c, 'later'); }} aria-label="Later in this Deck">⤓</button>
           </div>
         </article>)}</div>}
     {cards && left > 0 && <p className="list-say">{left} more after these: {best ? 'best fit first, then newest.' : "the fit check's picks, posted in the last 4 days, employers that sponsor, then fit."}</p>}

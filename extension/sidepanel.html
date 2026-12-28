@@ -4,47 +4,63 @@
 <meta charset="utf-8">
 <title>JobSearch Studio</title>
 <style>
-  :root { --bg:#f7f6f1; --fg:#1f2a22; --muted:#6b7468; --line:#dfe2d8; --ok:#2f6b3f; --warn:#9a6a10; --bad:#a33a2a; --chip:#eef1e8; color-scheme: light dark; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#161a17; --fg:#e8ebe4; --muted:#9aa396; --line:#2c332d; --ok:#7fc28e; --warn:#e0b25a; --bad:#ec8a7a; --chip:#222a24; } }
-  body { margin:0; padding:14px; font:13px/1.45 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--fg); }
-  h1 { font-size:14px; margin:0 0 10px; } h2 { font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:16px 0 6px; }
-  button, select, input, textarea { font:inherit; } button { padding:7px 12px; border-radius:8px; border:1px solid var(--line); background:transparent; color:var(--fg); cursor:pointer; }
-  button.primary { background:var(--fg); color:var(--bg); border-color:var(--fg); } button:disabled { opacity:.5; cursor:default; }
-  button.small { padding:3px 8px; font-size:12px; }
-  button { transition:background-color .12s, border-color .12s, transform .12s; }
-  button:hover:not(:disabled):not(.primary) { background:var(--chip); border-color:var(--muted); }
-  button:focus-visible { outline:2px solid var(--ok); outline-offset:3px; }
-  button:active:not(:disabled) { transform:translateY(1px); }
-  button.copied { color:var(--ok); border-color:var(--ok); background:var(--chip); }
-  button.copy-failed { color:var(--bad); border-color:var(--bad); }
-  input, select, textarea { width:100%; box-sizing:border-box; padding:6px 8px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--fg); }
-  textarea { min-height:60px; resize:vertical; }
-  a { color:inherit; }
+  /* The dashboard's look (apps/web/src/style.css): white or black, soft grey cards, pill buttons, and one dark stage for the
+     job you are on. Green does it, coral says no, blue only looks or waits. Light or dark follows the Mac. */
+  :root { --bg:#fff; --fg:#0b0c0b; --muted:#5c625e; --line:#e4e6e4; --ok:#007a43; --warn:#8a5a00; --bad:#b3261e; --chip:#f4f5f4; --hover:#e9ebe9;
+    --go:#00ff81; --people:#f88379; --sky:#82c8e5; --stage:#0b0c0b; --stage-ink:#f5f7f6; --glide:cubic-bezier(.22,1,.36,1); color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0b0c0b; --fg:#f5f7f6; --muted:#a3aaa6; --line:#2a2d2b; --ok:#00ff81; --warn:#ffc24d; --bad:#ff9a8f; --chip:#171918; --hover:#242725; --stage:#171918; } }
+  body { margin:0; padding:18px 16px 28px; font:13px/1.5 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--fg); -webkit-font-smoothing:antialiased; }
+  h1 { margin:0 0 16px; } .logo { display:block; width:150px; height:auto; } .name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  h2 { font-size:15px; font-weight:700; letter-spacing:-.02em; margin:24px 0 8px; }
+  button, select, input, textarea { font:inherit; }
+  button, a.primary { box-sizing:border-box; min-height:36px; padding:7px 15px; border:0; border-radius:999px; background:var(--chip); color:var(--fg); font-weight:600; cursor:pointer; transition:transform .25s var(--glide), background-color .2s, box-shadow .25s var(--glide); }
+  button.primary, a.primary { background:var(--fg); color:var(--bg); } a.primary { display:inline-flex; align-items:center; text-decoration:none; }
+  button:disabled { opacity:.5; cursor:default; } button.small { min-height:28px; padding:3px 12px; font-size:12px; }
+  button:hover:not(:disabled):not(.primary) { background:var(--hover); } button:hover:not(:disabled), a.primary:hover { transform:translateY(-1px); }
+  button:active:not(:disabled), a.primary:active { transform:scale(.96); }
+  button:focus-visible, a:focus-visible { outline:2px solid var(--ok); outline-offset:3px; }
+  :is(#fill, #fillmore, #tplfill, #savetoken) { background:var(--go); color:#0b0c0b; font-weight:700; box-shadow:0 3px 0 color-mix(in srgb, var(--go) 52%, #0b0c0b); }
+  :is(#fill, #fillmore, #tplfill, #savetoken):active:not(:disabled) { transform:translateY(3px); box-shadow:0 0 0 #0b0c0b; }
+  #fill { flex:1; min-height:44px; font-size:15px; } #refresh { min-height:44px; }
+  :is(#manual-match-no, #stopwait), :is(#manual-match-no, #stopwait):hover:not(:disabled) { background:color-mix(in srgb, var(--people) 38%, var(--bg)); }
+  :is(#tell-later, #suggest, #emailcode, #tplcopy), :is(#tell-later, #suggest, #emailcode, #tplcopy):hover:not(:disabled) { background:color-mix(in srgb, var(--sky) 38%, var(--bg)); }
+  button.copied, button.copied:hover:not(:disabled) { color:#0b0c0b; background:var(--go); }
+  button.copy-failed { color:var(--bad); }
+  input, select, textarea { width:100%; box-sizing:border-box; min-height:36px; margin:3px 0; padding:7px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--fg); }
+  input[type=checkbox], input[type=radio] { width:auto; min-height:0; margin:0 6px 0 0; accent-color:var(--ok); }
+  :is(input, select, textarea):focus-visible { outline:2px solid var(--ok); outline-offset:1px; }
+  textarea { min-height:72px; resize:vertical; }
+  a { color:inherit; text-underline-offset:3px; } summary { cursor:pointer; }
   [hidden] { display:none !important; } /* a row's display:flex must not show what fits another page */
-  .startup-card { border-color:var(--accent, #315ec9); } .startup-card h3 { margin:0 0 4px; font-size:14px; } .startup-card p { margin:4px 0; }
-  .row { display:flex; gap:8px; margin:8px 0; flex-wrap:wrap; align-items:center; } .muted { color:var(--muted); } .card { border:1px solid var(--line); border-radius:10px; padding:10px; margin:8px 0; }
-  .match b { display:block; font-size:14px; } .match .ok { color:var(--ok); } .match .warn { color:var(--warn); }
-  ul { list-style:none; padding:0; margin:0; } li { padding:7px 0; border-bottom:1px solid var(--line); } li small { display:block; color:var(--muted); }
-  .q { font-weight:600; } .src { font-size:10px; padding:1px 6px; border-radius:10px; background:var(--chip); color:var(--muted); margin-left:6px; font-weight:400; }
+  nav.row { gap:2px; padding:4px; border-radius:999px; background:var(--chip); } nav.row button { flex:1; min-height:32px; background:none; color:var(--muted); } nav.row button.primary { background:var(--fg); color:var(--bg); }
+  .row { display:flex; gap:8px; margin:12px 0; flex-wrap:wrap; align-items:center; } .muted { color:var(--muted); }
+  .card { border-radius:18px; padding:16px; margin:12px 0; background:var(--chip); } .card :where(button:not(.primary)) { background:var(--bg); } .card > :first-child { margin-top:0; } .card > :last-child { margin-bottom:0; }
+  .startup-card h3 { margin:0 0 4px; font-size:15px; letter-spacing:-.02em; } .startup-card p { margin:4px 0; }
+  .match { --fg:var(--stage-ink); --bg:#0b0c0b; --muted:#a3aaa6; --line:#3a3e3b; --ok:#00ff81; --warn:#ffc24d; --bad:#ff9a8f; --chip:#242725; --hover:#303432; padding:20px 18px;
+    background:radial-gradient(90% 90% at 100% 0, color-mix(in srgb, var(--go) 20%, transparent), transparent), var(--stage); color:var(--fg); }
+  .match:empty { display:none; } .match b { display:block; font-size:18px; line-height:1.2; letter-spacing:-.03em; } .match .ok { color:var(--ok); } .match .warn { color:var(--warn); }
+  ul { list-style:none; padding:0; margin:0; } li { padding:11px 0; border-bottom:1px solid var(--line); } li:last-child { border-bottom:0; } li small { display:block; color:var(--muted); }
+  .q { font-weight:600; } .src { font-size:11px; padding:1px 8px; border-radius:999px; background:var(--chip); color:var(--muted); margin-left:6px; font-weight:400; }
   .filled,.kept { color:var(--ok); } .needs_you,.changed { color:var(--warn); } .failed { color:var(--bad); } .skipped { color:var(--muted); }
-  #review .opt { display: block; font-weight: normal; margin: 2px 0; }
-  .profile-field { display:flex; gap:10px; align-items:center; }
+  :is(.filled, .kept, .needs_you, .changed, .failed) { font-weight:600; }
+  #review .opt { display: block; font-weight: normal; margin: 4px 0; }
+  .profile-field { display:flex; gap:10px; align-items:center; padding:11px 14px; margin:8px 0; }
   .profile-field > div { flex:1; min-width:0; overflow-wrap:anywhere; }
   .profile-field small { display:block; color:var(--muted); }
-  #fill-progress { position:sticky; top:0; z-index:20; background:var(--bg); box-shadow:0 3px 8px #0001; }
+  #fill-progress { position:sticky; top:8px; z-index:20; box-shadow:0 6px 20px #0002; }
   #fill-progress .row { margin:0 0 6px; }
   #fill-progress-detail { margin:4px 0; overflow-wrap:anywhere; max-height:4.5em; overflow:hidden; }
   #fill-progress-counts { display:block; }
-  .fill-indicator { width:10px; height:10px; border-radius:50%; background:var(--ok); flex:none; }
+  .fill-indicator { width:10px; height:10px; border-radius:50%; background:var(--go); flex:none; }
   #fill-progress[data-state="working"] .fill-indicator { background:transparent; border:2px solid var(--line); border-top-color:var(--fg); animation:fill-spin .9s linear infinite; }
-  #fill-progress[data-state="waiting"] .fill-indicator { background:var(--warn); }
+  #fill-progress[data-state="waiting"] .fill-indicator { background:#ffa900; }
   #fill-progress[data-state="stopped"] .fill-indicator { background:var(--bad); }
   @keyframes fill-spin { to { transform:rotate(360deg); } }
-  @media (prefers-reduced-motion:reduce) { #fill-progress[data-state="working"] .fill-indicator { animation:none; } }
+  @media (prefers-reduced-motion:reduce) { button, a.primary { transition:none; } #fill-progress[data-state="working"] .fill-indicator { animation:none; } }
 </style>
 </head>
 <body>
-  <h1>JobSearch Studio</h1>
+  <h1><!-- apps/web/public/logo.svg --><svg class="logo" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="140 24 1886 384"><style>.w{fill:none;stroke:#0b0c0b;stroke-width:45}.w .d{fill:#0b0c0b;stroke:none}@media(prefers-color-scheme:dark){.w{stroke:#f5f7f6}.w .d{fill:#f5f7f6}}</style><g fill="none" stroke-width="21"><circle cx="324" cy="225" r="167" stroke="#00ff81" opacity=".2"/><path d="M475.4 154.4A167 167 0 1 1 386.6 70.2" stroke="#00ff81"/><circle cx="324" cy="225" r="134" stroke="#f88379" opacity=".2"/><path d="M445.4 168.4A134 134 0 1 1 374.2 100.8" stroke="#f88379"/><circle cx="324" cy="225" r="101" stroke="#00f0ff" opacity=".2"/><path d="M415.5 182.3A101 101 0 1 1 361.8 131.4" stroke="#00f0ff"/></g><path d="M511 35L420 71L447 87L478 70L460 101L472 122Z" fill="#00ff81" stroke="#00ff81" stroke-width="10" stroke-linejoin="round"/><path d="M284 223L314 253L366 202" fill="none" stroke="#00ff81" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><g class="w"><path d="M688 108V243A50.5 50.5 0 0 1 587 243V247M929.5 103V312M1272 162C1262 136 1243 123 1218 123C1188 123 1165 138 1165 163C1165 192 1194 199 1222 207C1252 215 1276 226 1276 254C1276 281 1250 295 1220 295C1186 295 1164 280 1155 253M1359 117V256Q1359 290 1392 290H1418M1316 175H1417M1456 155V242A52 52 0 0 0 1560 242M1560 155V312M1740 101V312M1811 155V312"/><circle cx="809" cy="233" r="61"/><circle cx="992" cy="233" r="61"/><circle cx="1677" cy="233" r="61"/><circle cx="1936" cy="233" r="61"/><circle class="d" cx="1811" cy="116" r="26"/></g></svg><span class="name">JobSearch Studio</span></h1>
   <div id="pair" hidden>
     <p>Paste the code from Studio: Settings → Setup → Chrome.</p>
     <input id="token" aria-label="Pairing token" placeholder="Code">

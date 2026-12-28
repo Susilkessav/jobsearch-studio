@@ -1,3 +1,4 @@
+import {tone} from './tones.ts';
 import {BETA} from './beta.ts';
 import {EmailSchedule} from './email-schedule.tsx';
 import {startupApplicationHref, startupHref} from './startup-links.ts';
@@ -267,9 +268,9 @@ export function People({company, contactId, messageId, inline}: {company?: strin
     const status = PEOPLE_FILTERS.find(([name, re]) => name !== 'All' && re.test(c.next))?.[0], when = c.next.match(/\d{1,2}\/\d{1,2}\/\d{4}/)?.[0], linked = c.roles.find((r: any) => r.id === c.job_id);
     const about = [!grouped && !company && c.company, c.role && shortRole(c.role)].filter(Boolean).join(' · ');
     return <React.Fragment key={c.id}>
-      <Row mark={c.name} current={c.id === current?.id} pick={() => setOn(c.id)} title={<button className="job-title" title={c.next}>{c.name}</button>}
+      <Row mark={c.name} tone={/Reply|Follow-up/.test(status || '') ? tone('people') : undefined} current={c.id === current?.id} pick={() => setOn(c.id)} title={<button className="job-title" title={c.next}>{c.name}</button>}
         say={<>{about}{(linked ? [linked] : c.roles.slice(0, 2)).map((r: any, i: number) => <React.Fragment key={r.id}>{(about || i > 0) && ' · '}<a href={`#application/${r.id}`}>{r.title}</a></React.Fragment>)}</>}>
-        {status && <span className={`pill ${/Reply|Follow-up/.test(status) ? 'amber' : status === 'Draft ready' ? 'blue' : 'neutral'}`}>{status}{when && status === 'Waiting' ? ` · follow up after ${when}` : ''}</span>}</Row>
+        {status && <span className={`pill ${/Reply|Follow-up/.test(status) ? tone('people') : status === 'Draft ready' ? 'blue' : 'neutral'}`}>{status}{when && status === 'Waiting' ? ` · follow up after ${when}` : ''}</span>}</Row>
       {!wide && c.id === current?.id && card(c)}</React.Fragment>; };
   const show = (name: string) => { setFilter(name); setFolded(null); setOn(null); };
   return <section className="people-page">
@@ -288,7 +289,7 @@ export function People({company, contactId, messageId, inline}: {company?: strin
       {/* Everyone is grouped by company: who you have written to at each, and for which roles. */}
       <div className="job-list"><FirstFew key={filter + only + search} cap={25} rows={!grouped ? matches.map(row) : groups.map(([co, list]) => <Group key={co} id={groupId(co)} open={open} searching={!!search.trim()} title={co}
         sub={<>{list.length} {list.length === 1 ? 'person' : 'people'}{roles(list) && ` · for ${roles(list)}`}</>}
-        right={list.some(isDue) ? <span className="pill amber">{list.filter(isDue).length} due</span> : undefined} rows={list.map(row)}/>)}/></div>
+        right={list.some(isDue) ? <span className={`pill ${tone('people')}`}>{list.filter(isDue).length} due</span> : undefined} rows={list.map(row)}/>)}/></div>
       <FoldRow label="How sending works" title="How sending works" say="Nothing goes to anyone until you approve or send it."><p>People you add, one entry per person per company. Studio never looks people up. Copy a draft and send it yourself, then mark it sent; or, with Sending on, approve an email and Studio sends exactly that text after its checks. Sending and LinkedIn limits are in <a href="#outreach">Settings → Outreach</a>.</p></FoldRow>
     </Columns>
   </section>;

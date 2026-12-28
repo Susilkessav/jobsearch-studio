@@ -9,17 +9,17 @@
     const el = (tag, text, css = '') => {
       const e = document.createElement(tag); e.textContent = text;
       if (['button', 'input'].includes(tag)) {
-        e.onfocus = () => { e.style.outline = '2px solid #0a66c2'; e.style.outlineOffset = '2px'; };
+        e.onfocus = () => { e.style.outline = '2px solid #007a43'; e.style.outlineOffset = '2px'; };
         e.onblur = () => { e.style.outline = ''; };
       }
-      e.style.cssText = `all:initial;box-sizing:border-box;font:13px -apple-system,system-ui,sans-serif;color:#202124;${css}`;
+      e.style.cssText = `all:initial;box-sizing:border-box;font:13px -apple-system,system-ui,sans-serif;color:#0b0c0b;${css}`;
       return e;
     };
     const root = el('div', '', 'display:block;min-width:0;width:100%;'); root.value = value;
-    const summary = el('button', '', 'display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer;border:1px solid #bbb;border-radius:6px;padding:8px;background:#fff;');
+    const summary = el('button', '', 'display:block;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere;cursor:pointer;border:1px solid #e4e6e4;border-radius:14px;padding:11px 14px;background:#fff;');
     summary.type = 'button'; summary.setAttribute('aria-expanded', 'false');
-    const panel = el('div', '', 'display:block;padding:8px;border:1px solid #bbb;border-radius:6px;background:#fff;'); panel.hidden = true; panel.style.display = 'none';
-    const search = el('input', '', 'display:block;width:100%;padding:8px;border:1px solid #888;border-radius:4px;');
+    const panel = el('div', '', 'display:block;margin-top:6px;padding:12px;border:1px solid #e4e6e4;border-radius:14px;background:#fff;'); panel.hidden = true; panel.style.display = 'none';
+    const search = el('input', '', 'display:block;width:100%;padding:9px 14px;border:1px solid #c9cdca;border-radius:999px;');
     search.placeholder = 'Search company, role, or paste job link…'; search.setAttribute('aria-label', 'Search jobs');
     const filters = el('div', '', 'display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;');
     const results = el('div', '', 'display:block;max-height:260px;overflow-y:auto;');
@@ -39,18 +39,18 @@
         terms.every(t => `${j.company} ${j.title} ${j.location || ''} ${j.url || ''}`.toLowerCase().includes(t)));
       results.replaceChildren(); count.textContent = `${found.length} jobs${found.length ? '' : ' — try All jobs or another search'}`;
       for (const j of found) {
-        const b = el('button', '', 'display:block;width:100%;text-align:left;white-space:normal;cursor:pointer;padding:9px;border:1px solid #ddd;border-radius:4px;margin-bottom:4px;background:#fff;');
+        const b = el('button', '', 'display:block;width:100%;text-align:left;white-space:normal;cursor:pointer;padding:10px 12px;border:1px solid #e4e6e4;border-radius:12px;margin-bottom:6px;background:#fff;');
         b.type = 'button'; b.setAttribute('aria-pressed', String(j.jobId === pending));
-        if (j.jobId === pending) { b.style.background = '#e8f2ff'; b.style.borderColor = '#0a66c2'; }
+        if (j.jobId === pending) { b.style.background = '#e2f8ec'; b.style.borderColor = '#007a43'; }
         for (const [tag, text, css] of [['strong', j.company, 'font-weight:600;'], ['div', j.title, ''], ['div', [j.location, j.status, j.templateReady && 'Template ready', j.reason].filter(Boolean).join(' · '), 'color:#555;font-size:12px;']]) b.append(el(tag, text, `display:block;overflow-wrap:anywhere;${css}`));
         b.onclick = () => { pending = j.jobId; apply.disabled = false; draw(); apply.focus(); }; results.append(b);
       }
     };
     for (const name of ['Suggested', 'Saved & in progress', 'All jobs']) {
-      const b = el('button', name, 'cursor:pointer;padding:5px;border:1px solid #aaa;border-radius:4px;'); b.type = 'button';
+      const b = el('button', name, 'cursor:pointer;padding:5px 11px;border-radius:999px;background:#f4f5f4;'); b.type = 'button';
       b.onclick = () => { filter = name; draw(); }; filters.append(b);
     }
-    const apply = el('button', 'Use this job', 'display:inline-block;cursor:pointer;padding:7px;background:#0a66c2;color:white;border-radius:5px;margin-top:8px;'); apply.type = 'button'; apply.disabled = !pending;
+    const apply = el('button', 'Use this job', 'display:inline-block;cursor:pointer;padding:8px 16px;background:#00ff81;color:#0b0c0b;font-weight:600;border-radius:999px;margin-top:8px;'); apply.type = 'button'; apply.disabled = !pending;
     apply.onclick = () => { if (onChange?.(pending) === false) return; root.value = pending; updateSummary(); close(); root.dispatchEvent(new Event('change')); };
     const cancel = el('button', 'Cancel', 'cursor:pointer;padding:7px;'); cancel.type = 'button'; cancel.onclick = close;
     summary.onclick = () => { panel.hidden = !panel.hidden; panel.style.display = panel.hidden ? 'none' : 'block'; summary.setAttribute('aria-expanded', String(!panel.hidden)); pending = root.value; apply.disabled = !pending; draw(); if (!panel.hidden) search.focus(); };

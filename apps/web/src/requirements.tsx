@@ -87,6 +87,17 @@ function Freshness({jobId}: {jobId: string}) {
     {f.repostOf ? ` · a repost: the same role here was first seen ${new Date(f.repostOf.firstSeenAt).toLocaleDateString()}` : ''}</p>;
 }
 
+// The same counts as matchText, as numbers with one bar: a piece for each kind of required line, as long as its count.
+function AskSum({s, preferred}: {s: any; preferred: number}) {
+  const all = s.required || 0, parts = [['sent', s.requiredMet], ['people', s.requiredGaps], ['answer', s.requiredCheck], ['rest', all - s.requiredMet - s.requiredGaps - s.requiredCheck]].filter(([, n]) => Number(n) > 0);
+  const tile = (tone: string, n: string | number, say: string) => <div><dt><i className={`tone-${tone}`} aria-hidden="true"/>{say}</dt><dd>{n}</dd></div>;
+  return <div className="ask-sum">
+    {parts.length > 0 && <div className="ask-bar" aria-hidden="true">{parts.map(([tone, n]) => <i key={tone} className={`tone-${tone}`} style={{flexGrow: Number(n)}}/>)}</div>}
+    {(all > 0 || preferred > 0) && <dl>{all > 0 && <>{tile('sent', `${s.requiredMet} of ${all}`, 'Required you have')}{tile('people', s.requiredGaps, 'Gaps')}{tile('answer', s.requiredCheck, 'To check yourself')}</>}{preferred > 0 && tile('prepare', `${s.preferredMet} of ${preferred}`, 'Preferred you have')}</dl>}
+    {s.resume && <p>On this resume: {s.resume.shown} shown by a bullet{s.resume.listed ? `, ${s.resume.listed} only in SKILLS` : ''}{s.resume.missing ? `, ${s.resume.missing} not on it` : ''}.</p>}
+    <p>A missing line is not a rejection, and a match is not a promise.</p></div>;
+}
+
 export function Requirements({jobId}: {jobId: string}) {
   const [r, setR] = useState<any>(null), [err, setErr] = useState('');
   // call() throws on a refusal; reading an error as the posting's lines took the whole page down.
@@ -102,7 +113,7 @@ export function Requirements({jobId}: {jobId: string}) {
     {x.resume && <div style={{fontSize: 12, color: x.resume === 'shown' ? 'var(--brand-ink)' : 'var(--you-ink)'}}>{ON_PAGE[x.resume]}{x.proof[0] ? `: “${x.proof[0]}”` : ''}</div>}
     {x.gaps.length > 0 && <div style={{fontSize: 12, color: 'var(--bad-ink)'}}>No exposure in your facts: {x.gaps.join(', ')}</div>}
     {x.constraints.length > 0 && <div style={{fontSize: 12, color: 'var(--ink-muted)'}}>Yours to judge: {x.constraints.join(', ')}</div>}
-    <div className="detail-actions" style={{margin: '6px 0 0'}}>{(['have', 'gap', 'ignore'] as const).map(v => <button key={v} className="text-button" onClick={() => void mark(x.key, x.yours?.verdict === v ? null : v)}>{x.yours?.verdict === v ? '✓ ' : ''}{v === 'have' ? 'I have it' : v === 'gap' ? "It's a gap" : "Doesn't matter"}</button>)}</div>
+    <div className="ask-yours" role="group" aria-label="Your answer">{(['have', 'gap', 'ignore'] as const).map(v => <button key={v} className={`tone-${v === 'have' ? 'sent' : v === 'gap' ? 'people' : 'rest'}`} aria-pressed={x.yours?.verdict === v} onClick={() => void mark(x.key, x.yours?.verdict === v ? null : v)}>{x.yours?.verdict === v ? '✓ ' : ''}{v === 'have' ? 'I have it' : v === 'gap' ? "It's a gap" : "Doesn't matter"}</button>)}</div>
   </li>;
   const s = r.summary;
   return <section>
@@ -113,7 +124,7 @@ export function Requirements({jobId}: {jobId: string}) {
       {r.jdChange.added.length > 0 && <><div>Added:</div><ul>{r.jdChange.added.map((l: string) => <li key={l}>{l}</li>)}</ul></>}
       {r.jdChange.removed.length > 0 && <><div>Removed:</div><ul>{r.jdChange.removed.map((l: string) => <li key={l}>{l}</li>)}</ul></>}
     </div>}
-    <p>{matchText(s)} Preferred you have: {s.preferredMet}. A missing line is not a rejection, and a match is not a promise.</p>
+    <AskSum s={s} preferred={r.preferred.length}/>
     <h2>Required</h2>{r.required.length ? <ul>{r.required.map(line)}</ul> : <p>No required section found in the posting.</p>}
     {r.preferred.length > 0 && <><h2>Preferred</h2><ul>{r.preferred.map(line)}</ul></>}
     {r.constraints.length > 0 && <><h2>Elsewhere in the posting</h2><ul>{r.constraints.map(line)}</ul></>}

@@ -252,7 +252,7 @@ test('Insights recovers from a failed request after a successful live refresh', 
   try {
     await page.getByRole('alert').filter({hasText: 'Insights could not be loaded.'}).waitFor();
     available = true; await page.evaluate(() => (window as any).studioRefresh());
-    await page.getByRole('heading', {name: 'Insights', exact: true, level: 2}).waitFor({timeout: 10000});
+    await page.getByRole('heading', {name: 'More details', exact: true, level: 2}).waitFor({timeout: 10000});
     assert.ok(loads >= 2);
     assert.equal(await page.getByRole('alert').count(), 0);
   } finally { await page.close(); }
@@ -773,6 +773,23 @@ test('a pending import survives closing the dialog and a failed progress read', 
   } finally { await page.close(); }
 });
 
+test('the extension has the same logo, and an icon of each size Chrome asks for', () => {
+  const manifest = JSON.parse(readFileSync('extension/manifest.json', 'utf8')), panel = readFileSync('extension/sidepanel.html', 'utf8');
+  assert.deepEqual(Object.keys(manifest.icons), ['16', '32', '48', '128']); assert.deepEqual(manifest.action.default_icon, manifest.icons);
+  for (const [size, file] of Object.entries(manifest.icons) as [string, string][]) assert.equal(readFileSync(`extension/${file}`).readUInt32BE(16), Number(size), `${file} is ${size} wide`);
+  const shapes = (svg: string) => [...svg.matchAll(/ d="([^"]+)"/g)].map(m => m[1]), logo = shapes(readFileSync('apps/web/public/logo.svg', 'utf8'));
+  assert.ok(logo.length > 4); assert.deepEqual(shapes(panel.match(/<svg class="logo"[\s\S]*?<\/svg>/)![0]), logo, 'drawn the same as the dashboard logo');
+});
+test('the logo is in the sidebar and on the browser tab', async () => {
+  const page = await dashboard('#today');
+  try {
+    const logo = page.getByRole('link', {name: 'JobSearch Studio home'}).locator('svg'), box = (await logo.boundingBox())!, side = (await page.locator('.sidebar').boundingBox())!;
+    assert.ok(box.width > 120 && box.x + box.width <= side.x + side.width, 'it fits the sidebar');
+    const icon = await page.locator('link[rel=icon]').getAttribute('href'), svg = readFileSync(`apps/web/public${icon}`, 'utf8');
+    assert.match(svg, /^<svg [^]*Job Studio/); assert.doesNotMatch(svg, /<script|https?:\/\/(?!www\.w3\.org)/);
+  } finally { await page.close(); }
+});
+
 test('workspace titles, actions and navigation retain their hierarchy on desktop and phone', async () => {
   const page = await dashboard('#applications/resume');
   try {
@@ -780,7 +797,8 @@ test('workspace titles, actions and navigation retain their hierarchy on desktop
     const action = page.locator('.topbar .primary');
     const selected = page.locator('.sidebar nav button.active');
     assert.equal(await selected.innerText(), 'Pipeline');
-    assert.equal(await selected.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(255, 255, 255)', 'the open page is the white one in the light sidebar');
+    const fill = (el: Element) => getComputedStyle(el).backgroundColor;
+    assert.notEqual(await selected.evaluate(fill), await page.locator('.sidebar nav button:not(.active)').first().evaluate(fill), 'the open page stands out in the sidebar');
     assert.ok(await title.evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 24));
     assert.ok(await action.evaluate(el => el.getBoundingClientRect().height >= 40));
     await page.setViewportSize({width: 390, height: 844});
@@ -795,6 +813,20 @@ test('workspace titles, actions and navigation retain their hierarchy on desktop
   } finally {
     await page.close();
   }
+});
+
+test('the sidebar button shows a sidebar on a wide window and a menu sign on a narrow one, and says what it will do', async () => {
+  const page = await dashboard('#applications/resume');
+  try {
+    const toggle = page.getByRole('button', {name: 'Toggle navigation'}), icon = toggle.locator('.rail-icon'), menu = toggle.locator('.rail-menu');
+    assert.ok(await icon.isVisible()); assert.ok(!await menu.isVisible());
+    assert.equal(await toggle.getAttribute('title'), 'Hide sidebar');
+    await toggle.click(); await page.locator('.sidebar').waitFor({state: 'hidden'});
+    assert.equal(await toggle.getAttribute('title'), 'Show sidebar'); assert.ok(await icon.isVisible());
+    await toggle.click(); await page.locator('.sidebar').waitFor();
+    await page.setViewportSize({width: 390, height: 844});
+    await menu.waitFor(); assert.ok(!await icon.isVisible());
+  } finally { await page.close(); }
 });
 
 test('Resume Studio keeps navigation, TeX and PDF open while previewing, applying and undoing one bullet', async () => {

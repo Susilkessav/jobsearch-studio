@@ -73,10 +73,10 @@ export function Needs({query='', skip}: {query?: string; skip?: boolean} = {}) {
     {d.accounts.length > 0 && <h3>Sign-ins needing action · {d.accounts.length}</h3>}
     {d.accounts.map((a: any) => <article className="evidence" key={a.host}><div><strong>Sign-in at {a.host} {ACCOUNT[a.state] || a.state}</strong><span>{a.note || ''}</span></div>
       <div className="detail-actions"><a href={`https://${a.host}`} target="_blank" rel="noreferrer">Open the site ↗</a></div></article>)}
-    {group && [group].map(({job, questions}) => <OneAtATime key={job.jobId} label="One application's questions" at={at + 1} total={groups.length}
+    {group && [group].map(({job, questions}) => <OneAtATime key={job.jobId} label="One application's questions" page={job.jobId} at={at + 1} total={groups.length}
       about={<><h2>{job.company} · {job.title}</h2><p>{plural(questions.length, 'question')} open</p></>} actions={<>
-        <button className="secondary" disabled={groups.length < 2} onClick={() => setPick(groups[(at + 1) % groups.length].job.jobId)}>Later</button>
-        {skip && <button className="secondary" disabled={!!busy} onClick={act('skip' + job.jobId, async () => {
+        <button className="secondary" data-do="later" disabled={groups.length < 2} onClick={() => setPick(groups[(at + 1) % groups.length].job.jobId)}>Later</button>
+        {skip && <button className="secondary" data-do="skip" disabled={!!busy} onClick={act('skip' + job.jobId, async () => {
           const {job: full} = await call(`/jobs/${job.jobId}`);
           await setJobState(full, 'dismissed', load);
         }, () => `Skipped ${job.company}.`)}>Skip job</button>}

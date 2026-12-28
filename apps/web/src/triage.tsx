@@ -42,14 +42,14 @@ export function Triage({jobs, done}: {jobs: any[]; done: () => void}) {
   });
   if (!job) return <div className="empty"><p>Nothing left to triage in this list.</p>{msg && <p role="status">{msg}</p>}</div>;
   const s = req?.summary;
-  return <OneAtATime label="One at a time" at={at + 1} total={left.length} keys="A apply, S skip, L later, Enter open it beside the list" message={msg} about={<>
+  return <OneAtATime label="One at a time" page={job.id} at={at + 1} total={left.length} keys="A apply, S skip, L later, Enter open it beside the list" message={msg} about={<>
     <div className="job-company">{job.company} · {label(job.family)} · {job.location || 'Location unstated'} · {label(job.arrangement)}</div>
     <h2>{job.title}</h2>
     <div className="job-tags"><span className="pill neutral">{sponsorshipLabel(job.sponsorship)}</span><span className="pill neutral">{label(job.seniority)}</span>
       {job.fitVerdict && <span className={`pill ${job.fitVerdict === 'SKIP' ? 'muted' : 'green'}`}>Fit check: {job.fitVerdict.toLowerCase().replace(/-/g, ' ')}</span>}</div></>} actions={<>
-      <button className="primary" disabled={!!busy} onClick={apply}>{busy === 'apply' ? 'Preparing…' : 'Apply (A)'}</button>
-      <button disabled={!!busy} onClick={skip}>{busy === 'skip' ? 'Skipping…' : 'Skip (S)'}</button>
-      <button disabled={!!busy || left.length < 2} onClick={later}>Later in this list (L)</button>
+      <button className="primary" data-do="go" disabled={!!busy} onClick={apply}>{busy === 'apply' ? 'Preparing…' : 'Apply (A)'}</button>
+      <button data-do="skip" disabled={!!busy} onClick={skip}>{busy === 'skip' ? 'Skipping…' : 'Skip (S)'}</button>
+      <button data-do="later" disabled={!!busy || left.length < 2} onClick={later}>Later in this list (L)</button>
       <a href={`#application/${job.id}`}>Open it (Enter)</a></>}>
     {req === null ? <p role="status">Reading what it requires…</p> : req && <>
       <p>{matchText(s)}{s.preferredMet ? ` Preferred you have: ${s.preferredMet}.` : ''}</p>

@@ -2,6 +2,7 @@
 // different kinds, everything else as one line, and the numbers at the side. Before, every kind of work was a list of its
 // own here and the page was 4,700 pixels tall. #today/<step> is one kind of work, one item at a time; its whole list is
 // folded under it, so nothing you could do from a list is gone. Which jobs, their stage and next step come from the server.
+import type {Does} from './button-moves.ts';
 import React, {useEffect, useState} from 'react';
 import {jobPersonHref, personHref} from '../../../packages/contracts/src/studio-links.ts';
 import {WorkingTag} from './activity.tsx';
@@ -17,14 +18,18 @@ import {useAction} from './outreach.tsx';
 import {FollowupActions} from './outreach-actions.tsx';
 import {YourImports} from './own-imports.tsx';
 import {Columns, OneAtATime, PageTabs, Row, Section} from './pieces.tsx';
+import {type Goal} from './rings.tsx';
+import {Stage} from './stage.tsx';
 import {MorningSample} from './samples.tsx';
 import {DailyRow} from './flow.tsx';
+import {tone} from './tones.ts';
 
 const when = (t: number) => new Date(t).toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 type Item = {key: string; jobId?: string; mark: string; title: string; href: string; say: React.ReactNode; tag?: React.ReactNode; more?: React.ReactNode; actions?: React.ReactNode};
-type Kind = {key: string; name: string; unit: [string, string]; verb: string; items: Item[]; quiet?: boolean};
+// stage: the part of a job's way this kind belongs to, for its colour (tones.ts).
+type Kind = {key: string; stage: string; name: string; unit: [string, string]; verb: string; items: Item[]; quiet?: boolean};
 
 // What each kind of email suggests, and the button that says yes. Studio never records one of these by itself.
 const SUGGEST: Record<string, [string, string]> = {rejection: ['looks like a rejection', 'Mark Rejected'], interview: ['looks like an interview invitation', 'Mark Interviewing'], assessment: ['looks like an assessment invitation', 'Mark Interviewing'],
@@ -53,26 +58,28 @@ export function Today({part = ''}: {part?: string}) {
     put({t: await call('/today')});
   };
   const {busy, msg, act} = useAction(load);
-  useEffect(() => { void load().catch(() => {}); }, []);
+  // The Deck's count once: jobs are picked on another page, so it can't change while this one is open.
+  const [deck, setDeck] = useState<any>(null);
+  useEffect(() => { void load().catch(() => {}); void call('/deck/progress').then(setDeck).catch(() => {}); }, []);
   useLive(load, undefined, 3000);
   if (!d) return <div className="empty"><span className="spinner"/>Loading today…</div>;
   const {t, mail, startups} = d, off = !!busy;
-  const button = (label: string, key: string, run: () => Promise<any>, done?: (r: any) => string, primary = false) =>
-    <button key={key} className={primary ? 'primary' : 'secondary'} disabled={off} onClick={act(key, run, done)}>{label}</button>;
+  const button = (label: string, key: string, run: () => Promise<any>, done?: (r: any) => string, primary = false, does?: Does) =>
+    <button key={key} data-do={does || (primary ? 'go' : undefined)} className={primary ? 'primary' : 'secondary'} disabled={off} onClick={act(key, run, done)}>{label}</button>;
 
   // ---- Each kind of work, as items
   const rows = todayRows(t, d.needs, d.prepared, d.review), toStart = rows.filter(r => r.status === 'To start').length;
   // Snooze 3 days or dismiss one item (it comes back only if a different need appears for the job).
   const hide = (r: TodayRow) => r.hide && <>
-    {button('Snooze 3 days', 'z' + r.jobId, () => call('/today/hide', 'POST', {key: `${r.hide}:${r.jobId}`, days: 3}), () => 'Snoozed for 3 days.')}
-    {button('Dismiss', 'x' + r.jobId, () => call('/today/hide', 'POST', {key: `${r.hide}:${r.jobId}`}), () => 'Dismissed.')}</>;
-  const apps = (group: TodayRow['group']): Item[] => {
+    {button('Snooze 3 days', 'z' + r.jobId, () => call('/today/hide', 'POST', {key: `${r.hide}:${r.jobId}`, days: 3}), () => 'Snoozed for 3 days.', false, 'snooze')}
+    {button('Dismiss', 'x' + r.jobId, () => call('/today/hide', 'POST', {key: `${r.hide}:${r.jobId}`}), () => 'Dismissed.', false, 'dismiss')}</>;
+  const apps = (group: TodayRow['group'], stage: string): Item[] => {
     // One role once, as Pipeline counts it, however many postings carry it.
     const roles = new Map<string, TodayRow[]>();
     for (const r of rows.filter(r => r.group === group)) { const k = `${r.company}|${r.title}`.toLowerCase(); roles.set(k, [...roles.get(k) || [], r]); }
     return [...roles.values()].map(([r, ...same]) => ({key: r.jobId, jobId: r.jobId, mark: r.company, title: `${r.company} · ${r.title}`, href: `#application/${r.jobId}/${r.section}`,
       say: <>{r.step}{same.length > 0 && <> · also at {same.map((s, i) => <a key={s.jobId} href={`#application/${s.jobId}/${s.section}`}>{i ? ', ' : ''}{same.length > 1 ? `posting ${i + 2}` : 'another posting'}</a>)}</>}</>,
-      tag: <><span className={`pill ${r.status === 'Ready' ? 'green' : r.status === 'Needs you' ? 'amber' : 'neutral'}`}>{r.stageLabel || r.status}</span> <WorkingTag jobId={r.jobId}/></>, actions: hide(r)}));
+      tag: <><span className={`pill ${tone(stage)}`}>{r.stageLabel || r.status}</span> <WorkingTag jobId={r.jobId}/></>, actions: hide(r)}));
   };
   const emails: Item[] = (mail?.rows || []).filter((r: any) => ['ask', 'notice', 'shadow', 'suggest'].includes(r.state)).map((r: any) => {
     const [looks, yes] = SUGGEST[r.suggest] || ['', 'Yes'], job = r.jobs[0];
@@ -93,23 +100,23 @@ export function Today({part = ''}: {part?: string}) {
   });
   const quiet = new Map<string, number>((d.review?.stalled || []).map((x: any) => [x.jobId, x.days]));
   const kinds: Kind[] = [
-    {key: 'check', name: 'Did it go through?', unit: ['submission to check', 'submissions to check'], verb: 'Check', items: apps('Check it went out')},
-    {key: 'replies', name: 'Replies', unit: ['reply', 'replies'], verb: 'Reply', items: d.people.filter((p: any) => /^They replied/.test(p.next)).map((p: any) => ({key: p.id, mark: p.company, title: `${p.name} · ${p.company}`, href: personHref(p.id),
+    {key: 'check', stage: 'needs', name: 'Did it go through?', unit: ['submission to check', 'submissions to check'], verb: 'Check', items: apps('Check it went out', 'needs')},
+    {key: 'replies', stage: 'people', name: 'Replies', unit: ['reply', 'replies'], verb: 'Reply', items: d.people.filter((p: any) => /^They replied/.test(p.next)).map((p: any) => ({key: p.id, mark: p.company, title: `${p.name} · ${p.company}`, href: personHref(p.id),
       say: [...p.messages].reverse().find((m: any) => m.direction === 'in')?.body?.slice(0, 160) || 'They replied'}))},
-    {key: 'emails', name: 'Emails', unit: ['email', 'emails'], verb: 'Read', items: emails},
-    {key: 'submit', name: 'Submit', unit: ['to submit', 'to submit'], verb: 'Open', items: apps('Submit or look it over')},
-    {key: 'questions', name: 'Questions', unit: ['with questions', 'with questions'], verb: 'Answer', items: apps('Answer questions')},
-    {key: 'resumes', name: 'Resumes', unit: ['resume', 'resumes'], verb: 'Review', items: apps('Approve a resume')},
-    {key: 'finish', name: 'Finish', unit: ['to finish', 'to finish'], verb: 'Open', items: apps('Finish on the employer page')},
-    {key: 'followups', name: 'Follow-ups', unit: ['follow-up', 'follow-ups'], verb: 'Write', items: t.followups.map((f: any) => {
+    {key: 'emails', stage: 'people', name: 'Emails', unit: ['email', 'emails'], verb: 'Read', items: emails},
+    {key: 'submit', stage: 'ready', name: 'Submit', unit: ['to submit', 'to submit'], verb: 'Open', items: apps('Submit or look it over', 'ready')},
+    {key: 'questions', stage: 'needs', name: 'Questions', unit: ['with questions', 'with questions'], verb: 'Answer', items: apps('Answer questions', 'needs')},
+    {key: 'resumes', stage: 'resume', name: 'Resumes', unit: ['resume', 'resumes'], verb: 'Review', items: apps('Approve a resume', 'resume')},
+    {key: 'finish', stage: 'yourself', name: 'Finish', unit: ['to finish', 'to finish'], verb: 'Open', items: apps('Finish on the employer page', 'yourself')},
+    {key: 'followups', stage: 'people', name: 'Follow-ups', unit: ['follow-up', 'follow-ups'], verb: 'Write', items: t.followups.map((f: any) => {
       const talk = f.contact_id ? personHref(f.contact_id, f.message_id || undefined) : f.job_id && f.message_id ? jobPersonHref(f.job_id, f.message_id) : f.contact_company ? `#people/${encodeURIComponent(f.contact_company)}` : '#people';
       return {key: f.id, jobId: f.job_id || undefined, mark: f.company || f.contact_company || '?', title: [f.company || f.contact_company, f.job_id ? f.title : f.contact_name].filter(Boolean).join(' · ') || 'Open People', href: talk,
         say: `${f.kind === 'reply' ? 'Reply needed' : `Due ${when(f.due_at)}`}${quiet.get(f.job_id) ? ` · no answer in ${quiet.get(f.job_id)} days` : ''} · ${f.note}`,
         actions: <>{f.job_id && <a href={`#application/${f.job_id}`}>Open the job</a>}<FollowupActions followup={f} busy={off} run={act}/></>}; })},
     // Suggestions and Studio's own work: a step of their own, but not among what needs you.
-    {key: 'quiet', name: 'No answer yet', unit: ['with no answer', 'with no answer'], verb: 'Open', items: apps('Reach out or follow up'), quiet: true},
-    {key: 'working', name: 'Studio is working', unit: ['being prepared', 'being prepared'], verb: 'Open', items: apps('Studio is working'), quiet: true}];
-  const yours = kinds.filter(k => !k.quiet && k.items.length), total = yours.reduce((n, k) => n + k.items.length, 0), five = nextFive(yours);
+    {key: 'quiet', stage: 'people', name: 'No answer yet', unit: ['with no answer', 'with no answer'], verb: 'Open', items: apps('Reach out or follow up', 'people'), quiet: true},
+    {key: 'working', stage: 'preparing', name: 'Studio is working', unit: ['being prepared', 'being prepared'], verb: 'Open', items: apps('Studio is working', 'preparing'), quiet: true}];
+  const yours = kinds.filter(k => !k.quiet && k.items.length), five = nextFive(yours);
   const ofKind = (key: string) => kinds.find(k => k.key === key)!;
   const scan = button('Check now', 'scan', () => call('/mail-receipts/scan', 'POST', {}), r => r.error ? r.error : `Checked ${plural(r.scanned, 'email')}.`);
 
@@ -135,6 +142,9 @@ export function Today({part = ''}: {part?: string}) {
   // Settle each (phase 5): after checking the employer's records, one application or two.
   const settle = (r: any, answer: 'once' | 'twice', label: string) => button(label, `settle${answer}${r.job_id}`, () => Promise.all(twice.filter((x: any) => x.job_id === r.job_id)
     .map((x: any) => call(`/mail-receipts/${x.message_id}/settle`, 'POST', {answer}))), () => answer === 'once' ? 'Noted: one application.' : 'Noted: two applications went in.');
+  const goals: Goal[] = t.plan?.applyADay && done ? [{key: 'apply', label: 'Applications', done: done.submitted, goal: t.plan.applyADay, href: '#applications/ready'},
+    {key: 'reach', label: 'Messages', done: done.sent, goal: t.plan.outreachADay, href: '#people'},
+    ...(deck?.goal ? [{key: 'pick' as const, label: 'Jobs picked', done: deck.appliedToday, goal: deck.goal, href: '#deck'}] : [])] : [];
   const see = (href: string, label = 'See') => <a className="row-go" href={href}>{label}</a>;
   return <>
     {t.healthNotice && <p role="alert" className="banner error">{t.healthNotice} <a href="#settings">Settings → System</a></p>}
@@ -143,21 +153,17 @@ export function Today({part = ''}: {part?: string}) {
     {t.modelNotice && <p role="alert" className="banner notice">{t.modelNotice} <a href="#settings">Settings → AI models</a></p>}
     {mail?.error && <p role="alert" className="banner error">{mail.error}</p>}
     {msg && <p role="status" className="banner notice">{msg}</p>}
-    <Columns side={<><CountsRow/><OddsMeter today={done && <>Today: {done.submitted} applied · {plural(done.sent, 'message')} sent{t.plan.heldByLimit ? ` · ${t.plan.heldByLimit} held by the per-company limit` : ''}</>}/></>}>
-      <section className="start-card" aria-label="Studio now">
-        <div className="start-main"><h2>{total ? `${plural(total, 'thing needs', 'things need')} you` : 'Nothing needs you right now'}</h2>
-          <p>{total ? yours.map(k => `${k.items.length} ${k.unit[k.items.length === 1 ? 0 : 1]}`).join(' · ') : `${plural(t.upcoming, 'follow-up')} coming up.`}</p></div>
-        {total ? <a className="primary" href={`#today/${yours[0].key}`}>Start</a> : <a className="primary" href="#inbox">Browse jobs</a>}
-        {state && <p className={`start-state ${state.tone}`}><b>{state.tone === 'stopped' ? 'Stopped' : state.tone === 'paused' ? 'Partly paused' : 'Running'}</b> {state.say}
-          {state.next.href === '#rules' && <> <a href="#rules">{state.next.say} in Settings → Auto-apply</a></>}</p>}
-      </section>
+    <Stage goals={goals} waiting={yours.length > 0} href={yours[0] ? `#today/${yours[0].key}` : '#inbox'}>
+      {state && <p className={`start-state ${state.tone}`}><b>{state.tone === 'stopped' ? 'Stopped' : state.tone === 'paused' ? 'Partly paused' : 'Running'}</b> {state.say}
+        {state.next.href === '#rules' && <> <a href="#rules">{state.next.say} in Settings → Auto-apply</a></>}</p>}</Stage>
+    <Columns side={<><OddsMeter held={t.plan?.heldByLimit}/><CountsRow/></>}>
       {/* Sent twice: a second confirmation email for a role already submitted. Studio stops a second Fill now, so
           this is for checking with the employer. It stays at the top until settled. */}
       {twice.length > 0 && <div role="alert" aria-label="Possibly sent twice"><Section title="Possibly sent twice" say="A second confirmation email came for each of these. Check the employer's records, then say which.">
         {[...new Map<string, any>(twice.map((r: any) => [r.job_id, r])).values()].map(r => <Row key={r.job_id} title={<a href={`#application/${r.job_id}/tracking`}>{r.jobs[0] ? jobName(r.jobs[0]) : r.subject}</a>}
           say={`${twice.filter((x: any) => x.job_id === r.job_id).length + 1} confirmations`}>{settle(r, 'once', 'One application')}{settle(r, 'twice', 'Two went in')}</Row>)}</Section></div>}
       {five.length > 0 && <Section title="Next steps">{five.map(({kind, item: x}) =>
-        <Row key={yours[kind].key + x.key} jobId={x.jobId} mark={x.mark} title={<a href={x.href}>{x.title}</a>} say={x.say}>{see(x.href, yours[kind].verb)}</Row>)}</Section>}
+        <Row key={yours[kind].key + x.key} jobId={x.jobId} mark={x.mark} tone={tone(yours[kind].stage)} title={<a href={x.href}>{x.title}</a>} say={x.say}>{see(x.href, yours[kind].verb)}</Row>)}</Section>}
       <Section title="Also today">
         <MorningSample/>
         <DailyRow/>
@@ -183,9 +189,9 @@ export function Today({part = ''}: {part?: string}) {
 function OneItem({kind}: {kind: Kind}) {
   const [at, setAt] = useState(0), n = kind.items.length, i = Math.min(at, n - 1), x = kind.items[i];
   if (!x) return <p role="status">Nothing left here.</p>;
-  return <OneAtATime label={kind.name} at={i + 1} total={n} about={<>{x.tag && <div>{x.tag}</div>}<h2>{x.title}</h2><p>{x.say}</p></>} actions={<>
-    {x.href !== `#today/${kind.key}` && <a className="primary" href={x.href}>{kind.verb}</a>}{x.actions}
-    <button className="secondary" disabled={n < 2} onClick={() => setAt((i + 1) % n)}>Later</button></>}>{x.more}</OneAtATime>;
+  return <OneAtATime label={kind.name} page={x.key} at={i + 1} total={n} about={<>{x.tag && <div>{x.tag}</div>}<h2>{x.title}</h2><p>{x.say}</p></>} actions={<>
+    {x.href !== `#today/${kind.key}` && <a className="primary" data-do="go" href={x.href}>{kind.verb}</a>}{x.actions}
+    <button className="secondary" data-do="later" disabled={n < 2} onClick={() => setAt((i + 1) % n)}>Later</button></>}>{x.more}</OneAtATime>;
 }
 
 function EmailMode({mail, busy, act, scan}: {mail: any; busy: boolean; act: ReturnType<typeof useAction>['act']; scan: React.ReactNode}) {

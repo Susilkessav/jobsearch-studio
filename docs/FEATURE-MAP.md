@@ -9,6 +9,9 @@ The five areas are **Today, Jobs, Pipeline, People, Settings**, plus Activity fr
 | Feature today | Place after the clean-up |
 |---|---|
 | Six count tiles `CountsRow` | Today, at the side |
+| Daily goals as rings `Rings` | Today, on the `Stage` at the top: applications sent, messages sent, jobs picked |
+| Buttons move by what they do `button-moves.ts` | Every screen: `data-do` on a button sets its colour and its movement |
+| Applications by week `Momentum` | Today, at the side: This week |
 | Your next steps, 8 groups, snooze `Today` | Today, top 5; the rest one at a time from Start (`#today/<step>`), each with its whole list folded; `NewToday`, `OneItem` |
 | Your imports `YourImports` | same: Today, folded to one row that opens the full list; the extension's "Imported" line links to it |
 | Going out, remove, lane C switch `LaneList` | same: Today, one row while anything is listed, opening the full list with Remove |
@@ -20,6 +23,7 @@ The five areas are **Today, Jobs, Pipeline, People, Settings**, plus Activity fr
 | Follow-ups due, Looked over | Today, one at a time; People → Reply needed, Follow-up due |
 | People to reach out to, unsent drafts | People → Reply needed, Follow-up due |
 | Chance meter `OddsMeter` | Today, at the side: This week |
+| Full report over Today `ReportDialog` | Today, from This week; the same report as Settings → Reports |
 | Low disk or old backup warnings | Today, top, only when true |
 | Site trust suggestion | Settings → Auto-apply, under Sites that may submit automatically, or Links and accounts; one row on Today |
 | Startups today line | Today, one row; People → Startups |
@@ -172,9 +176,9 @@ All stay with their screen.
 | Pipeline | `PipelineStages` |
 | Settings → Auto-apply | `SiteHealth` |
 | Duplicates | `RetainedHistory` |
-| Settings → Reports, and the job page's Interview | `ModePick`, `HowSure`, `Wordings`, `RuleCost`, `WeeklyReview`, `MockInterview` |
+| Settings → Reports, and the job page's Interview | `ModePick`, `HowSure`, `Wordings`, `RuleCost`, `WeeklyReview`, `Figures`, `WeekBars`, `MockInterview` |
 | Resume studio, Keywords | `Weave` |
-| Navigation and Settings | `FollowedBoards`, `UpdatingMark`, `Icon`, `Activity`, `SupportTable`, `AccountsTable`, `WorkspaceDialog`, `SystemStatus`, `System`, `Workspace`, `Empty` |
+| Navigation and Settings | `FollowedBoards`, `UpdatingMark`, `Icon`, `NavIcon`, `Activity`, `SupportTable`, `AccountsTable`, `WorkspaceDialog`, `SystemStatus`, `System`, `Workspace`, `Empty` |
 | Every screen (shared pieces, `pieces.tsx`) | `PageHeader`, `PageTabs`, `Columns`, `Section`, `Row`, `FoldRow`, `SettingRow`, `SideCard`, `OneAtATime` |
 | Pipeline, Needs you | `DraftButton` |
 | People and the job page | `PersonCard`, `SiteCheck`, `TargetSignal` |

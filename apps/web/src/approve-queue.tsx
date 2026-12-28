@@ -147,13 +147,13 @@ export function ApproveQueue({d, reload, close, target}: {target?:{key:string}; 
   const title = cur.kind === 'referral' ? (cur.r.referral.due.kind === 'check' ? `Check ${cur.r.referral.name}'s referral went in` : `Thank ${cur.r.referral.name}`) : cur.kind === 'news' ? `New role at ${cur.r.company}: ${cur.r.roleNews.title}` : cur.kind === 'reply' ? `Answer ${cur.p?.name || cur.r.company}` : cur.kind === 'follow' ? `Follow up with ${cur.p?.name || cur.r.company}` : cur.kind === 'reach' ? `Write to ${cur.p.name}` : cur.kind === 'apply' ? 'Apply to the role' : 'Find someone to write to';
   const primary = cur.kind === 'referral' ? (cur.p ? `Open the conversation with ${cur.p.name}` : 'Open the startup') : cur.kind === 'apply' || cur.kind === 'news' ? 'Open the job' : cur.kind === 'find' ? 'Open the startup' : busy === 'draft' ? 'Writing the draft…'
     : cur.p?.profileUrl ? 'Open LinkedIn and use ✦ Studio draft' : `Open ${cur.p?.name || 'the person'}`;
-  return <div className="aq" tabIndex={0}><OneAtATime label="Approve queue" at={cleared + Math.min(at, left.length - 1) + 1} total={total} keys={`the letter on each button, ← and →, Esc closes · about ${minutes} min left`} message={note || undefined} about={<>
+  return <div className="aq" tabIndex={0}><OneAtATime label="Approve queue" page={String(cleared + at)} at={cleared + Math.min(at, left.length - 1) + 1} total={total} keys={`the letter on each button, ← and →, Esc closes · about ${minutes} min left`} message={note || undefined} about={<>
       <p className="aq-kind">{cur.kind === 'referral' ? `Referral · ${cur.r.company}` : cur.kind === 'news' ? `News · ${cur.r.company}` : cur.kind === 'reply' ? `They replied · ${cur.r.company}` : cur.kind === 'follow' ? `${cur.r.nextDue?.label || 'Follow-up'} · ${cur.r.company}` : cur.kind === 'reach' ? `${cur.channel === 'email' ? 'Email' : 'LinkedIn'} · ${cur.r.company}` : cur.r.company} · about {MIN[cur.kind]} min</p>
       <h2>{title}</h2>
       {cur.p && <p className="aq-who">{cur.p.name}{cur.p.role ? `, ${cur.p.role}` : ''}{cur.p.mutual ? ` · ${cur.p.mutual.startsWith('school:') ? `same school: ${cur.p.mutual.slice(7)}` : `also worked at ${cur.p.mutual.split(':')[1]}`}` : ''}{cur.p.email ? ' · email' : ''}{cur.p.profileUrl ? ' · LinkedIn' : ''}</p>}
       {cur.r.reasons?.length > 0 && <p className="aq-why">{cur.r.reasons.slice(0, 3).join(' · ')}</p>}
     </>} actions={<>
-      {(!draft || (!draft.send && draft.channel === 'linkedin')) && <button type="button" className="primary" disabled={!!busy} onClick={approve}><kbd>A</kbd> {draft ? 'Copy and open LinkedIn' : primary}</button>}
+      {(!draft || (!draft.send && draft.channel === 'linkedin')) && <button type="button" className="primary" data-do="go" disabled={!!busy} onClick={approve}><kbd>A</kbd> {draft ? 'Copy and open LinkedIn' : primary}</button>}
       {draft && !draft.send && <>
         {edit && <button disabled={!!busy} onClick={()=>void run('save',()=>call(`/messages/${draft.id}`,'PUT',edit),()=> 'Draft saved.',false)}>Save edit</button>}
         <button disabled={!!busy || !!edit} onClick={copyDraft}>Copy draft</button>
@@ -166,9 +166,9 @@ export function ApproveQueue({d, reload, close, target}: {target?:{key:string}; 
       {cur.kind === 'reply' && <button type="button" className="secondary" aria-pressed={showPrep} onClick={togglePrep}><kbd>P</kbd> Prepare for the call</button>}
       {cur.kind === 'reply' && <button type="button" className="secondary" disabled={!!busy} onClick={() => referral('promised', cur.p?.id)}><kbd>R</kbd> They'll refer me</button>}
       {cur.kind === 'referral' && <button type="button" className="secondary" disabled={!!busy} onClick={() => referral(cur.r.referral.due.kind === 'check' ? 'confirmed' : 'thanked')}><kbd>Y</kbd> {cur.r.referral.due.kind === 'check' ? 'It went in' : 'Thanked'}</button>}
-      <button type="button" className="secondary" disabled={!!busy} onClick={() => waits(cur.kind) ? skip('later') : setSkipping(!skipping)}><kbd>S</kbd> {waits(cur.kind) ? 'Later' : 'Skip startup'}</button>
+      <button type="button" className="secondary" data-do={waits(cur.kind) ? 'later' : 'skip'} disabled={!!busy} onClick={() => waits(cur.kind) ? skip('later') : setSkipping(!skipping)}><kbd>S</kbd> {waits(cur.kind) ? 'Later' : 'Skip startup'}</button>
       <button type="button" className="text-button" disabled={at === 0} onClick={() => { setAt(i => Math.max(i - 1, 0)); setEdit(null); }}><kbd>←</kbd> Back</button>
-      <button type="button" className="secondary" disabled={at >= left.length - 1} onClick={() => { setAt(i => Math.min(i + 1, left.length - 1)); setEdit(null); }}>Next <kbd>→</kbd></button>
+      <button type="button" className="secondary" data-do="later" disabled={at >= left.length - 1} onClick={() => { setAt(i => Math.min(i + 1, left.length - 1)); setEdit(null); }}>Next <kbd>→</kbd></button>
       <button type="button" className="text-button" onClick={close}>Close (Esc)</button>
     </>}>
     <div className="aq-body">

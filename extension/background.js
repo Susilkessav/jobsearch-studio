@@ -43,7 +43,7 @@ async function checkConfirmation(tabId, w) {
   if (r && (r.ok || r.status === 409)) await chrome.storage.local.remove(`watch-${tabId}`);
   // A startup's job (STARTUP-FLOW phase 4): who to tell, waiting in the side panel, with a mark on the Studio button.
   if (r?.ok) { const t = await fetch(`${API}/startups/after-apply/${encodeURIComponent(w.jobId)}`, {headers: {'x-studio-token': token}}).then(x => x.ok ? x.json() : null).catch(() => null);
-    if (t?.tell) { await chrome.storage.local.set({tell: {...t.tell, at: Date.now()}}); chrome.action.setBadgeText({text: '1'}).catch(() => {}); chrome.action.setBadgeBackgroundColor({color: '#c98a1b'}).catch(() => {}); } }
+    if (t?.tell) { await chrome.storage.local.set({tell: {...t.tell, at: Date.now()}}); chrome.action.setBadgeText({text: '1'}).catch(() => {}); chrome.action.setBadgeBackgroundColor({color: '#ffa900'}).catch(() => {}); } }
 }
 async function checkWatched() { for (const w of await watched()) await checkConfirmation(w.tabId, w).catch(() => {}); }
 chrome.tabs.onUpdated.addListener((tabId, info) => {

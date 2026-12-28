@@ -1,3 +1,4 @@
+import {tone} from './tones.ts';
 import {runControls} from '../../../packages/contracts/src/application-actions.ts';
 import {changeRun, ResolveSubmission} from './application-actions.tsx';
 // Pipeline: every application in one list, by stage. Each row joins what tracking knows (the stage, an unresolved
@@ -108,12 +109,12 @@ function PipelineStages({stage, search, setSearch}: {stage?: string; search: str
       <div className="decide-mode" role="group" aria-label="Pipeline view">{([[false, 'List'], [true, 'Board']] as const).map(([v, l]) =>
         <button key={l} type="button" aria-pressed={board === v} onClick={() => setBoard(v)}>{l}</button>)}</div>
       {/* Stages with nothing in them are hidden; "Show all stages" brings them back. */}
-      {!board && <div ref={stages} className="tabs" role="tablist" aria-label="Stage">{TABS.filter(([key]) => allStages || count(key) || key === current || key === 'needs').map(([key, name]) => <button role="tab" aria-selected={current === key} key={key} className={current === key ? 'selected' : ''}
-        onClick={() => { if (key === 'resume') location.hash = '#applications/resume'; else setTab(key); }}>{name} {count(key)}</button>)}
+      {!board && <div ref={stages} className="tabs" role="tablist" aria-label="Stage">{TABS.filter(([key]) => allStages || count(key) || key === current || key === 'needs').map(([key, name]) => <button role="tab" aria-selected={current === key} key={key} className={`${current === key ? 'selected ' : ''}${tone(key)}`}
+        onClick={() => { if (key === 'resume') location.hash = '#applications/resume'; else setTab(key); }}><i className="stage-dot" aria-hidden="true"/>{name} {count(key)}</button>)}
         {TABS.some(([key]) => !count(key) && key !== current) && <button className="text-button" onClick={() => setAllStages(!allStages)}>{allStages ? 'Hide empty stages' : 'Show all stages'}</button>}</div>}
     </FindBar>
     {board && <div className="pipe-board" aria-label="Pipeline board">{BOARD.map(key => { const list = grouped.get(key) || [], name = TABS.find(t => t[0] === key)![1];
-      return <section className="pipe-col" key={key} aria-label={name}><h3>{name} <span>{list.length}</span></h3>
+      return <section className={`pipe-col ${tone(key)}`} key={key} aria-label={name}><h3>{name} <span>{list.length}</span></h3>
         {!list.length && <p className="provenance">Nothing here</p>}
         {[...list].sort((a, b) => b.activityAt - a.activityAt).slice(0, 8).map(r => <a className="pipe-card" key={r.id} href={`#application/${encodeURIComponent(r.id)}${r.next ? '/' + r.next.section : ''}`}>
           <b>{r.company}</b><span>{r.title}</span><small>{next(r)}</small></a>)}
@@ -160,7 +161,7 @@ function PipelineStages({stage, search, setSearch}: {stage?: string; search: str
         tab !== 'yourself' && actions.remove && <button key="remove" disabled={!!busy} onClick={auto(r.id, 'remove')}>Remove from Auto-apply</button>,
       ].filter(Boolean) as React.ReactElement[];
       const [first, ...more] = choices, [why, ...whys] = a?.reason && ['needs', 'yourself'].includes(tab) ? String(a.reason).split(/;\s+(?![^()]*\))/) : [];
-      return <Row key={r.id} jobId={r.id} mark={r.company} title={<>{r.company} · <a href={href}>{r.title}</a> <WorkingTag jobId={r.id}/></>} say={<>
+      return <Row key={r.id} jobId={r.id} mark={r.company} tone={tone(tab)} title={<>{r.company} · <a href={href}>{r.title}</a> <WorkingTag jobId={r.id}/></>} say={<>
         {next(r)} · <time dateTime={new Date(r.activityAt).toISOString()}>{new Date(r.activityAt).toLocaleDateString()}</time>
         {/* The first reason is the one to act on (the server lists it first); the rest fold away. */}
         {why && !next(r).includes(why) && <><br/>{why}</>}{whys.length > 0 && <details style={{display: 'inline'}}><summary> +{whys.length} more</summary>{whys.join('; ')}</details>}

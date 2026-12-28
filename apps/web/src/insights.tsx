@@ -4,7 +4,8 @@ import React, {useEffect, useState} from 'react';
 import {useLive} from './live.ts';
 import {answerTips} from './mock.ts';
 import {RunMeasures} from './run-measures.tsx';
-import {Columns, FoldRow, Section, SettingRow} from './pieces.tsx';
+import {Columns, FoldRow, Section} from './pieces.tsx';
+import {Figures, meaning, WeekBars, wrote} from './report-top.tsx';
 
 // R5: the funnel (Insights view) and the interview packet (a workspace tab).
 const pct = (g: any) => g.n ? `${g.replyRate}% employer replies, ${g.interviewRate}% interviews` : '';
@@ -77,11 +78,11 @@ function WeeklyReview() {
   const [r, setR] = useState<any>(null);
   useEffect(() => { void fetch('/api/v1/review').then(x => x.json()).then(setR).catch(() => null); }, []);
   if (!r) return null;
-  const todo = [r.stalled.length && `${r.stalled.length} with no answer in 14+ days`, r.unapplied.length && `${r.unapplied.length} approved resume${r.unapplied.length === 1 ? '' : 's'} not used yet`].filter(Boolean);
-  return <SettingRow name="This week" say="Since Monday">
-    {r.week.submitted} sent · {r.week.sent} messages sent · {r.week.replies} employer replies · {r.week.people} people answered your messages · {r.week.interviews} interviews
-    <p>{todo.length ? <>To look at: {todo.join(' · ')}. <a href="#today">They're on Today</a>.</> : 'Nothing stalled and no approved resume unused.'}</p>
-  </SettingRow>;
+  const quiet = r.stalled.length, unused = r.unapplied.length;
+  return <Figures label="This week" say="since Monday" items={[['Applications sent', r.week.submitted, 'tone-sent'], ['Messages sent', r.week.sent, 'tone-prepare'], ['Interviews', r.week.interviews, 'tone-people']]}>
+    <p>{wrote(r.week.replies, r.week.people)}</p>
+    {quiet + unused > 0 && <p className="to-do">{quiet > 0 && <>{quiet} {quiet === 1 ? 'application has' : 'applications have'} had no answer for 14 days or more. </>}{unused > 0 && <>{unused} approved {unused === 1 ? 'resume is' : 'resumes are'} not used yet. </>}<a href="#today">See them on Today</a></p>}
+  </Figures>;
 }
 
 export function Insights() {
@@ -97,10 +98,13 @@ export function Insights() {
   if (!f) return <p role="status">Loading…</p>;
   const table = (title: string, groups: Record<string, any>) => <FoldRow label={title} title={title} say={Object.entries(groups).map(([k, g]: [string, any]) => `${k} ${g.n}`).join(' · ')}><table><thead><tr><th></th><th>Attempts</th><th>Employer replies</th><th>People you wrote to answered</th><th>Interviews</th><th>Offers</th><th>Rejections</th><th></th></tr></thead>
     <tbody>{Object.entries(groups).map(([k, g]: [string, any]) => <tr key={k}><td>{k}</td><td>{g.n}</td><td>{g.replied}</td><td>{g.person}</td><td>{g.interview}</td><td>{g.offer}</td><td>{g.rejected}</td><td>{g.tooFew ? 'too few to compare' : pct(g)}</td></tr>)}</tbody></table></FoldRow>;
-  return <Columns><Section title="Insights" say={f.note}>
+  return <Columns><div className="report-top">
+    <Figures label="All your applications" items={[['Applications sent', f.all.n, 'tone-sent'], ['Interviews', f.all.interview, 'tone-people'], ['Offers', f.all.offer, 'tone-review'], ['Rejections', f.all.rejected, 'tone-rest']]}>
+      <p><strong>{meaning(f.all)}</strong> {f.all.n > 0 && wrote(f.all.replied, f.all.person)}</p></Figures>
     <WeeklyReview/>
-    <SettingRow name="All time"><strong>{f.all.n}</strong> submission attempts{f.distinctJobs !== undefined ? ` across ${f.distinctJobs} jobs` : ""} · {f.all.replied} answered by the employer · {f.all.person} where someone you wrote to answered · {f.all.interview} interviews · {f.all.offer} offers · {f.all.rejected} rejections{f.all.n && !f.all.tooFew ? ` (${pct(f.all)})` : ''}</SettingRow>
-    <SettingRow name="Sent each week">{Object.entries(f.submittedPerWeek).filter(([, n]) => n).map(([w, n]) => `${w}: ${n}`).join(' · ') || 'None yet.'}</SettingRow>
+    <WeekBars weeks={Object.entries(f.submittedPerWeek)}/></div>
+    <Section title="More details" say="Open a line to see its numbers.">
+    <FoldRow label="How we count" title="How we count" say="What counts as an application, a reply and a fair comparison"><p>Each time you send an application, it counts once. If you apply to the same job again, that counts as one more. An answer belongs to the last application you sent before it. A group with fewer than 10 applications is too small to compare.</p></FoldRow>
     <HowSure/>
     <RuleCost/>
     {f.cohorts && <FoldRow label="Applications with time to hear back" title="Applications with time to hear back" say={Object.values(f.cohorts).map((g: any) => `${g.days} days: ${g.replied} of ${g.n} answered by the employer`).join(' · ')}>

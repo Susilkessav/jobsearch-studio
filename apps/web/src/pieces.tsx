@@ -1,7 +1,7 @@
 // The shared pieces every screen is built from (docs/DASHBOARD-CLEANUP.md phase 3): a header with tabs, a row, a setting,
 // a card at the side, and one thing at a time. A screen moved in phase 4 uses these and drops its own versions. Sizes and
 // colours are the tokens at the top of style.css, never numbers of its own.
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 
 // The top of every page: where you are, the controls every page has, then the section's tabs.
 export function PageHeader({parent, title, children}: {parent?: string; title: string; children?: React.ReactNode}) {
@@ -11,11 +11,14 @@ export function PageHeader({parent, title, children}: {parent?: string; title: s
   </header>;
 }
 export type Tab = {key: string; name: string; heading?: string; count?: number; unit?: string; mark?: 'done' | 'now'; current: boolean; open: () => void};
+// A tab with a heading starts a group: the tabs up to the next heading share one tray, with the heading above it.
 export function PageTabs({label, tabs}: {label: string; tabs: Tab[]}) {
-  return <nav className="workspace-subnav" aria-label={label}>{tabs.map(t => <React.Fragment key={t.key}>
-    {t.heading && <b className="subnav-heading">{t.heading}</b>}
-    <button aria-current={t.current ? 'page' : undefined} onClick={t.open}>{t.mark && <i className={`tab-mark ${t.mark}`} role="img" aria-label={t.mark === 'done' ? 'done' : 'needs you'}>{t.mark === 'done' ? '✓' : ''}</i>}{t.name}{t.count !== undefined && <span title={t.unit}> {t.count} <small>{t.unit}</small></span>}</button>
-  </React.Fragment>)}</nav>;
+  const button = (t: Tab) => <button key={t.key} aria-current={t.current ? 'page' : undefined} onClick={t.open}>{t.mark && <i className={`tab-mark ${t.mark}`} role="img" aria-label={t.mark === 'done' ? 'done' : 'needs you'}>{t.mark === 'done' ? '✓' : ''}</i>}{t.name}{t.count !== undefined && <span title={t.unit}> {t.count} <small>{t.unit}</small></span>}</button>;
+  const groups: Tab[][] = [];
+  for (const t of tabs) if (t.heading || !groups.length) groups.push([t]); else groups[groups.length - 1].push(t);
+  return <nav className={tabs.some(t => t.heading) ? 'workspace-subnav grouped' : 'workspace-subnav'} aria-label={label}>{groups.map(g => g[0].heading
+    ? <div key={g[0].key} className="subnav-group" role="group" aria-label={g[0].heading}><b className="subnav-heading" aria-hidden="true">{g[0].heading}</b><div>{g.map(button)}</div></div>
+    : g.map(button))}</nav>;
 }
 
 // The page's main column with its cards beside it; the cards go below when there's no room.
@@ -34,9 +37,10 @@ export function Section({title, say, action, children}: {title: string; say?: Re
 }
 
 // One thing in a list: what it is, one line about it, what you can do.
+// tone: the colour of its stage (tones.ts), on the mark.
 // jobId: J and K move over rows that name a job (main.tsx). pick and current: a list whose facts show at the side.
-export function Row({mark, title, say, jobId, current, pick, children}: {mark?: string; jobId?: string; current?: boolean; pick?: () => void; title: React.ReactNode; say?: React.ReactNode; children?: React.ReactNode}) {
-  return <div className="row" data-job-id={jobId} aria-current={current || undefined} onClick={pick} onFocus={pick}>{mark && <span className="row-mark" aria-hidden="true">{mark.trim().charAt(0).toUpperCase()}</span>}
+export function Row({mark, tone, title, say, jobId, current, pick, children}: {mark?: string; tone?: string; jobId?: string; current?: boolean; pick?: () => void; title: React.ReactNode; say?: React.ReactNode; children?: React.ReactNode}) {
+  return <div className="row" data-job-id={jobId} aria-current={current || undefined} onClick={pick} onFocus={pick}>{mark && <span className={tone ? `row-mark ${tone}` : 'row-mark'} aria-hidden="true">{mark.trim().charAt(0).toUpperCase()}</span>}
     <div className="row-main"><strong>{title}</strong>{say && <p>{say}</p>}</div>{children && <div className="row-do">{children}</div>}</div>;
 }
 
@@ -67,9 +71,57 @@ export function SideCard({title, tag, children}: {title: string; tag?: React.Rea
 
 // One thing at a time: how far along you are and its keys, what it is, the choices (always in the same place, whatever the
 // length of what follows), then the details to decide by.
-export function OneAtATime({label, at, total, keys, message, about, actions, children}: {label: string; at: number; total: number | string; keys?: string;
+// The next one turns in like a page, line by line. Only the words move: the buttons stay under your pointer and keep the
+// keyboard, so Later can be pressed again at once.
+// Dismiss alone is different: the card itself drops off the screen and a new one appears. What drops is a picture of the
+// card taken at the click, and it drops only once the item has really gone, so one that couldn't be saved stays.
+const SOFT = 'cubic-bezier(.22,1,.36,1)';
+type Leaving = {card: HTMLElement; box: DOMRect; page: Element; at: number};
+function drop({card, box, page}: Leaving) {
+  Object.assign(card.style, {position: 'fixed', left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px`, margin: '0', zIndex: '5', pointerEvents: 'none'});
+  page.append(card);
+  const fall = card.animate([{transform: 'none', opacity: 1, easing: 'ease-out'}, {transform: 'translateY(-8px) rotate(-.6deg)', opacity: 1, offset: .18, easing: 'cubic-bezier(.5,0,.85,.6)'},
+    {transform: `translateY(${innerHeight - box.top}px) rotate(5deg)`, opacity: .2}], {duration: 680, fill: 'forwards', id: 'card-drop'});
+  fall.onfinish = fall.oncancel = () => card.remove();
+}
+function useCardMoves(page: string) {
+  const ref = useRef<HTMLElement>(null), shown = useRef(page), leaving = useRef<Leaving | null>(null);
+  const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Five seconds at most: after that the click and the change are not the same thing.
+  const take = () => { const l = leaving.current; leaving.current = null; return l && Date.now() - l.at < 5000 ? l : null; };
+  const press = (e: React.MouseEvent) => {
+    const b = (e.target as Element).closest<HTMLElement>('[data-do]'), one = ref.current!;
+    leaving.current = null;
+    if (b?.dataset.do !== 'dismiss' || still()) return;
+    const card = one.cloneNode(true) as HTMLElement;
+    card.querySelectorAll('iframe,embed,object,[role=status]').forEach(x => x.remove()); card.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+    card.inert = true; card.setAttribute('aria-hidden', 'true');
+    leaving.current = {card, box: one.getBoundingClientRect(), page: one.closest('.content') || document.body, at: Date.now()};
+  };
+  useLayoutEffect(() => {
+    if (shown.current === page) return;
+    shown.current = page;
+    const gone = take(), one = ref.current!;
+    if (still()) return;
+    if (gone) {
+      drop({...gone, box: one.getBoundingClientRect()});
+      const appear = one.animate([{opacity: 0, transform: 'scale(.96)'}, {opacity: 1, transform: 'none'}], {duration: 460, delay: 300, easing: SOFT, fill: 'backwards', id: 'card-appear'});
+      return () => appear.cancel();
+    }
+    const lines = [...one.children], end = lines.findIndex(e => e.classList.contains('detail-actions'));
+    const turns = lines.slice(0, end < 0 ? undefined : end).filter(e => !e.matches('[role=status]')).map((e, i) => e.animate(
+      [{opacity: 0, transform: 'perspective(900px) translateX(36px) rotateY(-16deg)', transformOrigin: 'left'}, {opacity: 1, transform: 'none', transformOrigin: 'left'}],
+      {duration: 460, delay: i * 35, easing: SOFT, fill: 'backwards', id: 'page-turn'}));
+    return () => turns.forEach(t => t.cancel());
+  }, [page]);
+  // The last one drops too, though no card takes its place.
+  useLayoutEffect(() => () => { const gone = take(); if (gone?.page.isConnected) drop(gone); }, []);
+  return {ref, press};
+}
+export function OneAtATime({label, page, at, total, keys, message, about, actions, children}: {label: string; page: string; at: number; total: number | string; keys?: string;
   message?: string; about: React.ReactNode; actions: React.ReactNode; children?: React.ReactNode}) {
-  return <section className="one" aria-label={label}>
+  const {ref, press} = useCardMoves(page);
+  return <section ref={ref} onClickCapture={press} className="one" aria-label={label}>
     <p className="provenance">{at} of {total}{keys ? ` · keys: ${keys}` : ''}</p>
     {message && <p role="status" className="banner notice">{message}</p>}
     {about}
