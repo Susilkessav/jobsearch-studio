@@ -8,28 +8,41 @@ import {SideCard} from './pieces.tsx';
 import {ReportDialog} from './report-dialog.tsx';
 import {Momentum} from './momentum.tsx';
 
-type Odds = {thisWeek: number; total: number; interviews: number; rate: number; own: boolean; expectedTotal: number};
+type Odds = {thisWeek: number; total: number; interviews: number; rate: number; own: boolean; expectedTotal: number; expectedThisWeek: number; usualThisWeek: number};
 const many = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
 // Short sentences and everyday words, one idea each: many people reading this don't have English as a first language.
 export function oddsLine(o: Odds): string {
-  const sent = many(o.total, 'application'), usual = Math.round(o.expectedTotal);
+  // Under one whole expected interview, rounding up would promise one too early (17 applications are worth half of one).
+  const sent = many(o.total, 'application'), usual = o.expectedTotal < 1 ? 0 : Math.round(o.expectedTotal);
   if (o.own) return o.interviews ? `You get about 1 interview for every ${many(Math.round(1 / o.rate), 'application')}.` : `You sent ${sent}. You have no interviews yet.`;
   const most = usual ? `Most people get about ${many(usual, 'interview')} from ${sent}.` : 'Most people send about 33 applications to get 1 interview.';
   if (o.interviews > usual) return `You are doing well. ${most} You got ${o.interviews}.`;
   if (!o.interviews) return `No interviews yet. ${usual ? 'Keep going.' : 'This is normal.'} ${most}`;
   return o.interviews === usual ? `You are on track. ${most}` : `Keep going. ${most} You got ${o.interviews} so far.`;
 }
+// What this week's applications are worth. Until your own applications have led to an interview your own rate is nothing,
+// which says nothing about this week, so the usual rate is used and named.
+export function weekLine(o: Pick<Odds, 'thisWeek' | 'own' | 'rate' | 'expectedThisWeek' | 'usualThisWeek'>): string {
+  if (!o.thisWeek) return 'Interviews to expect from this week: none yet, nothing is sent.';
+  const mine = o.own && o.rate > 0;
+  return `Interviews to expect from this week: about ${mine ? o.expectedThisWeek : o.usualThisWeek}, at ${mine ? 'your own rate' : 'the usual 3 in 100'}.`;
+}
 export function OddsMeter({held = 0}: {held?: number}) {
   const [o, setO] = useState<Odds | null>(null), [report, setReport] = useState(false), [weeks, setWeeks] = useState<[string, number][]>([]);
-  const load = async () => setO(await call('/odds'));
-  useEffect(() => { void load().catch(() => {}); void call('/insights').then(d => setWeeks(Object.entries(d.submittedPerWeek || {}) as [string, number][])).catch(() => {}); }, []);
+  // The number and its line reload together, so they never disagree for long.
+  const load = async () => {
+    void call('/insights').then(d => setWeeks(Object.entries(d.submittedPerWeek || {}) as [string, number][])).catch(() => {});
+    setO(await call('/odds'));
+  };
+  useEffect(() => { void load().catch(() => {}); }, []);
   useLive(load, undefined, 30000);
   if (!o) return null;
   // The report sits outside the card, so the card's small sizes don't reach into it.
   return <><SideCard title="This week"><div className="week-card">
     <Momentum weeks={weeks} now={o.thisWeek}/>
     <p>{oddsLine(o)}</p>
-    {held > 0 && <p>{many(held, 'job')} {held === 1 ? 'is' : 'are'} waiting. You already applied enough times to {held === 1 ? 'this company' : 'these companies'} for now.</p>}
+    <p>{weekLine(o)}</p>
+    {held > 0 && <p>{many(held, 'job')} on hold. Studio limits how many applications go to one company at a time.</p>}
     <button type="button" aria-haspopup="dialog" onClick={() => setReport(true)}>See full report</button></div></SideCard>
     {report && <ReportDialog close={() => setReport(false)}/>}</>;
 }

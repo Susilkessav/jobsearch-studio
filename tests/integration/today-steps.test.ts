@@ -2,10 +2,9 @@
 // on data the size of yours, and every item's choices still there one at a time and in the folded list.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {oddsLine} from '../../apps/web/src/odds.tsx';
+import {oddsLine, weekLine} from '../../apps/web/src/odds.tsx';
 import {together} from '../../apps/web/src/rings.tsx';
 import {meaning, wrote} from '../../apps/web/src/report-top.tsx';
-import {companyTone} from '../../apps/web/src/tones.ts';
 import {progress} from '../../apps/web/src/stage.tsx';
 import {nextFive} from '../../apps/web/src/today.tsx';
 import {goTo, NOW, openMadeUp} from '../../ops/made-up.ts';
@@ -47,12 +46,14 @@ test("Today's rings fill with what was done today, against the goals Studio keep
 });
 
 test('This week says in short, plain sentences whether your interviews are normal', () => {
-  const say = (total: number, interviews: number, own = false, rate = .03) => oddsLine({thisWeek: 0, total, interviews, rate, own, expectedTotal: Math.round(total * rate * 10) / 10});
+  const say = (total: number, interviews: number, own = false, rate = .03) => oddsLine({thisWeek: 0, total, interviews, rate, own, expectedThisWeek: 0, usualThisWeek: 0, expectedTotal: Math.round(total * rate * 10) / 10});
   assert.equal(say(58, 4), 'You are doing well. Most people get about 2 interviews from 58 applications. You got 4.');
   assert.equal(say(58, 2), 'You are on track. Most people get about 2 interviews from 58 applications.');
   assert.equal(say(120, 1), 'Keep going. Most people get about 4 interviews from 120 applications. You got 1 so far.');
   assert.equal(say(120, 0), 'No interviews yet. Keep going. Most people get about 4 interviews from 120 applications.');
   assert.equal(say(5, 0), 'No interviews yet. This is normal. Most people send about 33 applications to get 1 interview.');
+  assert.equal(say(17, 0), 'No interviews yet. This is normal. Most people send about 33 applications to get 1 interview.', 'half an interview is not one');
+  assert.equal(say(33, 0), 'No interviews yet. Keep going. Most people get about 1 interview from 33 applications.');
   assert.equal(say(1, 1), 'You are doing well. Most people send about 33 applications to get 1 interview. You got 1.');
   assert.equal(say(400, 20, true, .05), 'You get about 1 interview for every 20 applications.');
   assert.equal(say(210, 0, true, 0), 'You sent 210 applications. You have no interviews yet.');
@@ -94,13 +95,35 @@ test('Today opens on how the day is going, and the line of weeks answers to the 
   } finally { await studio.close(); }
 });
 
-test('the Jobs list gives companies different colours, and one company always the same', {timeout: 60000}, async () => {
-  assert.equal(companyTone('Acme '), companyTone('acme'));
+test('a mark in the Jobs list has no stage colour: a colour means a stage, and there it would only mean a company', {timeout: 60000}, async () => {
   const studio = await openMadeUp({scale: .2});
   try {
     const page = await studio.page(); await goTo(page, studio.base, 'inbox');
     const marks = page.locator('.job-list .row-mark'); await marks.first().waitFor();
-    assert.ok(new Set(await marks.evaluateAll(all => all.slice(0, 8).map(e => getComputedStyle(e).backgroundColor))).size >= 4, 'a mix of colours');
+    assert.equal(await page.locator('.job-list .row-mark[class*=tone-]').count(), 0);
+    assert.deepEqual(studio.errors, []);
+  } finally { await studio.close(); }
+});
+
+test('the week line and its number refresh together, and what is coming up is on Today', {timeout: 60000}, async () => {
+  const week = (o: object) => weekLine({thisWeek: 10, own: true, rate: .05, expectedThisWeek: .5, usualThisWeek: .3, ...o});
+  assert.equal(week({}), 'Interviews to expect from this week: about 0.5, at your own rate.');
+  assert.equal(week({own: false, rate: .03, expectedThisWeek: .3}), 'Interviews to expect from this week: about 0.3, at the usual 3 in 100.');
+  assert.equal(week({rate: 0, expectedThisWeek: 0}), 'Interviews to expect from this week: about 0.3, at the usual 3 in 100.', '513 sent and no interview yet');
+  assert.equal(week({thisWeek: 0}), 'Interviews to expect from this week: none yet, nothing is sent.');
+  const studio = await openMadeUp({scale: .05});
+  try {
+    const {db, jobs} = studio, job = jobs.ready[0];
+    db.prepare("INSERT INTO followups (id,job_id,kind,note,due_at,state,created_at) VALUES ('later',?,'message','Follow up',?,'pending',?)").run(job, NOW + 3 * 86400000, NOW);
+    const page = await studio.page(); await page.clock.install(); await goTo(page, studio.base, 'today');
+    await page.getByText(/^\d+ follow-ups? coming up$/).waitFor(); await page.getByText(/^Interviews to expect from this week: about /).waitFor();
+    const number = page.locator('.momentum>strong'), last = async () => Number((await page.locator('.momentum-line svg').getAttribute('aria-label'))!.split(', ').pop());
+    await page.locator('.momentum-line').waitFor(); const before = Number(await number.innerText()); assert.equal(await last(), before);
+    db.prepare("INSERT INTO job_events VALUES ('week',?,'week','submitted','{}',?)").run(job, NOW - 60000);
+    await page.evaluate(() => fetch('/api/v1/today/hide', {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({key: 'none:none', days: 1})}));
+    await page.waitForTimeout(500); await page.clock.fastForward(31000);
+    await page.waitForFunction(n => Number(document.querySelector('.momentum>strong')?.textContent) === n + 1, before);
+    await page.waitForFunction(n => document.querySelector('.momentum-line svg')?.getAttribute('aria-label')?.endsWith(`, ${n + 1}`), before);
     assert.deepEqual(studio.errors, []);
   } finally { await studio.close(); }
 });

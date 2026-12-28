@@ -173,6 +173,7 @@ export function Today({part = ''}: {part?: string}) {
         {toStart > 0 && <Row title={`${toStart} of your ${counts?.toDecide ?? '…'} jobs to decide are ones the fit check likes`} say="Nothing is started until you pick one">{see('#inbox', 'Pick')}</Row>}
         {sourced.map((c: any) => <Row key={c.company} title={`Reach out: ${c.name} · ${c.company}`} say={c.reason}>
           {c.sourceUrl && <a href={c.sourceUrl} target="_blank" rel="noreferrer">Source post</a>}{see(c.href, 'Open outreach')}</Row>)}
+        {t.upcoming > 0 && <Row title={`${plural(t.upcoming, 'follow-up')} coming up`} say="Not due yet. Each one shows here on its day">{see('#people')}</Row>}
         {t.unsent.length > 0 && <Row title={`${plural(t.unsent.length, 'message draft')} not sent`}>{see('#people')}</Row>}
         {ofKind('quiet').items.length > 0 && <Row title={`${plural(ofKind('quiet').items.length, 'application')} with no answer in two weeks`} say="Follow up once with someone there, or let it go">{see('#today/quiet')}</Row>}
         {t.quietChecks > 0 && <Row title={`${plural(t.quietChecks, 'application')} to look over once a week`} say="Studio closes these on a reply, a rejection or a closed posting">

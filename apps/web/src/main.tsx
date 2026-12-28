@@ -288,7 +288,7 @@ function Workspace({view,active,part,item,focus}:{view:string;active:boolean;par
         aria-current={destinations.includes(view)?'location':undefined} onClick={()=>navigate(destinations[0]==='deck'?decideMode():destinations[0])}><NavIcon name={label}/>{label}</button>)}
     </nav>
     <div className="local-status"><WorkingChip/></div>
-    <p className="private"><span className="live-dot"/> Private. It all stays on this Mac.</p>
+    <p className="private"><span className="live-dot"/> Private. Your data is kept on this Mac.</p>
   </aside>
   <main inert={!active || location.hash.startsWith('#application/')} id="workspace-content" tabIndex={-1}>
   <React.Suspense fallback={<div className="empty"><span className="spinner"/>Loading…</div>}>

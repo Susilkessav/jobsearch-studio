@@ -242,7 +242,7 @@ export function odds(store: Store, now = Date.now()) {
   const own = sent.length >= OWN_AFTER, rate = own ? interviews.length / sent.length : MARKET_RATE;
   const thisWeek = sent.filter(s => s.at >= week.getTime()).length;
   return {thisWeek, total: sent.length, interviews: interviews.length, interviewsThisWeek: interviews.filter(at => at >= week.getTime()).length,
-    rate, own, expectedThisWeek: Math.round(thisWeek * rate * 10) / 10, expectedTotal: Math.round(sent.length * rate * 10) / 10, untilOwn: Math.max(0, OWN_AFTER - sent.length)};
+    rate, own, expectedThisWeek: Math.round(thisWeek * rate * 10) / 10, usualThisWeek: Math.round(thisWeek * MARKET_RATE * 10) / 10, expectedTotal: Math.round(sent.length * rate * 10) / 10, untilOwn: Math.max(0, OWN_AFTER - sent.length)};
 }
 
 export function insightRoutes(app: FastifyInstance, store: Store) {

@@ -9,8 +9,3 @@ const TONES: Record<string, string> = {
   held: 'rest', closed: 'rest', twin: 'rest', // nothing to do
 };
 export const tone = (stage?: string) => `tone-${TONES[stage || ''] || 'rest'}`;
-
-// In the Jobs list nearly every row is at the same stage, so there the colour tells companies apart instead: one company
-// keeps one colour, whatever the order or the filters.
-const ALL = ['decide', 'people', 'review', 'sent', 'go', 'prepare', 'answer', 'rest'];
-export const companyTone = (company: string) => `tone-${ALL[[...company.trim().toLowerCase()].reduce((n, c) => (n * 31 + c.codePointAt(0)!) % 9973, 7) % ALL.length]}`;

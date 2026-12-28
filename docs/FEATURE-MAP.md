@@ -36,11 +36,11 @@ The five areas are **Today, Jobs, Pipeline, People, Settings**, plus Activity fr
 | Best fits trial: 10 a week, picks with no message yet | Jobs → To decide → Deck → Best fits; its results in Settings → Reports, Best fits trial |
 | Deck's In progress list, Run now | Pipeline (it is the same list; *Fill / Run now* on Ready to fill); Your picks under the Deck counts them |
 | Search, filters, sort, compact rows, US / US + India `JobControls` | Jobs → To decide and All, one control row; all but search and sort under Filters |
-| The list `JobRows`, and the facts, Apply, Skip and View evidence of the job you are on `JobFacts` | Jobs → To decide and All; the facts are at the side, or under the row you tap on a small screen |
+| The list `JobRows`, and the facts, Apply, Skip and See details of the job you are on `JobFacts` | Jobs → To decide and All; the facts are at the side, or under the row you tap on a small screen |
 | One at a time with keys `Triage` | Jobs → To decide and All → One at a time |
 | Tick several and Prepare `PrepareBar` | same, appears when a row is ticked |
 | Saved, Stretch, fit-check skips | same filter chips |
-| All jobs, View evidence, export | Jobs → All |
+| All jobs, See details, export | Jobs → All |
 | Hiring posts, replies, captured posts `HiringPosts` | Jobs → Hiring posts |
 | Followed boards, visa sponsors `SponsorLeads` | Jobs → Companies |
 | Import links, paste a description, Tsenta `ImportBox` | the Import button on every page |
@@ -60,7 +60,7 @@ The five areas are **Today, Jobs, Pipeline, People, Settings**, plus Activity fr
 | Approval recovery, own PDF `ApprovalRecovery`, `ManualResume` | the job page → Resume |
 | Resume studio, checks, LaTeX, preview `Review` | same, opened from Resume |
 | Keywords `KeywordPicker` | same, in the resume studio |
-| Posting, fit, requirements `Requirements`, `ResumeMatch` | the job page → Fit |
+| Posting, fit, requirements `Requirements`, `AskSum`, `ResumeMatch` | the job page → Fit |
 | Resume `ResumePanel` | the job page → Resume |
 | Cover letter `CoverLetter`, `CoverAttachment` | the job page → Letter |
 | Answers sheet, Make it stronger `ApplicationSheet`, `Stronger` | the job page → Questions |

@@ -1,7 +1,6 @@
 // Jobs → To decide and All jobs (phase 4, docs/DASHBOARD-CLEANUP.md): one row of controls, one short row per job,
 // and the facts of the job you are on at the side. main.tsx loads the list and keeps the filters, so they are still set
 // when you come back from another page.
-import {companyTone} from './tones.ts';
 import React from 'react';
 import type {Job} from '../../../packages/contracts/src/index.ts';
 import {label, originLabel, ORIGINS, sponsorshipLabel} from './labels.ts';
@@ -83,7 +82,7 @@ export function JobRows({jobs, inbox, dense, on, pick, picked, setPicked, open, 
   // Until you pick one, the first job's facts show at the side; it isn't picked, so A and S do nothing yet.
   return <Columns side={wide && jobs.length ? facts(current || jobs[0]) : undefined}><div><PrepareBar picked={picked} clear={() => setPicked([])} restore={setPicked}/>
     <div className={`job-list${dense ? ' dense' : ''}`}>{jobs.map(j => <React.Fragment key={j.id}>
-      <Row mark={j.company} tone={companyTone(j.company)} jobId={j.id} current={j.id === on} pick={() => pick(j.id)} title={<button className="job-title" onClick={() => open(j)}>{j.title}</button>}
+      <Row mark={j.company} jobId={j.id} current={j.id === on} pick={() => pick(j.id)} title={<button className="job-title" onClick={() => open(j)}>{j.title}</button>}
         say={<>{j.company} · {j.location || 'Location unstated'} · {j.appliedTwin ? <b>Already applied to this role</b> : <span className={j.fitVerdict === 'SKIP' ? undefined : 'good'}>{verdict(j)}</span>}
           {j.sponsorship === 'explicit_yes' && ' · sponsorship offered'} · {j.publishedAt ? `posted ${ago(j.publishedAt)}` : `found ${ago(j.firstSeenAt)}`}</>}>
         <label className="pick" title="Pick to prepare with others"><input type="checkbox" aria-label={`Pick ${j.title} to prepare`} checked={picked.includes(j.id)}
