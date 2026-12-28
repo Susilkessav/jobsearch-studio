@@ -108,9 +108,10 @@ export const PAGES: [address: string, shows: string][] = [
   ['saved', 'To decide'], ['tasks', 'Activity'], ['auto', 'Pipeline'], ['resumes', 'Pipeline']];
 export const JOB_SECTIONS = ['fit', 'resume', 'cover', 'answers', 'packet', 'people', 'tracking', 'interview'];
 
-// Ready when nothing says Loading and the page has stopped changing (Studio's live connection never goes quiet).
+// Ready when nothing says it is still loading, in any screen's words, and the page has stopped changing (Studio's live
+// connection never goes quiet). Read too early on a busy Mac, the Deck ("Dealing five jobs…") had no cards.
 const settled = (page: Page) => page.waitForFunction(() => { const w = window as any, t = document.body?.innerText || 'Loading', /* no page yet */ s = `${t.length}:${document.querySelectorAll('*').length}`;
-  w.__same = s === w.__last && !/\bLoading\b|Working out/.test(t) ? (w.__same || 0) + 1 : 0; w.__last = s; return w.__same >= 3; }, null, {polling: 100, timeout: 20000});
+  w.__same = s === w.__last && !/\bLoading\b|Working out|Dealing five|Opening the|Reading (?:the posting|what it)|Checking (?:where|this resume)|Finding records|Building the packet/.test(t) ? (w.__same || 0) + 1 : 0; w.__last = s; return w.__same >= 3; }, null, {polling: 100, timeout: 20000});
 export async function goTo(page: Page, base: string, address: string) {
   await page.goto('about:blank'); await page.goto(`${base}/#${address}`);
   await page.locator('.page-title').waitFor({state: 'attached'});

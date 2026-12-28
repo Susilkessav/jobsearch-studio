@@ -178,7 +178,7 @@ All stay with their screen.
 | Duplicates | `RetainedHistory` |
 | Settings → Reports, and the job page's Interview | `ModePick`, `HowSure`, `Wordings`, `RuleCost`, `WeeklyReview`, `Figures`, `WeekBars`, `MockInterview` |
 | Resume studio, Keywords | `Weave` |
-| Navigation and Settings | `FollowedBoards`, `UpdatingMark`, `Icon`, `NavIcon`, `Activity`, `SupportTable`, `AccountsTable`, `WorkspaceDialog`, `SystemStatus`, `System`, `Workspace`, `Empty` |
+| Navigation and Settings | `FollowedBoards`, `UpdatingMark`, `Icon`, `NavIcon`, `Activity`, `SupportTable`, `AccountsTable`, `WorkspaceDialog`, `SystemStatus`, `LooksFor`, `System`, `Workspace`, `Empty` |
 | Every screen (shared pieces, `pieces.tsx`) | `PageHeader`, `PageTabs`, `Columns`, `Section`, `Row`, `FoldRow`, `SettingRow`, `SideCard`, `OneAtATime` |
 | Pipeline, Needs you | `DraftButton` |
 | People and the job page | `PersonCard`, `SiteCheck`, `TargetSignal` |

@@ -290,7 +290,7 @@ export function People({company, contactId, messageId, inline}: {company?: strin
       <div className="job-list"><FirstFew key={filter + only + search} cap={25} rows={!grouped ? matches.map(row) : groups.map(([co, list]) => <Group key={co} id={groupId(co)} open={open} searching={!!search.trim()} title={co}
         sub={<>{list.length} {list.length === 1 ? 'person' : 'people'}{roles(list) && ` · for ${roles(list)}`}</>}
         right={list.some(isDue) ? <span className={`pill ${tone('people')}`}>{list.filter(isDue).length} due</span> : undefined} rows={list.map(row)}/>)}/></div>
-      <FoldRow label="How sending works" title="How sending works" say="Nothing goes to anyone until you approve or send it."><p>People you add, one entry per person per company. Studio never looks people up. Copy a draft and send it yourself, then mark it sent; or, with Sending on, approve an email and Studio sends exactly that text after its checks. Sending and LinkedIn limits are in <a href="#outreach">Settings → Outreach</a>.</p></FoldRow>
+      <FoldRow label="How sending works" title="How sending works" say="Nothing goes to anyone until you approve or send it."><p>People you add, one entry per person per company. Studio never looks people up. Copy a draft and send it yourself, then mark it sent{BETA ? '.' : <>; or, with Sending on, approve an email and Studio sends exactly that text after its checks. Sending and LinkedIn limits are in <a href="#outreach">Settings → Outreach</a>.</>}</p></FoldRow>
     </Columns>
   </section>;
 }

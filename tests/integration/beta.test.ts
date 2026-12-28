@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {openMadeUp} from '../../ops/made-up.ts';
+import {allControls, LEFT_OUT, lost, readControls} from '../../ops/pages.ts';
 import {autoMode} from '../../apps/server/src/auto.ts';
 import {extensionToken} from '../../apps/server/src/extension.ts';
 
@@ -37,6 +38,27 @@ test('The early version leaves out what it says it does', {timeout: 120000}, asy
       assert.deepEqual(await mode.getByRole('button').allInnerTexts(), ['Off (stop)', 'Trial']);
       assert.deepEqual(studio.errors, [], 'a page threw');
     });
+  } finally { await studio.close(); if (full !== undefined) process.env.STUDIO_FULL = full; }
+});
+
+// The other page tests run with every part on, which nobody using this version has. So every page is opened again here as people get it.
+test('Every page as people get it: none leads to, names or asks for a part that is left out', {timeout: 240000}, async () => {
+  const full = process.env.STUDIO_FULL; delete process.env.STUDIO_FULL;
+  const studio = await openMadeUp(), wrong: string[] = [];
+  try {
+    const now = await allControls(studio, async (page, name) => {
+      const {text, links} = await page.evaluate(() => ({text: document.body.innerText, links: [...document.querySelectorAll('a[href^="#"]')].map(a => a.getAttribute('href')!.slice(1))}));
+      for (const l of links) if (LEFT_OUT.test(l)) wrong.push(`#${name} links to #${l}`);
+      for (const m of text.match(/.*(Startups|Hiring posts|Studio draft|Submit without asking|Lane C|6 PM|Gmail|doesn't do that yet).*/g) || []) wrong.push(`#${name} says "${m.slice(0, 120)}"`);
+    });
+    assert.deepEqual(wrong, []);
+    assert.deepEqual(studio.errors, [], 'a page threw');
+    assert.ok(Object.keys(readControls()).length > 40, 'the list of controls is there');
+    assert.deepEqual(lost(readControls(), now), [], 'gone from the page. On purpose? npm run pages -- --accept');
+    // Settings → System says what this person said, never someone else's fixed list.
+    const page = await studio.page(); await page.goto(`${studio.base}/#settings`);
+    const card = await page.locator('.side-card', {hasText: 'What Studio looks for'}).innerText();
+    assert.match(card, /US, India/); assert.match(card, /2 years/); assert.match(card, /You need it/); assert.doesNotMatch(card, /United States|first release/);
   } finally { await studio.close(); if (full !== undefined) process.env.STUDIO_FULL = full; }
 });
 

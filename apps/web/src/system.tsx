@@ -40,13 +40,15 @@ function SystemStatus() {
   </Section>;
 }
 
-// What Studio looks for; set in the code, shown so you know it.
-const SCOPE = [['Location', 'United States'], ['Role families', 'Data engineering · Applied AI / ML · Software / backend · Analytics'], ['Work arrangements', 'Remote, hybrid, onsite'],
-  ['Sponsorship', 'Prioritized; unstated and conditional evidence stays visible'], ['Entry level', '0–2 required years; 3 years flagged for review'],
-  ['Personal eligibility', 'Authorization, graduation, and relocation details remain unknown'], ['Delivery', 'In-app only']];
+// What decides which jobs fit, as the server applies it.
+function LooksFor() {
+  const [rows, setRows] = useState<[string, string][]>([]);
+  useEffect(() => { void call('/system-status').then(d => setRows(d.looksFor || [])).catch(() => {}); }, []);
+  return rows.length ? <SideCard title="What Studio looks for">{rows.map(([k, v]) => <SettingRow key={k} name={k}>{v}</SettingRow>)}<a href="#setup/jobs">Change it in Setup</a></SideCard> : null;
+}
 export function System() {
   return <Columns side={<>
-    <SideCard title="Discovery scope">{SCOPE.map(([k, v]) => <SettingRow key={k} name={k}>{v}</SettingRow>)}<p>These are the confirmed defaults for this first release.</p></SideCard>
+    <LooksFor/>
     <a className="secondary export" href="/api/v1/export">Export jobs and provenance</a></>}>
     <SystemStatus/><AIModels/>
   </Columns>;

@@ -68,7 +68,7 @@ import {apifyRoutes} from './apify.ts';
 import {reviewRoutes} from './insights.ts';
 import {modelStatus} from './model-queue.ts';
 import {tsentaListings} from './tsenta.ts';
-import {setupRoutes} from './setup.ts';
+import {looksFor, setupRoutes} from './setup.ts';
 const string=(maxLength=500)=>({type:'string',maxLength});
 const object=(properties:Record<string,unknown>,required:string[]=[])=>({type:'object',additionalProperties:false,properties,required});
 // The inbox and its counts use the same rules, so a sidebar number is the length of the list it opens.
@@ -155,7 +155,7 @@ export async function createApp(store:Store, readTsenta = tsentaListings()){
       extension: {onDisk: extensionVersion, loaded: setting('extension_heartbeat')},
       model: modelStatus(), missingTools, lastBackup, background: backgroundStatus,
       timing: {loopP99Ms: Math.round(loop.percentile(99) / 1e6), loopMaxMs: Math.round(loop.max / 1e6), slow: slow.slice(0, 5)},
-      importsFailed: count("SELECT count(*) n FROM tasks WHERE state='failed' AND kind='import'"),
+      looksFor: looksFor(), importsFailed: count("SELECT count(*) n FROM tasks WHERE state='failed' AND kind='import'"),
       sources: db.prepare(`SELECT count(*) AS total, count(*) FILTER (WHERE access_state='paused') AS paused,
         max(last_success_at) AS lastSuccess FROM sources WHERE connector!='manual'`).get(),
       apply: {mode: autoMode(store), oldestDue: (db.prepare("SELECT min(due_at) AS at FROM auto_apply WHERE state='scheduled'").get() as {at:number|null}).at,

@@ -109,7 +109,14 @@ export function saveFacts(f: Facts) {
 // ---- your profile
 type Field = {path: string; label: string; options?: string[]; list?: boolean; part: 'you' | 'sensitive' | 'jobs' | 'look'; help?: string};
 const YN = ['Yes', 'No'], DECLINE = 'Decline to answer';
-export const FAMILIES = {data: 'Data engineering and data science', ai: 'AI and machine learning', backend: 'Software and backend engineering', analytics: 'Data analysis and business intelligence'};
+export const FAMILIES: Record<string, string> = {data: 'Data engineering and data science', ai: 'AI and machine learning', backend: 'Software and backend engineering', analytics: 'Data analysis and business intelligence'};
+// Settings → System: what you said that decides which jobs fit, in words (me(), read by relevantJob and careerOf).
+export function looksFor(): [string, string][] {
+  const {countries, families, years, needsSponsorship} = me();
+  return [['Countries', countries.join(', ')], ['Kinds of work', families ? families.map(f => FAMILIES[f] || f).join(' · ') : 'Every kind'],
+    ['Experience', years === null ? 'Not said yet' : `${years} year${years === 1 ? '' : 's'}. Postings asking for much more are held back`],
+    ['Visa sponsorship', needsSponsorship === null ? "Not said yet, so it doesn't count for or against a job" : needsSponsorship ? 'You need it. A posting that says no is left out' : "You don't need it, so it doesn't count"]];
+}
 export const FIELDS: Field[] = [
   ...([['name.first', 'First name'], ['name.last', 'Last name'], ['name.preferred', 'Preferred first name'], ['contact.email', 'Email'], ['contact.phone', 'Phone'],
     ['location.city', 'City'], ['location.state', 'State or region'], ['location.country', 'Country'], ['location.street', 'Street address'], ['location.postalCode', 'ZIP or postal code'],
