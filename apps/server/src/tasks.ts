@@ -5,6 +5,7 @@ import {TASK_SAY} from './worker.ts';
 import {canonicalJobId} from './duplicates.ts';
 import {announce} from './live.ts';
 import {dueSay} from './auto.ts';
+import {workdayRefused} from './poll.ts';
 
 const TASK_FIELDS = 'id,kind,entity_id,state,attempts,due_at,created_at,payload_json,last_error_json';
 function taskView(store: Store, row: any, list = false) {
@@ -58,7 +59,7 @@ export function taskRoutes(app:FastifyInstance,store:Store){
  app.get('/api/v1/imports/failed',async()=>({groups:failedImports(store)}));
  app.post('/api/v1/imports/failed',{schema:{body:{type:'object',additionalProperties:false,required:['key','action'],properties:{key:{type:'string',maxLength:200},action:{enum:['retry','clear']}}}}},async req=>{
   const {key,action}=req.body as {key:string;action:'retry'|'clear'},now=Date.now();
-  const ids=failedImportRows(store).filter(r=>groupKey(r)===key&&(action==='clear'||r.due_at<=now)).map(r=>r.id);
+  const ids=failedImportRows(store).filter(r=>groupKey(r)===key&&(action==='clear'||r.due_at<=now&&!workdayRefused(r.url,r.error))).map(r=>r.id);
   const run=action==='retry'?db.prepare("UPDATE tasks SET state='queued',attempts=0,due_at=?,last_error_json=NULL WHERE id=? AND state='failed'"):db.prepare("UPDATE tasks SET state='cancelled' WHERE id=? AND state='failed'");
   // Retries go 5 s apart: 150 at once from one list is what made it answer 429.
   let n=0;db.transaction(()=>{ids.forEach((id,i)=>{n+=(action==='retry'?run.run(now+i*5000,id):run.run(id)).changes;});})();
@@ -97,12 +98,13 @@ const fromOf=(r:FailedImport)=>r.input_key.startsWith('post:')?'Links in hiring 
 const whyOf=(e:string|null)=>!e?'No reason recorded':/HTTP 429/.test(e)?'The site asked Studio to slow down (429)':/HTTP 403/.test(e)?'The site refused the request (403)'
   :/HTTP 404|HTTP 410/.test(e)?'The posting is gone (404)':/HTTP 5\d\d/.test(e)?'The site was down (5xx)':/no job text/i.test(e)?'The page shows no job text without sign-in: paste the description in Import'
   :/paste the job description|not supported yet/i.test(e)?'This site can\'t be read: paste the description in Import':/UNIQUE constraint/.test(e)?'Studio error: a duplicate run record (safe to retry)':/timeout|aborted|fetch failed|Failed to fetch/i.test(e)?'The site didn\'t answer in time':e.split('\n')[0].slice(0,90);
-const groupKey=(r:FailedImport)=>`${fromOf(r)}|${whyOf(r.error)}`;
+const why=(r:FailedImport)=>workdayRefused(r.url,r.error)?'Workday refused these: open a posting and import it with the extension, or paste the description in Import':whyOf(r.error);
+const groupKey=(r:FailedImport)=>`${fromOf(r)}|${why(r)}`;
 export function failedImports(store:Store,now=Date.now()){
   const groups=new Map<string,{key:string;from:string;why:string;n:number;ready:number;waitUntil:number|null;examples:{id:string;url:string|null}[]}>();
   for(const r of failedImportRows(store)){const key=groupKey(r);
-    const g=groups.get(key)??{key,from:fromOf(r),why:whyOf(r.error),n:0,ready:0,waitUntil:null,examples:[]};groups.set(key,g);
-    g.n++;if(r.due_at<=now)g.ready++;else g.waitUntil=Math.max(g.waitUntil||0,r.due_at);
+    const g=groups.get(key)??{key,from:fromOf(r),why:why(r),n:0,ready:0,waitUntil:null,examples:[]};groups.set(key,g);
+    g.n++;if(!workdayRefused(r.url,r.error)){if(r.due_at<=now)g.ready++;else g.waitUntil=Math.max(g.waitUntil||0,r.due_at);}
     if(g.examples.length<3)g.examples.push({id:r.id,url:r.url||(/^https?:/.test(r.input_key)?r.input_key:null)});}
   return [...groups.values()].sort((a,b)=>b.n-a.n);
 }

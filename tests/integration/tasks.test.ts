@@ -22,7 +22,7 @@ test('an import rate-limited or hit by a server error is retried later; a page w
  const db=database(':memory:'),store=new Store(db);
  try{
   const state=(id:string)=>db.prepare('SELECT state,due_at FROM tasks WHERE id=?').get(id) as any;
-  const a=store.enqueue('import','manual','a',{url:'https://x.myworkdayjobs.com/j/1'});const t=store.claim('w')!;const before=Date.now();
+  const a=store.enqueue('import','manual','a',{url:'https://jobs.example/j/1'});const t=store.claim('w')!;const before=Date.now();
   store.fail(t,'Source returned HTTP 429.');assert.equal(state(a).state,'queued');assert.ok(state(a).due_at>=before+29000,'not before 30 s');
   db.prepare('UPDATE tasks SET due_at=0 WHERE id=?').run(a);const t2=store.claim('w')!;store.fail(t2,'Source returned HTTP 503.');assert.equal(state(a).state,'queued');
   const b=store.enqueue('import','manual','b',{url:'https://example.com/careers'});db.prepare('UPDATE tasks SET due_at=(CASE id WHEN ? THEN 0 ELSE 9e15 END)').run(b);

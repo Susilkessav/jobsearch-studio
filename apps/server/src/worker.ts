@@ -385,7 +385,7 @@ export class Worker {
         if(!this.store.db.prepare("SELECT 1 FROM job_events WHERE job_id=? AND kind='triage'").get(jobId))this.store.enqueue('triage',jobId,'auto');
       }
       if(this.opts.autoTriage&&t.kind==='triage')queueBrief(this.store,t.entity_id);
-    }catch(error){const message=(error as Error).message;try{if(runId)this.store.finishRun(t,runId,count?'partial':'failed',[],message);this.store.fail(t,message);}catch{/* Fenced worker must not overwrite replacement results. */}}
+    }catch(error){const message=(error as Error).message;try{if(runId)this.store.finishRun(t,runId,count?'partial':'failed',[],message);this.store.fail(t,message,!!(error as {held?:boolean}).held);}catch{/* Fenced worker must not overwrite replacement results. */}}
     finally{clearInterval(heartbeat);}
   }
 }

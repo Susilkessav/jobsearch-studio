@@ -38,12 +38,18 @@ export function retryAfterMs(message: string, now = Date.now()) {
 const cooldowns = new Map<string, {until: number; status: string}>();
 export function checkSite(host: string, now = Date.now()) {
   const c = cooldowns.get(host);
-  if (c && now < c.until) throw new Error(`Source returned HTTP ${c.status}; retry after ${Math.ceil((c.until - now) / 1000)}.`);
+  // held: the site wasn't asked for this link, only for an earlier one.
+  if (c && now < c.until) throw Object.assign(new Error(`Source returned HTTP ${c.status}; retry after ${Math.ceil((c.until - now) / 1000)}.`), {held: true});
 }
 export function deferSite(host: string, message: string, now = Date.now()) {
   const status = /HTTP (403|429|503)\b/.exec(message)?.[1];
   if (status) cooldowns.set(host, {status, until: Math.max(cooldowns.get(host)?.until || 0, now + Math.max(HOUR, retryAfterMs(message, now) ?? 0))});
 }
+
+// A Workday link its site refused is asked for once more, after the wait, then not again by itself, nor by "Retry" on a
+// whole list. Waiting for the site's cool-down (held) isn't a refusal: it was never asked.
+export const workdayRefused = (url: string | null | undefined, message: string | null) =>
+  /^https?:\/\/[^/]+\.myworkday(jobs|site)\.com(\/|$)/i.test(url || '') && /HTTP (403|429|503)\b/.test(message || '');
 
 // When a failed task runs again. A block or rate limit (403, 429, 503): what the site asked for, at least 1, 4, then
 // 12 hours, and four tries in all. Anything else that passes: 30 s, 2, 8, 32 min (at most 2 hours), five tries.

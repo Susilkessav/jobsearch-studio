@@ -12,7 +12,7 @@ import {comparePosting} from './posting-match.ts';
 import {postingChanged} from './posting-change.ts';
 import {unresolvedDispatch} from './auto-dispatch.ts';
 import {canonicalJobId, duplicatePreview, reconcileDuplicate} from './duplicates.ts';
-import {backoff} from './poll.ts';
+import {backoff,workdayRefused} from './poll.ts';
 import type {Role, Job, Source} from '../../../packages/contracts/src/index.ts';
 type Row=Record<string,any>;
 export const RULES='deterministic-5';
@@ -237,13 +237,18 @@ export class Store {
     })();
   }
   complete(t:Row,result:unknown){this.db.transaction(()=>{this.fence(t);this.db.prepare("UPDATE tasks SET state='succeeded',lease_owner=NULL,lease_until=NULL,payload_json=?,last_error_json=NULL WHERE id=?").run(JSON.stringify(result),t.id);})();announce('task',t.entity_id);}
-  fail(t:Row,message:string){this.db.transaction(()=>{this.fence(t);const b=backoff(message,t.attempts);
+  fail(t:Row,message:string,held=false){this.db.transaction(()=>{this.fence(t);const b=backoff(message,t.attempts);
+    const refused=t.kind==='import'&&!held&&workdayRefused(JSON.parse(t.payload_json).url,message);
+    // Its site is asked once more, after the wait; how often it refused is kept, since a wait counts as an attempt too.
+    const refusals=(JSON.parse(t.last_error_json||'{}').refusals||0)+(refused?1:0);
     // A board that has listed no jobs for 3 days is most likely really empty: one check a day, and it says so (
     // Arrive Logistics was asked 62 times in 10 days). Its saved jobs stay as they are.
     const quiet=t.kind==='collect'&&/^Unexpected empty board/.test(message)?this.db.prepare('SELECT last_success_at at FROM sources WHERE id=? AND last_success_at<?').get(t.entity_id,Date.now()-3*86400000) as {at:number}|undefined:undefined;
     if(quiet){message=`This board has listed no jobs since ${new Date(quiet.at).toLocaleDateString('en-US',{month:'short',day:'numeric'})}. Its saved jobs are kept; it is checked once a day.`;
       this.db.prepare('UPDATE sources SET next_due_at=max(next_due_at,?) WHERE id=?').run(Date.now()+86400000,t.entity_id);}
-    const retry=!quiet&&(t.kind==='collect'||(t.kind==='import'&&TRANSIENT.test(message)))&&b.retry;this.db.prepare('UPDATE tasks SET state=?,lease_owner=NULL,lease_until=NULL,last_error_json=?,due_at=? WHERE id=?').run(retry?'queued':'failed',JSON.stringify({message}),Date.now()+b.wait,t.id);
+    const retry=!quiet&&!(refused&&refusals>1)&&(t.kind==='collect'||(t.kind==='import'&&TRANSIENT.test(message)))&&b.retry;
+    if(refused&&!retry)message=`Workday refused this link (HTTP ${/HTTP (\d+)/.exec(message)![1]}), and Studio doesn't ask again by itself. Open the posting and import it with the extension, or paste the description in Import.`;
+    this.db.prepare('UPDATE tasks SET state=?,lease_owner=NULL,lease_until=NULL,last_error_json=?,due_at=? WHERE id=?').run(retry?'queued':'failed',JSON.stringify({message,...(refusals&&{refusals})}),Date.now()+b.wait,t.id);
     // A board that fails the same permanent way 3 times in 3 days (too big to read, or gone) is paused, not retried
     // forever: SpaceX's board failed 7 times and showed as "failed today" though nothing was yours to do.
     // Settings → Sources shows it Paused with its error, and Resume brings it back.

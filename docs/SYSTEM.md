@@ -28,7 +28,8 @@ are refused by the server (`apps/server/src/beta.ts`) and not shown. Their code 
 
 1. **Found.** Employer boards (Greenhouse, Ashby, Lever feeds), pasted links (also Workday, SmartRecruiters, Kula,
    company pages), and public new-grad lists on GitHub (`lists.ts`). One posting is one job: tracking links, `/apply` pages and the
-   same Workday requisition on two career sites merge (`posting-match.ts`, `importers.ts`).
+   same Workday requisition on two career sites merge (`posting-match.ts`, `importers.ts`). A Workday link its site refused
+   is asked for once more, after the wait, then not again by itself or by a list's Retry (`workdayRefused`, `poll.ts`).
 2. **Relevant?** `relevantJob` (role family, not too senior, location, sponsorship, still open). Only relevant jobs
    show in the Inbox.
 3. **Triaged.** `resume/checks/jd_fit.js` (rule-based, quick) gives APPLY, APPLY-WITH-REFERRAL or SKIP. Relevant jobs

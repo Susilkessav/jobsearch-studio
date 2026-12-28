@@ -67,7 +67,7 @@ export function FailedImports({paste}: {paste?: () => void}) {
   return <Section title={`Imports that failed · ${total}`}>
     {msg && <p role="status">{msg}</p>}
     {!total ? <p>None.</p> : <FirstFew rows={d.groups.map(g => <Row key={g.key} title={`${g.from} · ${g.n}`} say={<>{g.why}{g.examples[0]?.url && <> · <a href={g.examples[0].url} target="_blank" rel="noreferrer">an example</a></>}</>}>
-        <button className="text-button" disabled={!!busy || !g.ready} title={g.ready ? undefined : `The site asked to wait until ${new Date(g.waitUntil).toLocaleString()}`} onClick={act(g.key, 'retry')}>Retry {g.ready < g.n ? g.ready : ''}</button>
+        {(g.ready > 0 || g.waitUntil) && <button className="text-button" disabled={!!busy || !g.ready} title={g.ready ? undefined : `The site asked to wait until ${new Date(g.waitUntil).toLocaleString()}`} onClick={act(g.key, 'retry')}>Retry {g.ready < g.n ? g.ready : ''}</button>}
           {paste && /paste the description/i.test(g.why) && <button className="text-button" onClick={paste}>Paste a description</button>}
           <button className="text-button" disabled={!!busy} onClick={act(g.key, 'clear')}>Clear</button></Row>)}/>}
   </Section>;
