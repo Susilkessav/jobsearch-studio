@@ -156,8 +156,8 @@ export function ApproveQueue({d, reload, close, target}: {target?:{key:string}; 
     </>} actions={<>
       {(!draft || (!draft.send && draft.channel === 'linkedin')) && <button type="button" className="primary" data-do="go" disabled={!!busy} onClick={approve}><kbd>A</kbd> {draft ? 'Copy and open LinkedIn' : primary}</button>}
       {draft && !draft.send && <>
-        {edit && <button disabled={!!busy} onClick={()=>void run('save',()=>call(`/messages/${draft.id}`,'PUT',edit),()=> 'Draft saved.',false)}>Save edit</button>}
-        <button disabled={!!busy || !!edit} onClick={copyDraft}>Copy draft</button>
+        {edit && <button className="secondary" disabled={!!busy} onClick={()=>void run('save',()=>call(`/messages/${draft.id}`,'PUT',edit),()=> 'Draft saved.',false)}>Save edit</button>}
+        <button className="secondary" disabled={!!busy || !!edit} onClick={copyDraft}>Copy draft</button>
         {draft.channel==='email' && <EmailSchedule key={draft.id} id={draft.id} disabled={!!busy || !!edit || !!brackets.length} saved={reload}/>}
         {draft.channel==='linkedin' && cur.p.profileUrl && <a href={cur.p.profileUrl} target="_blank" rel="noreferrer">Open LinkedIn ↗</a>}
       </>}

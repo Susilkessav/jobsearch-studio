@@ -51,7 +51,7 @@ export function Outbox() {
   };
   return <section aria-label="Email Outbox">
     <h2>Outbox</h2>
-    {error && <p role="alert">{error} <button onClick={load}>Retry</button></p>}
+    {error && <p role="alert">{error} <button className="secondary" onClick={load}>Retry</button></p>}
     {!data && !error && <p role="status">Loading scheduled emails…</p>}
     {data && (data.mode==='off' || !data.connected || !data.cap) && <p>Sending is held. <a href="#outreach/gmail">Check Gmail sending settings</a></p>}
     {data?.sends.length===0 && <p>No emails awaiting delivery.</p>}

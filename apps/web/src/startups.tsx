@@ -6,7 +6,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
 import {FirstFew} from './find.tsx';
-import {Columns, FoldRow, Row, SettingRow, useWide} from './pieces.tsx';
+import {Choice, Columns, FoldRow, PageTabs, Row, Section, SettingRow, useWide} from './pieces.tsx';
 import {Targets, useAction} from './outreach.tsx';
 import {personHref} from '../../../packages/contracts/src/studio-links.ts';
 import {label} from './labels.ts';
@@ -131,16 +131,16 @@ export function Startups({focus}: {focus?: string}) {
     {warning}
     {d.problems?.length > 0 && <p role="alert" className="banner error">Fewer new startups are coming in: {d.problems.map((x: any) => `${x.source}: ${x.why}`).join(' · ')}. <a href="#sources">Settings → Sources</a></p>}
     <RuleNotice/>
-    {!working && <section className="start-card" aria-label="Today's startups at a glance">
-      <div><h2>{d.done} of {d.perDay} startups worked today</h2>
-        <p>{plural(open.length, 'startup')} to do · {plural(d.followups.length, 'follow-up')} due · {d.inMotion.length} in motion · {d.streak}-day streak{d.week && <> · this week {d.week.reached} of {d.week.goal} reached{d.week.friday ? `, ${plural(d.week.replies, 'reply', 'replies')}, ${plural(d.week.applied, 'application')}. Good week's work.` : ''}</>}</p></div>
+    {!working && <section className="stage short" aria-label="Today's startups at a glance">
+      <div className="stage-copy"><h2>{d.done} of {d.perDay} startups worked today</h2>
+        <p className="stage-next">{plural(open.length, 'startup')} to do · {plural(d.followups.length, 'follow-up')} due · {d.inMotion.length} in motion · {d.streak}-day streak{d.week && <> · this week {d.week.reached} of {d.week.goal} reached{d.week.friday ? `, ${plural(d.week.replies, 'reply', 'replies')}, ${plural(d.week.applied, 'application')}. Good week's work.` : ''}</>}</p></div>
       {waiting > 0 && <button className="primary" onClick={() => { setPaused(false); setTab('today'); }}>Start working · {plural(waiting, 'step')} · about {minutes} min</button>}
       <p className="start-state">{waiting > 0 ? 'One step at a time, follow-ups and replies first. Nothing is sent until you approve it.' : 'Nothing waits on you right now.'}</p>
     </section>}
     {msg && <p role="status" className="banner notice">{msg}</p>}
     <TuneUp/>
-    <div className="tabs" role="tablist" aria-label="Startups">{TABS.map(([key, name]) => <button role="tab" key={key} aria-selected={tab === key} className={tab === key ? 'selected' : ''} onClick={() => { setTab(key); setOn(null); }}>
-      {name}{key !== 'all' && <span className="su-count">{key === 'today' ? list.length : key === 'moving' ? d.inMotion.length : d.poolCount}</span>}</button>)}</div>
+    <PageTabs label="Startup lists" tabs={TABS.map(([key, name]) => ({key, name, current: tab === key, open: () => { setTab(key); setOn(null); },
+      count: key === 'all' ? undefined : key === 'today' ? list.length : key === 'moving' ? d.inMotion.length : d.poolCount}))}/>
     {!working && <p className="list-say">{TAB_SAY[tab]}</p>}
 
     <Columns side={wide && current ? facts(current) : undefined}>
@@ -299,11 +299,10 @@ function TuneUp() {
   useEffect(() => { void call('/startups/tune').then(setD).catch(() => {}); }, []);
   if (!d?.suggestions.length) return null;
   const answer = async (x: any, yes: boolean) => { setBusy(true); try { setD(await call('/startups/tune', 'POST', {source: x.source, points: x.points, yes})); } finally { setBusy(false); } };
-  return <section className="panel su-tune" aria-label="Weekly tune-up"><h3>Weekly tune-up</h3>
-    <p className="provenance">From your last 30 days. The ranking changes only if you say yes; you can see every weight on Insights.</p>
-    {d.suggestions.map((x: any) => <div key={x.source} className="su-tune-row"><p>{x.why} <b>{x.points > 0 ? 'Rank' : 'Lower'} {x.source} leads {x.points > 0 ? 'higher' : ''} ({x.points > 0 ? '+' : ''}{x.points})?</b></p>
-      <div className="su-actions"><button type="button" className="primary" disabled={busy} onClick={() => void answer(x, true)}>Yes</button><button type="button" className="secondary" disabled={busy} onClick={() => void answer(x, false)}>No</button></div></div>)}
-  </section>;
+  return <section aria-label="Weekly tune-up"><Section title="Weekly tune-up" say="From your last 30 days. The ranking changes only if you say yes; you can see every weight on Insights.">
+    {d.suggestions.map((x: any) => <Row key={x.source} title={`${x.points > 0 ? 'Rank' : 'Lower'} ${x.source} leads${x.points > 0 ? ' higher' : ''} (${x.points > 0 ? '+' : ''}${x.points})?`} say={x.why}>
+      <button type="button" className="secondary" disabled={busy} onClick={() => void answer(x, true)}>Yes</button><button type="button" className="secondary" disabled={busy} onClick={() => void answer(x, false)}>No</button></Row>)}
+  </Section></section>;
 }
 
 // Sending by rule (Settings → Outreach, owner's decision): off by default; Trial shows what would go; On sends
@@ -320,8 +319,8 @@ export function SendRule({linked}: {linked?: boolean}) {
     <p className="provenance">Studio's own drafts, unedited, of a kind you approved below, to a named person whose address was public, confirmed or added by you, can go without approving each one. Each waits at least 12 hours on Startups → Going out, where you can remove it. Never a shared inbox, never LinkedIn. It pauses itself on bounces or a No on a sample.</p>
     {stale && <p className="banner notice">The wording changed since you approved: read each example below and approve it again. Until then those kinds wait for you one by one.</p>}
     {d.paused && <p className="banner error">Paused: {d.paused.why}. <button type="button" className="text-button" disabled={!!busy} onClick={set({resume: true}, 'Resumed.')}>Resume</button></p>}
-    <div className="segmented" role="group" aria-label="Send by rule">{(['off', 'trial', 'on'] as const).map(m => <button key={m} type="button" aria-pressed={d.mode === m} disabled={!!busy}
-      onClick={set({mode: m}, m === 'on' ? 'On: approved kinds go by rule, within the daily limit.' : m === 'trial' ? 'Trial: Studio shows what would go; nothing is sent.' : 'Off.')}>{m === 'off' ? 'Off' : m === 'trial' ? 'Trial' : 'On'}</button>)}</div>
+    <Choice label="Send by rule" value={d.mode as 'off' | 'trial' | 'on'} options={[['off', 'Off'], ['trial', 'Trial'], ['on', 'On']]} disabled={!!busy}
+      set={m => void set({mode: m}, m === 'on' ? 'On: approved kinds go by rule, within the daily limit.' : m === 'trial' ? 'Trial: Studio shows what would go; nothing is sent.' : 'Off.')()}/>
     <label className="su-perday">Up to <select value={d.perDay} disabled={!!busy} onChange={e => void set({perDay: Number(e.target.value)}, `Up to ${e.target.value} a day.`)()}>
       {[1, 3, 5, 10, 15, 20].map(n => <option key={n} value={n}>{n}</option>)}</select> a day</label>
     <h4>Templates you've approved</h4>
@@ -343,8 +342,8 @@ function GoingOut() {
   useEffect(() => { void load().catch(() => {}); }, []);
   if (!d?.samples.length) return null;
   const run = async (fn: () => Promise<unknown>) => { setBusy(true); try { await fn(); await load(); } finally { setBusy(false); } };
-  return <section className="panel sr-going" aria-label="Sent by rule samples">
-    {d.samples.map((s: any) => <div key={s.id} className="sr-sample"><h3>Right? A sample of what went by rule</h3><p><b>{s.company}</b> · {s.name} · “{s.subject}”</p><pre>{s.body}</pre>
+  return <section aria-label="Sent by rule samples">
+    {d.samples.map((s: any) => <div key={s.id} className="evidence sr-sample"><h3>Right? A sample of what went by rule</h3><p><b>{s.company}</b> · {s.name} · “{s.subject}”</p><pre>{s.body}</pre>
       <div className="su-actions"><button type="button" className="primary" disabled={busy} onClick={() => void run(() => call(`/send-rule/sample/${s.id}`, 'POST', {right: true}))}>Yes, right</button>
         <button type="button" className="secondary" disabled={busy} onClick={() => void run(() => call(`/send-rule/sample/${s.id}`, 'POST', {right: false}))}>No: pause sending by rule</button></div></div>)}
   </section>;

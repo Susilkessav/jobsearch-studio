@@ -897,14 +897,15 @@ test('Startups can move through news and referrals without a contact and recover
     await page.getByText(/Could not refresh startups/).waitFor();
     offline=false;
     await page.getByRole('button',{name:'Retry',exact:true}).click();
+    assert.ok(await page.locator('.stage.short').innerText().then(t=>/0 of 5 startups worked today/.test(t)),'the same dark panel as Today, at its small size');
     await page.getByRole('button',{name:/^Start working · 2 steps/}).click();
     const queue=page.getByRole('region',{name:'Approve queue'});
     await queue.getByRole('heading',{name:/Check Alex/}).waitFor();
     await queue.getByRole('button',{name:/^Next/}).click();
     await queue.getByRole('heading',{name:/New role at Newsco/}).waitFor();
-    await page.getByRole('tab',{name:/In motion/}).click();
+    await page.getByRole('button',{name:/^In motion/}).click();
     await page.getByRole('region',{name:'In motion'}).waitFor();
-    await page.getByRole('tab',{name:/Pool/}).click();
+    await page.getByRole('button',{name:/^Pool/}).click();
     await page.getByRole('region',{name:'Pool'}).waitFor();
     assert.equal(await page.getByRole('navigation',{name:'Workspace',exact:true}).isVisible(),true);
   } finally { await page.close(); }

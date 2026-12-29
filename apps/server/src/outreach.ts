@@ -110,7 +110,7 @@ function nextFor(c: any, msgs: any[], now: number, reminder: {due: number | null
   if (reminder.due === null) return reminder.closed ? `No follow-up needed: ${NO_FOLLOWUP[reminder.closed] || 'the application is closed'}`
     : out.filter(m => m.state === 'sent').length >= 2 ? 'Two messages, no reply: leave it' : 'Wait for their answer';
   const today = new Date(now); today.setHours(23, 59, 59, 999); // due by the end of today, as Today counts it
-  return reminder.due <= today.getTime() ? 'No reply in 5 business days: follow up once' : `Wait for a reply (follow up after ${new Date(reminder.due).toLocaleDateString()})`;
+  return reminder.due <= today.getTime() ? 'No reply in 5 business days: follow up once' : `Wait for a reply (follow up after ${new Date(reminder.due).toLocaleDateString('en-US', {month: 'short', day: 'numeric'})})`;
 }
 
 // Your projects and work that match what a company builds: KB facts sharing skills with its postings' stack.

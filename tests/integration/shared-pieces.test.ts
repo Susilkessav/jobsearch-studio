@@ -9,8 +9,8 @@ import {dayOf, dayTime} from '../../apps/web/src/dates.ts';
 const dir = 'apps/web/src/', files = readdirSync(dir).filter(f => /\.tsx?$/.test(f) && !['pieces.tsx', 'dates.ts', 'mock.ts'].includes(f));
 const using = (what: RegExp) => files.filter(f => what.test(readFileSync(dir + f, 'utf8'))).sort();
 const STILL = {
-  'its own switch': [/className="segmented/, ['startups.tsx']],
-  'its own tabs': [/className="(tabs|workspace-subnav)"/, ['applications.tsx', 'outreach.tsx', 'startups.tsx']],
+  'its own switch': [/className="segmented/, []],
+  'its own tabs': [/className="(tabs|workspace-subnav)"/, ['applications.tsx']],
   // A part of a page that opens is a row with See (FoldRow); a triangle is only for more inside a row or a card.
   'its own fold': [/<details[^>]*className="(fold|panel|filters|row-more)[ "]/, ['applications.tsx', 'duplicates.tsx', 'insights.tsx', 'jobs.tsx', 'outreach.tsx', 'posts.tsx', 'startup-insights.tsx']],
 } as const;
