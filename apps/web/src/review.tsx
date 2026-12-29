@@ -4,6 +4,7 @@ import {TexEditor} from './tex-editor.tsx';
 import {KeywordPicker} from './keywords.tsx';
 import {useDraftStatus, DraftProgress} from './draft-status.tsx';
 import {call} from './call.ts';
+import {clock} from './dates.ts';
 
 // Resume studio (review page), top bar, sidebar with the job's files, TeX source beside the
 // compiled PDF, and a bottom bar whose Checks panel lists every failing rule (click one to jump to its bullet).
@@ -174,7 +175,7 @@ export function Review({jobId}: {jobId: string}) {
         </section>}
         <footer className="fo-bottom">
           <div><button className={`fo-btab ${panel ? 'on' : ''}`} onClick={() => setPanel(!panel)}>☰ Checks {c.ok ? '✓' : `✗ ${c.fails.length}`}</button><span className="fo-btab muted">Model polish <span className="fo-optional">qwen3:14b</span></span></div>
-          <span className="fo-built">{c.at ? `Last checked ${new Date(c.at).toLocaleTimeString()} · ${c.kind === 'resume_edited' ? 'your edit' : 'generated draft'}` : ''}</span>
+          <span className="fo-built">{c.at ? `Last checked ${clock(c.at)} · ${c.kind === 'resume_edited' ? 'your edit' : 'generated draft'}` : ''}</span>
         </footer>
       </main>
     </div>

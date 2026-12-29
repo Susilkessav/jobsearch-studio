@@ -6,9 +6,10 @@ import {call} from './call.ts';
 import {useLive} from './live.ts';
 import {AIModels} from './models.tsx';
 import {Columns, Row, Section, SettingRow, SideCard} from './pieces.tsx';
+import {dayTime} from './dates.ts';
 
 const MODE: Record<string, string> = {off: 'Off', trial: 'Trial', on: 'On'};
-const when = (at: number | null) => at ? new Date(at).toLocaleString() : 'no check recorded';
+const when = (at: number | null) => at ? dayTime(at) : 'no check recorded';
 
 function SystemStatus() {
   const [s, setS] = useState<any>(null), [error, setError] = useState('');

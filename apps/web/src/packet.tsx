@@ -5,6 +5,7 @@ import {useEffect, useRef, useState} from 'react';
 import {Preview} from './preview.tsx';
 import type {ApplicationPacket} from '../../../packages/contracts/src/index.ts';
 import {useLive} from './live.ts';
+import {dayTime} from './dates.ts';
 
 type PacketStatus = {
   mode: 'off' | 'trial' | 'on';
@@ -86,7 +87,7 @@ export function PacketReview({jobId}: {jobId: string}) {
     {snapshot && packet && <>
       {review && <p>Packet approval covers the answers and attachments shown here. Automatic submission is a separate choice.</p>}
       {sent && <p>{status?.submission?.say || (sent.evidence === 'user_report' ? 'Submission reported by you' : 'Submission confirmed')}. See Application history for the receipt.</p>}
-      <p>Observed {new Date(snapshot.observedAt).toLocaleString()} · Job description version {packet.jobVersion.number} · <a href={snapshot.url} target="_blank" rel="noreferrer">Open employer posting ↗</a></p>
+      <p>Observed {dayTime(snapshot.observedAt)} · Job description version {packet.jobVersion.number} · <a href={snapshot.url} target="_blank" rel="noreferrer">Open employer posting ↗</a></p>
       {review?.stale && <p role="alert">The posting or documents changed. Run Fill again in Auto-apply to see what it would send now.</p>}
       {queued && <p role="status">Automatic submission queued {status?.runner === 'studio' ? 'in Studio’s browser' : 'in your Chrome. Keep Chrome open'}.</p>}
       {review && canReview && !review.stale && <p>
@@ -119,8 +120,8 @@ export function PacketReview({jobId}: {jobId: string}) {
           <dd style={{margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere'}}>{answer.value === null ? 'Sensitive answer confirmed and hidden' : answer.value || 'Left blank'}{(answer as any).revealed ? ' (sensitive, shown at your request)' : ''}</dd>
         </div>)}
       </dl>
-      {sent && packet.approvedAt != null && <p>Approved {new Date(packet.approvedAt).toLocaleString()}.</p>}
-      {review && review.approvedAt !== null && !review.stale && <p>Approved {new Date(review.approvedAt).toLocaleString()}.</p>}
+      {sent && packet.approvedAt != null && <p>Approved {dayTime(packet.approvedAt)}.</p>}
+      {review && review.approvedAt !== null && !review.stale && <p>Approved {dayTime(review.approvedAt)}.</p>}
       {review && <div className="detail-actions">
         {review.approvedAt === null && <button className="primary" disabled={busy || !actions.approve}
           onClick={() => void update('approve')}>Approve this packet</button>}

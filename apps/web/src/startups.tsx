@@ -12,6 +12,7 @@ import {personHref} from '../../../packages/contracts/src/studio-links.ts';
 import {label} from './labels.ts';
 import {StartupFacts, nextAction, nextStep} from './startup-card.tsx';
 import {ApproveQueue, MIN, laterToday, queueItems} from './approve-queue.tsx';
+import {dayOf, dayTime} from './dates.ts';
 
 const SKIP: [string, string][] = [['not_fit', 'Not a fit for me'], ['not_startup', 'Not a startup'], ['no_us_role', 'No US role'], ['not_hiring', 'Not hiring'], ['know_them', 'I already know them'], ['other', 'Another reason']];
 // Stage words and the colour they take: amber needs you, blue is waiting on them, brand is good news.
@@ -24,7 +25,7 @@ const TAB_SAY: Record<string, string> = {
   moving: 'Startups you applied to or wrote to, newest first. Studio watches for replies and tells you when a follow-up is due.',
   pool: 'Startups waiting to be picked, best fit first. Studio picks from the top each morning; add one yourself if you like it.',
   all: 'Every saved company, for research: its signal, brief, notes and people. Add a company you found here.'};
-const date = (t: number | null | undefined) => t ? new Date(t).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}) : '—';
+const date = (t: number | null | undefined) => t ? dayOf(t) : '—';
 const record = (key: string) => `#startups/${encodeURIComponent(key)}`;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -245,13 +246,13 @@ export function FormdPanel() {
   useEffect(() => { void load(); }, []);
   if (!d) return null;
   const last = d.last;
-  return <FoldRow label="Recently raised startups (SEC Form D)" title="Recently raised startups (SEC Form D)" say={!d.email ? 'Off until you enter a contact address' : d.pausedUntil > Date.now() ? 'Paused: SEC refused a request' : `On${last ? ` · last read ${new Date(last.at).toLocaleDateString()}, ${last.added} new` : ''}`}>
+  return <FoldRow label="Recently raised startups (SEC Form D)" title="Recently raised startups (SEC Form D)" say={!d.email ? 'Off until you enter a contact address' : d.pausedUntil > Date.now() ? 'Paused: SEC refused a request' : `On${last ? ` · last read ${dayOf(last.at)}, ${last.added} new` : ''}`}>
     <p className="provenance">Young US technology companies that reported at least $500k offered or sold become startup leads, with their executive officers named. Off until you enter a contact address: SEC asks automated readers to give one, and it is sent only to sec.gov. A separate address is fine.</p>
     <div className="form-grid"><input aria-label="Contact address for SEC" type="email" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)}/>
       <button className="primary" disabled={!!busy || email.trim() === (d.email || '')} onClick={act('formd', () => call('/startups/formd', 'PUT', {email: email.trim() || null}), x => x.email ? 'On: the first read starts now.' : 'Off.')}>{email.trim() ? 'Save' : 'Turn off'}</button></div>
     {msg && <p role="status">{msg}</p>}
-    {d.pausedUntil && d.pausedUntil > Date.now() && <p className="banner error">SEC refused a request; paused until {new Date(d.pausedUntil).toLocaleString()}.</p>}
-    {last && <p className="provenance">Last read {new Date(last.at).toLocaleString()} · {last.filings} Form D filings, {last.leads} fitting, {last.added} new leads{last.error ? ` · stopped: ${last.error}` : ''}.</p>}
+    {d.pausedUntil && d.pausedUntil > Date.now() && <p className="banner error">SEC refused a request; paused until {dayTime(d.pausedUntil)}.</p>}
+    {last && <p className="provenance">Last read {dayTime(last.at)} · {last.filings} Form D filings, {last.leads} fitting, {last.added} new leads{last.error ? ` · stopped: ${last.error}` : ''}.</p>}
   </FoldRow>;
 }
 

@@ -12,6 +12,7 @@ import {EmailSchedule} from './email-schedule.tsx';
 import {personHref} from '../../../packages/contracts/src/studio-links.ts';
 import {draftAsk} from './startup-card.tsx';
 import {Stronger} from './draft-stronger.tsx';
+import {dayOf, weekdayTime} from './dates.ts';
 
 const SKIP: [string, string][] = [['not_fit', 'Not a fit for me'], ['not_startup', 'Not a startup'], ['no_us_role', 'No US role'], ['not_hiring', 'Not hiring'], ['know_them', 'I already know them'], ['other', 'Another reason']];
 // Later is kept for the rest of the day in this browser (it came back on every reload), so the queue moves on.
@@ -21,7 +22,7 @@ const putLater = (id: string) => { try { localStorage.setItem(laterKey(), JSON.s
 // Items that only wait (a follow-up, news, a referral, their reply): S leaves them for later and never closes the startup.
 const waits = (kind?: string) => kind === 'follow' || kind === 'news' || kind === 'referral' || kind === 'reply';
 export const MIN: Record<string, number> = {referral: 2, news: 6, reply: 3, follow: 2, reach: 2, apply: 6, find: 4};
-const when = (t: number) => new Date(t).toLocaleString(undefined, {weekday: 'short', hour: 'numeric', minute: '2-digit'});
+const when = weekdayTime;
 type Item = {id: string; kind: 'reply' | 'referral' | 'news' | 'follow' | 'reach' | 'apply' | 'find'; r: any; p?: any; ask?: any; channel?: 'email' | 'linkedin'};
 
 // What needs you, in the order you'd do it.
@@ -173,7 +174,7 @@ export function ApproveQueue({d, reload, close, target}: {target?:{key:string}; 
     </>}>
     <div className="aq-body">
       {skipping && <div className="aq-skip" role="group" aria-label="Why skip"><span>Why skip {cur.r.company}?</span>{SKIP.map(([v, l], i) => <button key={v} type="button" className="secondary" disabled={!!busy} onClick={() => skip(v)}><kbd>{i + 1}</kbd> {l}</button>)}</div>}
-      {cur.kind === 'reply' && <blockquote className="aq-theirs"><span>{cur.r.awaiting.name} wrote, {new Date(cur.r.awaiting.at).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})}</span>
+      {cur.kind === 'reply' && <blockquote className="aq-theirs"><span>{cur.r.awaiting.name} wrote, {dayOf(cur.r.awaiting.at)}</span>
         {cur.r.awaiting.body || 'Studio has no text of their reply: open the conversation to read it.'}</blockquote>}
       {cur.kind === 'reply' && showPrep && <div className="aq-prep">{!prep ? 'Loading…' : <>
         <strong>For a call with {cur.p?.name} at {prep.company}</strong>
@@ -181,9 +182,9 @@ export function ApproveQueue({d, reload, close, target}: {target?:{key:string}; 
         {prep.post && <p><b>Their post:</b> {prep.post}</p>}
         {prep.askThem.length > 0 && <><b>Questions you could ask</b><ul>{prep.askThem.map((q: string) => <li key={q}>{q}</li>)}</ul></>}
         <a href={`#startups/${encodeURIComponent(cur.r.key)}`}>Full research and notes</a></>}</div>}
-      {cur.kind === 'referral' && <p className="aq-hint">{cur.r.referral.due.kind === 'check' ? `${cur.r.referral.name} offered to refer you on ${new Date(cur.r.referral.at).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})}. A short note asking if it went through, or an email from their hiring system, tells you.` : `${cur.r.referral.name}'s referral went in. A two-line thank-you keeps the door open, whatever happens.`}</p>}
+      {cur.kind === 'referral' && <p className="aq-hint">{cur.r.referral.due.kind === 'check' ? `${cur.r.referral.name} offered to refer you on ${dayOf(cur.r.referral.at)}. A short note asking if it went through, or an email from their hiring system, tells you.` : `${cur.r.referral.name}'s referral went in. A two-line thank-you keeps the door open, whatever happens.`}</p>}
       {(cur.kind === 'reach' || cur.kind === 'find') && cur.r.replyOnPost && <p className="aq-post">They asked for replies on their post: <a href={cur.r.signal?.url} target="_blank" rel="noreferrer">open it and reply there first ↗</a></p>}
-      {cur.kind === 'news' && <p className="aq-hint">Posted {new Date(cur.r.roleNews.at).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})}. {cur.p ? `You've already written to ${cur.p.name}: apply, then let them know there's a role you've applied to.` : 'Apply, then tell someone there.'}</p>}
+      {cur.kind === 'news' && <p className="aq-hint">Posted {dayOf(cur.r.roleNews.at)}. {cur.p ? `You've already written to ${cur.p.name}: apply, then let them know there's a role you've applied to.` : 'Apply, then tell someone there.'}</p>}
       {cur.kind === 'apply' && <ul className="aq-roles">{cur.r.roles.filter((x: any) => !x.submitted).map((x: any) => <li key={x.id}>{x.title}</li>)}</ul>}
 
       {cur.kind === 'find' && <p className="aq-hint">No one there has an address or LinkedIn yet. Open the startup to search LinkedIn for its founders, its team page or the post, and add someone.</p>}

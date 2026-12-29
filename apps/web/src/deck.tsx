@@ -7,7 +7,7 @@ import {call} from './call.ts';
 import {useLive} from './live.ts';
 import {label, originLabel} from './labels.ts';
 import {workspaceShortcut} from './shortcuts.ts';
-import {Section, SettingRow} from './pieces.tsx';
+import {Choice, Section, SettingRow} from './pieces.tsx';
 
 type Card = {id: string; company: string; title: string; location: string; arrangement: string; postedDays: number | null; foundDays: number; origin?: string | null;
   verdict: string | null; fit: number | null; asks: {proven: number; total: number; missing: string[]}; sponsor: string | null; salary: string | null; later: boolean; approved?: boolean; sameOpening?: {id: string; title: string; ad: boolean}[]};
@@ -86,9 +86,9 @@ export function Deck({ways, where, setWhere}: {ways: React.ReactNode; where: str
   return <section className="deck-view" aria-label="Job deck">
     <div className="dk-head">
       {ways}
-      <div className="segmented where-switch" role="group" aria-label="Where the job is">{WHERE.map(([v, l]) => <button key={v} type="button" aria-pressed={where === v} onClick={() => setWhere(v)}>{l}</button>)}</div>
-      <div className="segmented where-switch" role="group" aria-label="Which jobs"><button type="button" aria-pressed={!best} onClick={() => setBest(false)}>All fits</button><button type="button" aria-pressed={best} onClick={() => setBest(true)}>Best fits</button></div>
-      <div className="segmented where-switch" role="group" aria-label="Posted within">{POSTED.map(([v, l]) => <button key={v} type="button" aria-pressed={within === v} onClick={() => setWithin(v)}>{l}</button>)}</div>
+      <Choice label="Where the job is" value={where} options={WHERE} set={setWhere}/>
+      <Choice label="Which jobs" value={best ? 'best' : 'all'} options={[['all', 'All fits'], ['best', 'Best fits']]} set={v => setBest(v === 'best')}/>
+      <Choice label="Posted within" value={within} options={POSTED} set={setWithin}/>
       <button className="secondary" disabled={!cards} onClick={() => void deal()}>Deal next 5</button>
     </div>
     <p className="list-say"><b>Set {set || 1}</b>{cards ? ` · ${open.length} of ${cards.length} left` : ''} · <span title="Jobs you pressed Apply on in the deck today; Pipeline → Submitted counts what was sent">picked today: <b>{p?.appliedToday ?? 0}</b> of {p?.goal ?? 10}</span>

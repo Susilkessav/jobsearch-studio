@@ -1,5 +1,5 @@
-// A button moves the way it means, once, when you press it. `data-do` says what a button does and also gives it its colour
-// (style.css); other buttons are known by their first word. One listener for the whole page, and only transform and opacity
+// A button moves the way it means, once, when you press it. `data-do` says what a button does: go is the
+// page's one green button, the rest are grey (style.css). Other buttons are known by their first word. One listener for the whole page, and only transform and opacity
 // move, so it costs nothing until a press.
 export type Does = 'go' | 'skip' | 'dismiss' | 'later' | 'snooze' | 'again' | 'copy' | 'save';
 const WORDS: Record<string, Does> = {save: 'save', unsave: 'save', approve: 'go', done: 'go', yes: 'go', start: 'go', continue: 'go', skip: 'skip', dismiss: 'dismiss', remove: 'skip', no: 'skip',

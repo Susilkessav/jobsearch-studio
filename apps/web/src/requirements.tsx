@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {BETA} from './beta.ts';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
+import {dayOf} from './dates.ts';
 
 // F02: what the posting requires and prefers, line by line, with your evidence and real gaps. Lines are the posting's
 // own words; correct any of them (you have it, it's a gap, it doesn't matter for you).
@@ -84,7 +85,7 @@ function Freshness({jobId}: {jobId: string}) {
   if (!f || f.days === null) return null;
   return <p className="provenance">Posted {f.days === 0 ? 'today' : `${f.days} day${f.days === 1 ? '' : 's'} ago`}{f.fromBoard ? '' : ' (first seen by Studio)'}
     {f.old ? ' · over 30 days old: apply soon or ask someone there whether it is still open' : ''}
-    {f.repostOf ? ` · a repost: the same role here was first seen ${new Date(f.repostOf.firstSeenAt).toLocaleDateString()}` : ''}</p>;
+    {f.repostOf ? ` · a repost: the same role here was first seen ${dayOf(f.repostOf.firstSeenAt)}` : ''}</p>;
 }
 
 // The same counts as matchText, as numbers with one bar: a piece for each kind of required line, as long as its count.
@@ -120,7 +121,7 @@ export function Requirements({jobId}: {jobId: string}) {
     <Freshness jobId={jobId}/>
     <Sponsorship jobId={jobId}/>
     {r.jdChange && <div role="alert" className="checklist" style={{borderColor: 'var(--you-ink)'}}>
-      <strong style={{color: 'var(--you-ink)'}}>The posting changed after your resume was drafted</strong> (version {r.jdChange.draftedAgainst} → {r.jdChange.latest}, {new Date(r.jdChange.changedAt).toLocaleDateString()}). Check whether the resume still fits.
+      <strong style={{color: 'var(--you-ink)'}}>The posting changed after your resume was drafted</strong> (version {r.jdChange.draftedAgainst} → {r.jdChange.latest}, {dayOf(r.jdChange.changedAt)}). Check whether the resume still fits.
       {r.jdChange.added.length > 0 && <><div>Added:</div><ul>{r.jdChange.added.map((l: string) => <li key={l}>{l}</li>)}</ul></>}
       {r.jdChange.removed.length > 0 && <><div>Removed:</div><ul>{r.jdChange.removed.map((l: string) => <li key={l}>{l}</li>)}</ul></>}
     </div>}

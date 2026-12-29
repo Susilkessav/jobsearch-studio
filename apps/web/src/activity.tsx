@@ -5,6 +5,7 @@ import React, {useEffect, useState} from 'react';
 import {taskHref} from './tasks.tsx';
 import {onChange} from './live.ts';
 import {Section} from './pieces.tsx';
+import {clock} from './dates.ts';
 
 type Item = {what: string; step: string | null; waitingForModel: boolean; seconds: number; jobId: string | null; job: string | null; taskId?: string};
 type Activity = {working: Item[]; waiting: {what: string; n: number}[]; nextAuto: {jobId: string; job: string | null; at: number; say?: string} | null; failed: number; yours?: number; clickWaitSeconds: number};
@@ -37,7 +38,7 @@ function useActivity() {
 const elapsed = (s: number) => s < 60 ? 'just started' : s < 3600 ? `${Math.round(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.round(s % 3600 / 60)} min`;
 // "Writing the resume — Polishing the resume (waiting for the model) · 3 min"
 const say = (w: Item) => `${w.what}${w.step && w.step !== w.what ? ` — ${w.step}` : ''}${w.waitingForModel ? ' (waiting its turn for the model)' : ''} · ${elapsed(w.seconds)}`;
-const at = (t: number) => new Date(t).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
+const at = clock;
 
 // A job's page: what Studio is doing for this job right now, and when Auto-apply runs it next.
 export function JobWorking({jobId}: {jobId: string}) {

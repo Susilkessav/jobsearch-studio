@@ -6,9 +6,9 @@ import {ManualResume} from './resume-approval.tsx';
 import {prepareApplication, preparationMessage} from './prepare.tsx';
 import {Preview} from './preview.tsx';
 import {Choice, SettingRow} from './pieces.tsx';
+import {clock, dayTime} from './dates.ts';
 
-const when = (t: number) => { const d = new Date(t), time = d.toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'});
-  return d.toDateString() === new Date().toDateString() ? time : `${d.toLocaleDateString(undefined, {month: 'short', day: 'numeric'})}, ${time}`; };
+const when = (t: number) => new Date(t).toDateString() === new Date().toDateString() ? clock(t) : dayTime(t);
 // Where a job's resume stands and since when: the one wording for it, used on the job page and its checklist.
 export function resumeStatus(s: any) {
   if (s.draftTask?.state === 'running') return 'Being written now…';
@@ -52,10 +52,10 @@ export function ResumePanel({jobId, label}: {jobId: string; label: string}) {
   const cur = d && (s.edited && s.edited.at > d.at ? {...d, ...s.edited} : d);
   return <div className="resume-panel">
     <h3>Resume · {resumeStatus(s)}</h3>
-    <div className="detail-actions">Mode: {Object.entries(MODES).map(([m, [name, hint]]) => <button key={m} title={hint} aria-pressed={s.mode === m} className={s.mode === m ? 'primary' : 'secondary'} disabled={busy || (s.draftMissing && s.dismissed)}
-      onClick={async () => { if (m === s.mode && d?.mode === m) return; setBusy(true); setMsg('');
-        try { await call(`/jobs/${jobId}/resume/mode`, 'PUT', {mode: m}); setMsg(`A new ${name} draft is being written${m === 'aggressive' ? ' (a few minutes)' : ''}. The current one stays until it lands.`); await load(); }
-        catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }}>{name}</button>)}</div>
+    <div className="detail-actions">Mode: <Choice label="Resume mode" value={s.mode as string} options={Object.entries(MODES).map(([m, [name, hint]]) => [m, name, hint] as const)}
+      disabled={busy || (s.draftMissing && s.dismissed)} set={async m => { if (m === s.mode && d?.mode === m) return; setBusy(true); setMsg('');
+        try { await call(`/jobs/${jobId}/resume/mode`, 'PUT', {mode: m}); setMsg(`A new ${MODES[m][0]} draft is being written${m === 'aggressive' ? ' (a few minutes)' : ''}. The current one stays until it lands.`); await load(); }
+        catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }}/></div>
     <div className="detail-actions">
       <button className="secondary" disabled={busy} onClick={async () => { setBusy(true); setMsg(''); try { if (prepare) setMsg(preparationMessage(await prepareApplication(jobId)));
         else { const r = await call(`/jobs/${jobId}/triage`, 'POST', {}); setMsg(`Fit check: ${r.verdict}${r.tailorTaskId ? ' · draft queued' : ''}`); } await load(); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }}>{busy ? 'Working…' : prepare ? 'Prepare this job (resume draft, form answers, Auto-apply queue)' : t ? 'Check the fit again' : 'Check the fit'}</button>
@@ -92,7 +92,7 @@ export function ResumePanel({jobId, label}: {jobId: string; label: string}) {
         : <Preview key={cur?.texSha256} src={`/api/v1/jobs/${jobId}/draft.pdf?v=${cur?.texSha256.slice(0, 8)}`} label="the draft PDF" open={!s.linked}/>}
     </div>}
     {s.linked
-      ? <p className="provenance">Approved and linked for Fill and Auto-apply · {new Date(s.linked.approved_at).toLocaleString()} · <Preview src={`/api/v1/artifacts/${s.linked.pdf_sha256}/resume.pdf`} label="the approved PDF"/>{s.folder && <> · <code>{s.folder}</code></>}</p>
+      ? <p className="provenance">Approved and linked for Fill and Auto-apply · {dayTime(s.linked.approved_at)} · <Preview src={`/api/v1/artifacts/${s.linked.pdf_sha256}/resume.pdf`} label="the approved PDF"/>{s.folder && <> · <code>{s.folder}</code></>}</p>
       : d && !s.draftMissing && <p className="provenance">Not linked yet: the extension uploads a resume only after you review it and click <b>Approve resume</b>.</p>}
     {cover && <p className="provenance">Cover letter: {cover.approved ? 'approved' : cover.text ? 'drafted, not approved yet' : 'none yet'} (see Cover letter)</p>}
     {msg && <p role="status" className="provenance">{msg}</p>}

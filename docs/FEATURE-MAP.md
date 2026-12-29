@@ -10,7 +10,7 @@ The five areas are **Today, Jobs, Pipeline, People, Settings**, plus Activity fr
 |---|---|
 | Six count tiles `CountsRow` | Today, at the side |
 | Daily goals as rings `Rings` | Today, on the `Stage` at the top: applications sent, messages sent, jobs picked |
-| Buttons move by what they do `button-moves.ts` | Every screen: `data-do` on a button sets its colour and its movement |
+| Buttons move by what they do `button-moves.ts` | Every screen: `data-do` on a button sets its movement; `go` is the green one, the rest are grey |
 | What gets answers, what is in the way, what can still hear back, this week's replies `WhatToKnow` | Today, above Next steps; each row only when it is true |
 | Daily goals (applications, messages, jobs picked) `DeckSettings` | Settings → Auto-apply; 0 hides a ring |
 | Applications by week `Momentum` | Today, at the side: This week |

@@ -5,6 +5,7 @@ import React, {useEffect, useState} from 'react';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
 import {FoldRow} from './pieces.tsx';
+import {dayTime} from './dates.ts';
 
 export function MorningSample() {
   const [list, setList] = useState<any[] | null>(null), [msg, setMsg] = useState(''), [busy, setBusy] = useState(false), [note, setNote] = useState('');
@@ -21,7 +22,7 @@ export function MorningSample() {
     <div className="section-title"><h2>Check one Studio sent <span>{list!.length}</span></h2><span>1 in 10 of what Studio submitted by itself, so a mistake can't repeat unseen</span></div>
     {msg && <p role="status" className="provenance">{msg}</p>}
     <article className="evidence">
-      <div><strong>{s.company} · {s.title}</strong><span>{new Date(s.at).toLocaleString()} · {s.proof?.say || 'no confirmation yet'}</span></div>
+      <div><strong>{s.company} · {s.title}</strong><span>{dayTime(s.at)} · {s.proof?.say || 'no confirmation yet'}</span></div>
       <ul className="flip-answers">{s.answers.map((a: any) => <li key={a.label}><b>{a.label}</b> <span>{a.value}</span></li>)}</ul>
       <p className="provenance">{s.resumePdf ? <a href={s.resumePdf} target="_blank" rel="noreferrer">The resume it sent ↗</a> : 'Resume: the approved one'}{s.letter ? ' · with your cover letter' : ''} · <a href={s.url} target="_blank" rel="noreferrer">The employer page ↗</a></p>
       <input aria-label="What was wrong (optional)" placeholder="What was wrong? (optional)" value={note} onChange={e => setNote(e.target.value)}/>

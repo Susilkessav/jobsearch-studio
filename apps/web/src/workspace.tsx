@@ -29,6 +29,7 @@ import {CompanyLimit, FindPeople, People, Templates} from './outreach.tsx';
 import {Columns, PageTabs, SettingRow, SideCard} from './pieces.tsx';
 import {Preview} from './preview.tsx';
 import {JobWorking} from './activity.tsx';
+import {dayOf, dayTime} from './dates.ts';
 
 type Step = 'fit' | 'resume' | 'cover' | 'questions' | 'submit' | 'people' | 'interview';
 // Where each old section (and each "Next" target) lives now.
@@ -118,9 +119,9 @@ export function ApplicationWorkspace({jobId, close}: {jobId: string; close: () =
     ['resume', r ? resumeStatus(r) : 'checking…', r?.linked ? 'done' : r?.drafted ? 'now' : 'wait'],
     ...(coverAsked === 'no' ? [] : [['cover', c?.writing ? 'being written now' : c?.approved ? 'approved' : c?.text ? 'draft to review' : coverAsked === 'required' ? 'required by this form, not written yet' : coverAsked === 'optional' ? 'optional on this form' : 'not written', c?.approved ? 'done' : coverAsked === 'required' ? 'now' : coverDone ? 'skip' : 'now'] as [Step, string, string]]),
     ['questions', fill ? (fill.requiredOpen ? `${fill.requiredOpen} required question(s) open at the last Fill` : `all required answered at the last Fill (${fill.filled + fill.kept} fields)`) : 'read from the form when you open this', fill ? (fill.requiredOpen ? 'now' : 'done') : 'wait'],
-    ['submit', submitted ? `submitted ${new Date(submitted.at).toLocaleDateString()}` : a?.packetReview ? (a.packetReview.approved ? 'what will be sent is approved' : 'what will be sent is ready for your review') : a ? AUTO[a.state] || a.state : 'not started: press Apply, or Fill on the employer page',
+    ['submit', submitted ? `submitted ${dayOf(submitted.at)}` : a?.packetReview ? (a.packetReview.approved ? 'what will be sent is approved' : 'what will be sent is ready for your review') : a ? AUTO[a.state] || a.state : 'not started: press Apply, or Fill on the employer page',
       submitted ? 'done' : a?.packetReview && !a.packetReview.approved || ['left_for_you', 'would_submit', 'confirmation_pending', 'outcome_unknown'].includes(a?.state) ? 'now' : 'wait'],
-    ['people', `${t?.messages?.length || 0} message(s)${t?.followups?.some((f: any) => f.state === 'pending') ? ` · follow-up due ${new Date(t.followups.find((f: any) => f.state === 'pending').due_at).toLocaleDateString()}` : ''}`, a?.state === 'waiting_outreach' ? 'now' : 'wait'],
+    ['people', `${t?.messages?.length || 0} message(s)${t?.followups?.some((f: any) => f.state === 'pending') ? ` · follow-up due ${dayOf(t.followups.find((f: any) => f.state === 'pending').due_at)}` : ''}`, a?.state === 'waiting_outreach' ? 'now' : 'wait'],
     ...(['submitted', 'interviewing', 'offer'].includes(stage?.stage) ? [['interview', stage.stage === 'interviewing' ? 'interviewing: your stories and likely questions' : 'ready when you get an interview', 'wait'] as [Step, string, string]] : []),
   ];
   const n = nextOf(summary), nextAt = n ? SECTION[n.section] || 'submit' : null;
@@ -130,7 +131,7 @@ export function ApplicationWorkspace({jobId, close}: {jobId: string; close: () =
     fit: <><Requirements jobId={jobId}/>
       <details className="fold"><summary>The posting: why it is in your inbox, and the description</summary>
         {job.reasons?.map((x: any, i: number) => <div className="evidence" key={i}><div><strong>{label(x.field)}</strong><span>{x.field === 'sponsorship' ? sponsorshipLabel(x.state) : label(x.state)}</span></div><blockquote>{x.excerpt}</blockquote></div>)}
-        <p className="provenance">Found by {originLabel(job.origin)} · first discovered {new Date(job.firstSeenAt).toLocaleString()} · published {job.publishedAt ? new Date(job.publishedAt).toLocaleString() : 'unknown'} · last open check {job.verifiedAt ? new Date(job.verifiedAt).toLocaleString() : 'none recorded'}</p>
+        <p className="provenance">Found by {originLabel(job.origin)} · first discovered {dayTime(job.firstSeenAt)} · published {job.publishedAt ? dayTime(job.publishedAt) : 'unknown'} · last open check {job.verifiedAt ? dayTime(job.verifiedAt) : 'none recorded'}</p>
         <pre className="description">{job.description}</pre></details>
       <details className="fold"><summary>Company research</summary><CompanyBrief jobId={jobId}/></details></>,
     resume: <ResumePanel jobId={jobId} label={job.company + ' · ' + job.title}/>,
@@ -169,7 +170,7 @@ export function ApplicationWorkspace({jobId, close}: {jobId: string; close: () =
     <button data-do="save" disabled={!!busy} onClick={mark(job.userState === 'saved' ? 'seen' : 'saved')}>{job.userState === 'saved' ? 'Unsave' : 'Save'}</button>
     <button data-do={job.userState === 'dismissed' ? 'again' : 'skip'} disabled={!!busy} onClick={mark(job.userState === 'dismissed' ? 'seen' : 'dismissed')}>{job.userState === 'dismissed' ? 'Restore' : 'Skip'}</button>
     {stage?.stage === 'submitted' && <button data-do="again" disabled={!!busy} onClick={reapply}>Apply again</button>}</>;
-  const day = (at: number | string) => new Date(at).toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+  const day = dayOf;
   const how = ({confirmation_page: 'confirmation page seen', email: 'confirmed by email', user_report: 'you reported it'} as Record<string, string>)[submitted?.evidence] || 'recorded';
 
   return <div className="job-card-pane">
@@ -211,7 +212,7 @@ export function ApplicationWorkspace({jobId, close}: {jobId: string; close: () =
 
 // The same role at this employer that you already applied to under another posting (LinkedIn lists each city apart).
 export function AppliedTwin({t}: {t: {id: string; title: string; location: string; label: string; since: number | null}}) {
-  const when = t.since ? ` on ${new Date(t.since).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})}` : '';
+  const when = t.since ? ` on ${dayOf(t.since)}` : '';
   return <p className="banner error applied-twin" role="note">You already applied to {t.title}{t.location ? ` (${t.location})` : ''} here{when}: {t.label}. This may be the same role under another link. <a href={`#application/${t.id}`}>Open that application</a></p>;
 }
 
@@ -224,6 +225,6 @@ function Timeline({jobId}: {jobId: string}) {
   return <details className="job-timeline" onToggle={e => setOpen((e.target as HTMLDetailsElement).open)}>
     <summary>Timeline</summary>
     {!events ? <p role="status">Loading…</p> : !events.length ? <p>Nothing recorded yet.</p>
-      : <ol>{events.map((e, i) => <li key={i}><time dateTime={new Date(e.at).toISOString()}>{new Date(e.at).toLocaleString(undefined, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})}</time> {e.say}</li>)}</ol>}
+      : <ol>{events.map((e, i) => <li key={i}><time dateTime={new Date(e.at).toISOString()}>{dayTime(e.at)}</time> {e.say}</li>)}</ol>}
   </details>;
 }

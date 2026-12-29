@@ -3,6 +3,7 @@ import {BETA} from './beta.ts';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
 import {taskAction, taskHref, taskStatus, type Task} from './tasks.tsx';
+import {clock} from './dates.ts';
 
 type ImportedJob = {id: string; title: string; company: string};
 const linksIn = (s: string) => [...new Set(s.split(/\s+/).filter(x => /^https?:\/\/\S+\.\S+/.test(x)))];
@@ -129,7 +130,7 @@ export function ImportBox({onImported, openJob, close}: {onImported: () => void;
           <a href={`#application/${encodeURIComponent(id)}`} onClick={e => { e.preventDefault(); openJob(id); }}>{job ? `${job.company} — ${job.title}` : 'Open job'}</a>
           {t.result?.fromText?.includes(id) && <small>Read from the page text. Check the title and company.</small>}</span>
           : <span role={pending ? 'status' : undefined}>{t.state === 'running' ? 'Running · reading the page…' : taskStatus(t)}
-            {t.state === 'queued' && t.error && ` · next check ${new Date(t.due_at).toLocaleTimeString()}`}
+            {t.state === 'queued' && t.error && ` · next check ${clock(t.due_at)}`}
             {pending && t.id === solo.current && <small>The job opens when it is in.</small>}</span>}
         {t.error && <small>{t.error}</small>}
         {['failed', 'cancelled'].includes(t.state) && <>

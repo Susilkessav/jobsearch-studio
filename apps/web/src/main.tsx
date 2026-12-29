@@ -53,6 +53,7 @@ import {LetterBank} from './cover.tsx';
 import './style.css';
 import {watchForUpdate} from './live.ts';
 import {moveButtons} from './button-moves.ts';
+import {clock, dayTime} from './dates.ts';
 // Companies to follow, one list (phase 6): the boards you already follow first, each opening its card under
 // Settings → Sources, where checking pace and pausing stay.
 function FollowedBoards({sources}:{sources:Source[]}){const boards=sources.filter(s=>s.connector!=='manual');if(!boards.length)return null;
@@ -83,7 +84,7 @@ let recentChanges:Change[]=[];const recentSubs=new Set<(c:Change[])=>void>();let
 function listenRecent(){if(recentOn)return;recentOn=true;onChange(c=>{if(!c.say)return;recentChanges=[c,...recentChanges].slice(0,25);recentSubs.forEach(f=>f(recentChanges));});}
 function useRecent(){const [rows,setRows]=useState(recentChanges);useEffect(()=>{recentSubs.add(setRows);listenRecent();return()=>{recentSubs.delete(setRows);};},[]);return rows;}
 function Activity(){const rows=useRecent();
-  return <Section title="Recent">{!rows.length?<p>Nothing yet since you opened Studio.</p>:<ul className="activity" aria-live="polite">{rows.map((r,i)=><li key={r.at+r.kind+i}><a href={`#application/${r.jobId}`}>{r.say}</a> · {r.job} · {new Date(r.at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}</li>)}</ul>}</Section>;}
+  return <Section title="Recent">{!rows.length?<p>Nothing yet since you opened Studio.</p>:<ul className="activity" aria-live="polite">{rows.map((r,i)=><li key={r.at+r.kind+i}><a href={`#application/${r.jobId}`}>{r.say}</a> · {r.job} · {clock(r.at)}</li>)}</ul>}</Section>;}
 function SupportTable(){const [t,setT]=useState<any>(null);useEffect(()=>{void fetch('/api/v1/support').then(r=>r.json()).then(setT).catch(()=>{});},[]);
   if(!t?.platforms?.length)return null;
   return <section><h2>Where Fill works</h2><p className="provenance">Tested: {t.levels.tested} Partial: {t.levels.partial} Unsupported: {t.levels.unsupported}</p><table><thead><tr><th>Site</th><th>Step</th><th>Support</th><th>Evidence</th></tr></thead><tbody>{t.platforms.flatMap((p:any)=>p.steps.map((s:any)=><tr key={p.platform+s.step}><td>{p.platform}</td><td>{s.step}</td><td>{s.level}</td><td>{s.evidence}</td></tr>))}</tbody></table></section>;}
@@ -92,7 +93,7 @@ const ACCOUNT_STATE:Record<string,string>={created:'Created',waiting_email:'Wait
 function AccountsTable(){const [a,setA]=useState<any[]|null>(null);useEffect(()=>{void fetch('/api/v1/accounts').then(r=>r.json()).then(d=>setA(d.accounts)).catch(()=>{});},[]);
   if(!a?.length)return null;
   const needs=a.filter(x=>ACCOUNT_STATE[x.state]==='Needs you').length;
-  return <FoldRow label="Job-site accounts" title="Job-site accounts" say={`${a.length} site${a.length===1?'':'s'}${needs?` · ${needs} need${needs===1?'s':''} you`:''}`}><p className="provenance">New accounts use a separate password per employer site, kept in macOS Keychain. Older Workday accounts may still use your original shared login.</p><table><thead><tr><th>Site</th><th>Email</th><th>State</th><th>Note</th><th>Updated</th></tr></thead><tbody>{a.map(x=><tr key={x.host}><td>{x.host}</td><td>{x.email}</td><td>{ACCOUNT_STATE[x.state]||x.state}</td><td>{x.note||''}</td><td>{new Date(x.updatedAt).toLocaleString()}</td></tr>)}</tbody></table></FoldRow>;}
+  return <FoldRow label="Job-site accounts" title="Job-site accounts" say={`${a.length} site${a.length===1?'':'s'}${needs?` · ${needs} need${needs===1?'s':''} you`:''}`}><p className="provenance">New accounts use a separate password per employer site, kept in macOS Keychain. Older Workday accounts may still use your original shared login.</p><table><thead><tr><th>Site</th><th>Email</th><th>State</th><th>Note</th><th>Updated</th></tr></thead><tbody>{a.map(x=><tr key={x.host}><td>{x.host}</td><td>{x.email}</td><td>{ACCOUNT_STATE[x.state]||x.state}</td><td>{x.note||''}</td><td>{dayTime(x.updatedAt)}</td></tr>)}</tbody></table></FoldRow>;}
 const viewLabels: Record<string, string> = {today:'Today',deck:'To decide',inbox:'To decide',all:'All jobs',targets:'Companies to follow',startups:'Startups',posts:'Hiring posts',applications:'Pipeline',people:'People',insights:'Reports',answers:'Profile & answers',rules:'Auto-apply',outreach:'Outreach',sources:'Sources',settings:'System',activity:'Activity',setup:'Setup'};
 // What each Jobs view is for, in one line under its tabs (the section was hard to understand).
 const VIEW_SAY: Record<string, string> = {

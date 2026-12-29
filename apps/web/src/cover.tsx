@@ -3,6 +3,7 @@ import {call} from './call.ts';
 import {useLive} from './live.ts';
 import {FoldRow, Section} from './pieces.tsx';
 import {CoverAttachment, JOB_LETTER_SCOPE} from './cover-review.tsx';
+import {dayOf, dayTime} from './dates.ts';
 
 // The job's cover letter: drafted once by the local model from the facts that fit this job, checked on every save
 // (claims your KB doesn't back block approval; tone notes don't), and approved into the PDF the extension attaches.
@@ -60,7 +61,7 @@ export function CoverLetter({jobId}: {jobId: string}) {
         {[...c.fails.map((f: string) => [f, 'fails · blocks approval']), ...c.warnings.map((f: string) => [f, 'warning'])].map(([f, level]) => { const id = ruleId(f); return <li key={f} className={`fo-app-row ${level.startsWith('fails') ? 'ask' : ''}`}><div className="fo-app-q"><span><b>{id}</b> {message(f)}</span><em>{level}</em></div>{id && rules[id] && <small>{rules[id]}</small>}</li>; })}
       </ul>}
       {c && !dirty && !c.fails.length && !c.warnings.length && <p className="fo-empty">Every cover letter rule passes (resume/kb/COVER_RULES.md).</p>}
-      {s.approved && !dirty && <p className="fo-empty">Approved {new Date(s.approved.at).toLocaleString()} · {s.approved.file} · editing the text unapproves it. <CoverAttachment jobId={jobId} sha={s.approved.pdfSha}/></p>}
+      {s.approved && !dirty && <p className="fo-empty">Approved {dayTime(s.approved.at)} · {s.approved.file} · editing the text unapproves it. <CoverAttachment jobId={jobId} sha={s.approved.pdfSha}/></p>}
     </div>
   </div>;
 }
@@ -76,7 +77,7 @@ export function LetterBank() {
   return <div className="letter-bank"><Section title="Cover letters" say={<>One letter per kind of role, approved once. Studio puts in each employer's name where it says {'{{Company}}'} and the job title where it says {'{{Role}}'}, and Fill attaches it wherever a form takes a letter. Postings that forbid AI help never get one, and a letter you write for one job always wins.</>}>
     {msg && <p role="status" className="banner notice">{msg}</p>}
     {d.families.map((f: any) => { const t = text[f.family] ?? f.text, edited = t !== f.text, fails = f.checks?.fails || [], warns = f.checks?.warnings || [];
-      return <FoldRow key={f.family} label={`${f.label} cover letter`} title={f.label} say={`${f.approved ? `Approved ${new Date(f.at).toLocaleDateString()}` : f.text ? 'Waiting for your approval' : 'Not written yet'}${edited ? ' · changes not saved' : ''}`}>
+      return <FoldRow key={f.family} label={`${f.label} cover letter`} title={f.label} say={`${f.approved ? `Approved ${dayOf(f.at)}` : f.text ? 'Waiting for your approval' : 'Not written yet'}${edited ? ' · changes not saved' : ''}`}>
         <textarea aria-label={`${f.label} letter`} rows={12} value={t} onChange={e => setText(x => ({...x, [f.family]: e.target.value}))} placeholder="Draft it from your facts, or write it here with {{Company}} and {{Role}}."/>
         {fails.map((x: string) => <small key={x} className="source-error">{x}</small>)}
         {warns.map((x: string) => <small key={x}>{x}</small>)}

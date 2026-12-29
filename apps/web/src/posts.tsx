@@ -6,6 +6,7 @@ import {useLive} from './live.ts';
 import {FindBar, Fold} from './find.tsx';
 import {matches} from './find-rules.ts';
 import {FoldRow, Row, Section} from './pieces.tsx';
+import {dayOf, dayTime} from './dates.ts';
 
 // Jobs → Hiring posts: people's posts about openings, captured from a LinkedIn or X search you opened (side panel →
 // Capture hiring posts). The searches below are links you open yourself; Studio reads only the page you have open.
@@ -20,7 +21,7 @@ export function ApifyPanel() {
   const runNow = async () => { setMsg('Collecting… (a minute or two)'); const r = await (await fetch('/api/v1/apify/run', {method: 'POST', headers: {'content-type': 'application/json'}, body: '{}'})).json();
     setMsg(r.ran ? `${r.runs.reduce((n: number, x: any) => n + (x.posts || 0), 0)} posts collected; $${r.spent.toFixed(2)} spent this month.` : `Not run: ${r.why}.`); await load(); };
   const last = a.last?.runs || [];
-  return <FoldRow label="LinkedIn and X posts (Apify)" title="LinkedIn and X posts (Apify)" say={`${a.stopped ? 'Stopped' : !a.token ? 'No Apify token yet' : a.on ? `On, every day${a.jobs ? ', job ads too' : ''}` : 'Off'} · $${Number(a.spent).toFixed(2)} of $${a.cap} this month${a.last ? ` · last run ${new Date(a.last.at).toLocaleDateString()}` : ''}`}>
+  return <FoldRow label="LinkedIn and X posts (Apify)" title="LinkedIn and X posts (Apify)" say={`${a.stopped ? 'Stopped' : !a.token ? 'No Apify token yet' : a.on ? `On, every day${a.jobs ? ', job ads too' : ''}` : 'Off'} · $${Number(a.spent).toFixed(2)} of $${a.cap} this month${a.last ? ` · last run ${dayOf(a.last.at)}` : ''}`}>
     <p className="provenance">Once a day after 7am: your first {a.searches} role searches on LinkedIn ({a.actors.linkedin.perSearch} posts each) and X ({a.actors.x.perSearch} each), searched logged out by Apify (never your login, never profiles). Each run is counted at its largest cost before it starts and none starts past the cap.</p>
     {a.stopped && <p role="alert" className="banner error">{a.stopped}</p>}
     {!a.token && <p role="alert">No Apify token yet. In Terminal: <code>security add-generic-password -U -s jobsearch-studio-app.apify -a apify -w</code> and paste your token from apify.com → Settings → API.</p>}
@@ -30,7 +31,7 @@ export function ApifyPanel() {
     <label>Monthly cap $<input type="number" min={0} max={200} value={a.cap} style={{width: 60}} onChange={e => void set({cap: Number(e.target.value)})}/></label>{' '}
     <span className="provenance">· ${Number(a.spent).toFixed(2)} used this Apify month</span>{' '}
     <button className="secondary" disabled={!a.on || !a.token} onClick={() => void runNow()}>Collect now</button>
-    {a.last && <p className="provenance">Last run {new Date(a.last.at).toLocaleString()}: {last.filter((x: any) => x.posts !== undefined).map((x: any) => `${x.site} "${x.role}" ${x.posts}`).join(' · ') || 'nothing collected'}
+    {a.last && <p className="provenance">Last run {dayTime(a.last.at)}: {last.filter((x: any) => x.posts !== undefined).map((x: any) => `${x.site} "${x.role}" ${x.posts}`).join(' · ') || 'nothing collected'}
       {last.some((x: any) => x.error || x.held) ? ` · ${last.filter((x: any) => x.error || x.held).map((x: any) => `${x.site} "${x.role}": ${x.error || 'held by ' + x.held}`).slice(0, 3).join('; ')}` : ''}</p>}
     {a.last?.ads?.length > 0 && <p className="provenance">Job ads: {a.last.ads.filter((x: any) => x.jobs !== undefined).map((x: any) => `${x.site} "${x.role}" ${x.imported} new of ${x.jobs}`).join(' · ') || 'none'}
       {a.last.ads.some((x: any) => x.error || x.held) ? ` · ${a.last.ads.filter((x: any) => x.error || x.held).map((x: any) => `${x.site} "${x.role}": ${x.error || 'held by ' + x.held}`).slice(0, 3).join('; ')}` : ''}</p>}
@@ -48,11 +49,11 @@ export function BlueskyPanel() {
   const runNow = async () => { setMsg('Searching Bluesky…'); const r = await (await fetch('/api/v1/bluesky/run', {method: 'POST', headers: {'content-type': 'application/json'}, body: '{}'})).json();
     setMsg(`${r.runs.reduce((n: number, x: any) => n + (x.posts || 0), 0)} posts found.`); await load(); };
   const last = b.last?.runs || [];
-  return <FoldRow label="Bluesky posts (free)" title="Bluesky posts (free)" say={`${b.on ? 'On, every day' : 'Off'}${b.last ? ` · last run ${new Date(b.last.at).toLocaleDateString()}` : ''}`}>
+  return <FoldRow label="Bluesky posts (free)" title="Bluesky posts (free)" say={`${b.on ? 'On, every day' : 'Off'}${b.last ? ` · last run ${dayOf(b.last.at)}` : ''}`}>
     <p className="provenance">Once a day after 7am: each role search on Bluesky's public search, the posts since the last run. No account, no cost.</p>
     <label><input type="checkbox" checked={b.on} onChange={e => void set(e.target.checked)}/> Search every day</label>{' '}
     <button className="secondary" disabled={!b.on} onClick={() => void runNow()}>Search now</button>
-    {b.last && <p className="provenance">Last run {new Date(b.last.at).toLocaleString()}: {last.filter((x: any) => x.posts !== undefined).map((x: any) => `"${x.role}" ${x.posts}`).join(' · ') || 'nothing found'}
+    {b.last && <p className="provenance">Last run {dayTime(b.last.at)}: {last.filter((x: any) => x.posts !== undefined).map((x: any) => `"${x.role}" ${x.posts}`).join(' · ') || 'nothing found'}
       {last.some((x: any) => x.error) ? ` · ${last.filter((x: any) => x.error).map((x: any) => `"${x.role}": ${x.error}`).slice(0, 3).join('; ')}` : ''}</p>}
     {msg && <p role="status" className="provenance">{msg}</p>}
   </FoldRow>;

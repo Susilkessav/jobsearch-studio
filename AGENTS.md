@@ -35,7 +35,9 @@ How it works: [docs/SYSTEM.md](docs/SYSTEM.md). How it's used: [docs/USING-STUDI
 ## Code
 
 - An application's stage and next step come only from `tabOf` (`pipeline.ts`) and `applicationStates`.
-- Dashboard screens use the shared pieces (`apps/web/src/pieces.tsx`) and the sizes at the top of `style.css`.
+- Dashboard screens use the shared pieces (`apps/web/src/pieces.tsx`) and the sizes at the top of `style.css`. A button is green for the
+  one main thing to do, else grey: a colour means a job's stage only. Dates come from `dates.ts`. `shared-pieces.test.ts`
+  lists the screens still building their own switch or tabs; that list only gets shorter.
 - Reuse what is there before writing a copy: `norm` and `pickOption` (`answers.ts`), `samePosting`
   (`posting-match.ts`).
 - Comments say why, in plain words.

@@ -25,8 +25,9 @@ import {Stage} from './stage.tsx';
 import {MorningSample} from './samples.tsx';
 import {DailyRow} from './flow.tsx';
 import {tone} from './tones.ts';
+import {clock, dayOf} from './dates.ts';
 
-const when = (t: number) => new Date(t).toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+const when = dayOf;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 type Item = {key: string; jobId?: string; mark: string; title: string; href: string; say: React.ReactNode; tag?: React.ReactNode; more?: React.ReactNode; actions?: React.ReactNode};
@@ -183,7 +184,7 @@ export function Today({part = ''}: {part?: string}) {
         {t.quietChecks > 0 && <Row title={`${plural(t.quietChecks, 'application')} to look over once a week`} say="Studio closes these on a reply, a rejection or a closed posting">
           {button('Looked over', 'looked', () => call('/followups/looked-over', 'POST', {}), r => `Marked ${r.closed} looked over.`)}{see('#applications/submitted')}</Row>}
         {ofKind('working').items.length > 0 && <Row title={`Studio is preparing ${plural(ofKind('working').items.length, 'application')}`}>{see('#today/working')}</Row>}
-        {mail && !emails.length && <Row title="No emails to check" say={mail.lastScan ? `Checked ${new Date(mail.lastScan).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'})}` : 'Not checked yet'}>{scan}{see('#today/emails')}</Row>}
+        {mail && !emails.length && <Row title="No emails to check" say={mail.lastScan ? `Checked ${clock(mail.lastScan)}` : 'Not checked yet'}>{scan}{see('#today/emails')}</Row>}
         {t.trustSuggest?.length > 0 && <Row title={`${t.trustSuggest.map((s: any) => `${s.site} (${s.clean} clean submissions)`).join(', ')} earned automatic submission`} say="Nothing changes until you decide">{see('#rules', 'Decide')}</Row>}
       </Section>
     </Columns>
@@ -202,6 +203,6 @@ function OneItem({kind}: {kind: Kind}) {
 function EmailMode({mail, busy, act, scan}: {mail: any; busy: boolean; act: ReturnType<typeof useAction>['act']; scan: React.ReactNode}) {
   const acc = Object.entries(mail.accuracy || {}).map(([k, c]: [string, any]) => `${k} ${c.right}/${c.right + c.wrong}`).join(' · ');
   return <div className="email-mode"><p>{mail.mode === 'shadow' ? 'Trial mode: nothing is recorded on its own.' : 'On: clear confirmations are recorded; unsure ones ask you.'}
-    {' '}{plural(mail.open, 'open application')}{mail.lastScan ? ` · checked ${new Date(mail.lastScan).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'})}` : ''}{acc && ` · read right so far (your answers): ${acc}`}</p>
+    {' '}{plural(mail.open, 'open application')}{mail.lastScan ? ` · checked ${clock(mail.lastScan)}` : ''}{acc && ` · read right so far (your answers): ${acc}`}</p>
     {mail.mode === 'shadow' && <button className="secondary" disabled={busy} onClick={act('mode', () => call('/mail-receipts/mode', 'PUT', {mode: 'on'}), () => 'Email receipts are on: clear confirmations are recorded; unsure ones still ask you.')}>Turn on</button>}{scan}</div>;
 }

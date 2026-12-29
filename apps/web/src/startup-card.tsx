@@ -4,10 +4,11 @@ import {SideCard} from './pieces.tsx';
 import {startupApplicationHref} from './startup-links.ts';
 import {call} from './call.ts';
 import {personHref} from '../../../packages/contracts/src/studio-links.ts';
+import {dayOf, weekdayTime} from './dates.ts';
 
 type Act = (name: string, fn?: () => Promise<any>, done?: (d: any) => string) => () => Promise<void>;
-const date = (t: number | null | undefined) => t ? new Date(t).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}) : '—';
-const when = (t: number) => new Date(t).toLocaleString(undefined, {weekday: 'short', hour: 'numeric', minute: '2-digit'});
+const date = (t: number | null | undefined) => t ? dayOf(t) : '—';
+const when = weekdayTime;
 const record = (key: string) => `#startups/${encodeURIComponent(key)}`;
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 

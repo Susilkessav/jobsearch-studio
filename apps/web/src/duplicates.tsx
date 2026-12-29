@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
+import {dayTime} from './dates.ts';
 
 export function DuplicateQueue(){
   const [open,setOpen]=useState(false),[data,setData]=useState<any>(null),[error,setError]=useState('');
@@ -70,6 +71,6 @@ function RetainedHistory({id}:{id:string}){
     .then(d=>setEvents(d.events)).catch(e=>setError(e.message));}}>
     <summary>Original history · {id}</summary>
     {error&&<p role="alert">{error}</p>}
-    {events?.map((e,i)=><p key={i}>{new Date(e.created_at).toLocaleString()} · {e.kind.replaceAll('_',' ')}</p>)}
+    {events?.map((e,i)=><p key={i}>{dayTime(e.created_at)} · {e.kind.replaceAll('_',' ')}</p>)}
   </details>;
 }

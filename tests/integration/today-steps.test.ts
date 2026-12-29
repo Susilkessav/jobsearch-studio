@@ -208,19 +208,19 @@ test('Dismiss drops the card once it is saved, and a new card appears', {timeout
   } finally { await studio.close(); }
 });
 
-test('a button has the colour of what it does, and moves that way when pressed', {timeout: 60000}, async () => {
+test('the one thing to do is green and every other button is grey, and each moves its own way when pressed', {timeout: 60000}, async () => {
   const studio = await openMadeUp({scale: .2});
   try {
     const page = await studio.page(), face = (sel: string) => page.locator(sel).first().evaluate(e => getComputedStyle(e).backgroundColor);
     await page.emulateMedia({reducedMotion: 'no-preference'}); await goTo(page, studio.base, 'today/questions');
     const card = Object.fromEntries(await Promise.all(['go', 'snooze', 'dismiss', 'later'].map(async d => [d, await face(`.one [data-do=${d}]`)])));
-    assert.equal(new Set(Object.values(card)).size, 4, 'four buttons, four colours');
+    assert.equal(card.go, 'rgb(0, 255, 129)'); assert.deepEqual([...new Set([card.snooze, card.dismiss, card.later])].length, 1, 'one grey for the rest'); assert.notEqual(card.later, card.go);
     const press = (name: string) => page.locator('.one').getByRole('button', {name}).evaluate(b => { (b as HTMLElement).click(); return b.getAnimations().map(a => a.id).filter(id => id.startsWith('press-')); });
     assert.deepEqual(await press('Later'), ['press-later']); assert.deepEqual(await press('Snooze 3 days'), ['press-snooze']);
     await goTo(page, studio.base, 'inbox'); await page.locator('.facts-actions [data-do=skip]').waitFor();
     assert.equal(await face('.facts-actions [data-do=go]'), card.go, 'Apply is the same green');
     await goTo(page, studio.base, `application/${studio.jobs.decide[0]}`); await page.locator('.job-card-head [data-do=save]').waitFor();
-    assert.equal(await face('.job-card-pane [data-do=go]'), card.go, 'and on the job page'); assert.notEqual(await face('.job-card-head [data-do=save]'), await face('.job-card-head [data-do=skip]'));
+    assert.equal(await face('.job-card-pane [data-do=go]'), card.go, 'and on the job page'); assert.equal(await face('.job-card-head [data-do=save]'), await face('.job-card-head [data-do=skip]')); assert.notEqual(await face('.topbar .primary'), card.go, 'Import a job is on every page, so it is never the green one');
     assert.deepEqual(studio.errors, []);
   } finally { await studio.close(); }
 });

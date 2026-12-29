@@ -4,6 +4,7 @@ import {call} from './call.ts';
 import {useLive} from './live.ts';
 import {FirstFew} from './find.tsx';
 import {Row, Section} from './pieces.tsx';
+import {dayTime} from './dates.ts';
 
 export type Task = {
   id: string; kind: string; entity_id: string; label: string; state: string; attempts: number; due_at: number; error: string | null;
@@ -43,7 +44,7 @@ export function Tasks({taskId}: {taskId?: string}) {
     {taskId && <a href="#activity">Show all background work</a>}
     {error && <p role="alert">{error}</p>}{!rows.length && !error && <p>No pending or failed work.</p>}
     <FirstFew cap={10} rows={[...rows].sort((a, b) => order(a) - order(b)).map(r => <Row key={r.id} title={<>{taskId ? r.label : <a href={taskHref(r.id)}>{r.label}</a>} · {taskStatus(r)}</>}
-      say={<>{r.posting && `${r.posting.title || r.posting.url} · `}{r.attempts} attempt(s){r.state === 'queued' ? ` · next check ${new Date(r.due_at).toLocaleString()}` : ''}{r.error && ` · ${r.error}`}</>}>
+      say={<>{r.posting && `${r.posting.title || r.posting.url} · `}{r.attempts} attempt(s){r.state === 'queued' ? ` · next check ${dayTime(r.due_at)}` : ''}{r.error && ` · ${r.error}`}</>}>
         {r.kind === 'import' && r.result?.jobIds?.map(id => <a key={id} href={`#application/${encodeURIComponent(id)}`}>Open imported job</a>)}
         {r.kind === 'collect' && <a href={sourceHref(r.entity_id)}>Open employer board</a>}
       {r.state === 'queued' && <button disabled={!!busy} onClick={() => void act(r.id, 'cancel')}>Cancel waiting task</button>}
@@ -67,7 +68,7 @@ export function FailedImports({paste}: {paste?: () => void}) {
   return <Section title={`Imports that failed · ${total}`}>
     {msg && <p role="status">{msg}</p>}
     {!total ? <p>None.</p> : <FirstFew rows={d.groups.map(g => <Row key={g.key} title={`${g.from} · ${g.n}`} say={<>{g.why}{g.examples[0]?.url && <> · <a href={g.examples[0].url} target="_blank" rel="noreferrer">an example</a></>}</>}>
-        {(g.ready > 0 || g.waitUntil) && <button className="text-button" disabled={!!busy || !g.ready} title={g.ready ? undefined : `The site asked to wait until ${new Date(g.waitUntil).toLocaleString()}`} onClick={act(g.key, 'retry')}>Retry {g.ready < g.n ? g.ready : ''}</button>}
+        {(g.ready > 0 || g.waitUntil) && <button className="text-button" disabled={!!busy || !g.ready} title={g.ready ? undefined : `The site asked to wait until ${dayTime(g.waitUntil)}`} onClick={act(g.key, 'retry')}>Retry {g.ready < g.n ? g.ready : ''}</button>}
           {paste && /paste the description/i.test(g.why) && <button className="text-button" onClick={paste}>Paste a description</button>}
           <button className="text-button" disabled={!!busy} onClick={act(g.key, 'clear')}>Clear</button></Row>)}/>}
   </Section>;

@@ -7,8 +7,9 @@ import {useLive} from './live.ts';
 import {FindBar, Group} from './find.tsx';
 import {FoldRow, Section, SettingRow} from './pieces.tsx';
 import {groupAnswers, matches as textMatches, profileGroup} from './find-rules.ts';
+import {dayOf, dayTime} from './dates.ts';
 
-const when = (t: number) => new Date(t).toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+const when = dayOf;
 function useAction(reload: () => Promise<void>) {
   const [busy, setBusy] = useState(''), [msg, setMsg] = useState('');
   const act = (name: string, fn: () => Promise<any>, done?: (d: any) => string) => async () => {
@@ -154,12 +155,12 @@ function LearnedEdits({changed}: {changed: () => Promise<void>}) {
   useEffect(() => { void call('/learn-edits').then(setD); }, []);
   if (!d) return null;
   const live = d.recent.filter((e: any) => !e.undone_at);
-  return <FoldRow label="Learn from my edits" title="Learn from my edits" say={`${d.until ? `On until ${new Date(d.until).toLocaleDateString()}` : 'Off'}${live.length ? ` · ${live.length} learned` : ''}`}>
+  return <FoldRow label="Learn from my edits" title="Learn from my edits" say={`${d.until ? `On until ${dayOf(d.until)}` : 'Off'}${live.length ? ` · ${live.length} learned` : ''}`}>
     <p>While on, the Chrome side panel saves what you change on an application page after Fill, when you press the page's own Save and Continue, Next, Review or Submit. Sensitive, demographic, per-job and written answers are never learned, nor your job entries.</p>
     <p><button className="text-button" disabled={!!busy} onClick={act('on', () => call('/learn-edits', 'PUT', {days: 7}), () => 'On for the next 7 days.')}>{d.until ? 'Keep on 7 more days' : 'Turn on for 7 days'}</button>
       {d.until && <> · <button className="text-button" disabled={!!busy} onClick={act('off', () => call('/learn-edits', 'PUT', {days: 0}), () => 'Stopped. Nothing more is learned.')}>Stop</button></>}</p>
     {msg && <p role="status">{msg}</p>}
-    {live.map((e: any) => <div className="evidence" key={e.id}><div><strong>{e.question_text}</strong><span>{e.old_value == null ? 'new answer' : <>replaced “{e.old_value}”</>} · {new Date(e.created_at).toLocaleString()} · <button className="text-button" disabled={!!busy} onClick={act('undo' + e.id, () => call(`/learn-edits/${e.id}/undo`, 'POST', {}), () => e.old_value == null ? `Removed “${e.question_text}”.` : `Put back “${e.old_value}”.`)}>Undo</button></span></div><blockquote>{e.new_value}</blockquote></div>)}
+    {live.map((e: any) => <div className="evidence" key={e.id}><div><strong>{e.question_text}</strong><span>{e.old_value == null ? 'new answer' : <>replaced “{e.old_value}”</>} · {dayTime(e.created_at)} · <button className="text-button" disabled={!!busy} onClick={act('undo' + e.id, () => call(`/learn-edits/${e.id}/undo`, 'POST', {}), () => e.old_value == null ? `Removed “${e.question_text}”.` : `Put back “${e.old_value}”.`)}>Undo</button></span></div><blockquote>{e.new_value}</blockquote></div>)}
   </FoldRow>;
 }
 

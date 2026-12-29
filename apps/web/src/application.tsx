@@ -2,6 +2,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {AnswerField} from './answer-field.tsx';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
+import {dayTime} from './dates.ts';
 
 // Step 7c: the job's application form, answered ahead of time from your KB, reviewed here next to the resume.
 // Needs-you rows first (asked once; questions with a known meaning are remembered for every form), then what fills
@@ -119,7 +120,7 @@ export function ApplicationSheet({jobId, onCounts}: {jobId: string; onCounts: (c
     <p className="provenance">Save answers for this application. Studio remembers answers to recognized recurring questions and asks for separate approval before filling sensitive answers across forms.</p>
     <div className="fo-app-body">
       {groups.map(([title, rows]) => rows.length > 0 && <section key={title}><h3>{title} <span>{rows.length}</span></h3><ul>{rows.map(row)}</ul></section>)}
-      <p className="fo-empty">Form read from {s.source === 'ashby' ? 'Ashby' : 'Greenhouse'} ({s.board}) {new Date(s.fetchedAt).toLocaleString()}. Nothing is ever submitted; the extension fills these and you click Submit.</p>
+      <p className="fo-empty">Form read from {s.source === 'ashby' ? 'Ashby' : 'Greenhouse'} ({s.board}) {dayTime(s.fetchedAt)}. Nothing is ever submitted; the extension fills these and you click Submit.</p>
     </div>
   </div>;
 }

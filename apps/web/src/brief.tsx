@@ -1,9 +1,10 @@
 import React, {useEffect, useState} from 'react';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
+import {dayOf} from './dates.ts';
 
 const NAMES: Record<string, string> = {product: 'Product', stage: 'Funding stage', funding: 'Funding', teamSize: 'Team size', founded: 'Founded', headquarters: 'Headquarters'};
-const when = (t: number) => new Date(t).toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'});
+const when = dayOf;
 
 // Company brief: sourced facts (each with its quote and source), the stack from the postings, likely interview
 // questions, your links and notes. One brief per company, shared by all its jobs.

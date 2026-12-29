@@ -4,6 +4,7 @@ import React, {useEffect, useState} from 'react';
 import {changeRun} from './application-actions.tsx';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
+import {dayTime} from './dates.ts';
 
 type Handoff = {jobId: string; runId: string; at: number; code: string; detail: string | null; reason: string | null; submit: string; browser: string;
   next: 'answer' | 'resume' | 'page' | 'review' | 'sent' | 'wait' | 'none' | 'again'; say: string; questions: {label: string; page: boolean; sensitive: boolean}[];
@@ -30,7 +31,7 @@ export function HandoffCard({jobId, company, mode, will, retry, show, changed, o
   const open = h.url && (!h.show || gone) && h.next !== 'sent', first = 'primary', rest = 'secondary';
   return <section className="checklist" aria-label={`Auto-apply stopped: ${company}`}>
     <strong>{h.say}</strong>
-    <p>{h.browser === 'studio' ? 'Studio’s own browser' : 'Your Chrome'} stopped here {new Date(h.at).toLocaleString(undefined, {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})}: {h.code.replace(/_/g, ' ')}{h.detail ? ` (${h.detail.replace(/_/g, ' ')})` : ''}.{h.reason ? ` ${h.reason}` : ''}</p>
+    <p>{h.browser === 'studio' ? 'Studio’s own browser' : 'Your Chrome'} stopped here {dayTime(h.at)}: {h.code.replace(/_/g, ' ')}{h.detail ? ` (${h.detail.replace(/_/g, ' ')})` : ''}.{h.reason ? ` ${h.reason}` : ''}</p>
     {h.fields.length > 0 && <ul aria-label="Fields to check">{h.fields.map(f => <li key={f.id}>{f.label}: {f.why}{h.show && !gone && <> <button className="text-button" aria-label={`Show ${f.label} on ${company}’s page`} disabled={!!busy} onClick={see(f.id)}>Show it</button></>}</li>)}</ul>}
     {h.questions.length > 0 && <details open={h.next === 'answer'}><summary>{h.questions.length} question{h.questions.length === 1 ? '' : 's'} still open</summary><ul>{h.questions.map((q, i) => <li key={i}>{q.label}{q.sensitive ? ' · sensitive' : ''}{q.page ? ' · on the employer’s page' : ''}</li>)}</ul></details>}
     <p>

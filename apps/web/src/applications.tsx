@@ -13,10 +13,11 @@ import {FlipCards} from './flip.tsx';
 import {ResumeQueue} from './resumes.tsx';
 import {WorkingTag} from './activity.tsx';
 import {FindBar, Group} from './find.tsx';
-import {Row} from './pieces.tsx';
+import {Choice, Row} from './pieces.tsx';
 import {matches as textMatches, weekGroup} from './find-rules.ts';
 import {setJobState} from './act.tsx';
 import {DuplicateQueue} from './duplicates.tsx';
+import {dayOf} from './dates.ts';
 
 const TABS = [['preparing', 'Being prepared'], ['resume', 'Resume to approve'], ['ready', 'Ready to fill'], ['needs', 'Needs you'], ['yourself', 'Apply yourself'], ['submitted', 'Submitted'],
   ['interviewing', 'Interviews and offers'], ['closed', 'Closed'], ['held', 'Held for fit'], ['twin', 'Already sent: same role']];
@@ -106,8 +107,7 @@ function PipelineStages({stage, search, setSearch}: {stage?: string; search: str
         Auto-apply <strong>{d.mode === 'on' ? 'On' : d.mode === 'trial' ? 'Trial · fill only' : d.mode === 'off' ? 'Off' : 'Unavailable'}</strong>
       </a>
       <DuplicateQueue/>
-      <div className="decide-mode" role="group" aria-label="Pipeline view">{([[false, 'List'], [true, 'Board']] as const).map(([v, l]) =>
-        <button key={l} type="button" aria-pressed={board === v} onClick={() => setBoard(v)}>{l}</button>)}</div>
+      <Choice label="Pipeline view" value={board ? 'board' : 'list'} options={[['list', 'List'], ['board', 'Board']]} set={v => setBoard(v === 'board')}/>
       {/* Stages with nothing in them are hidden; "Show all stages" brings them back. */}
       {!board && <div ref={stages} className="tabs" role="tablist" aria-label="Stage">{TABS.filter(([key]) => allStages || count(key) || key === current || key === 'needs').map(([key, name]) => <button role="tab" aria-selected={current === key} key={key} className={`${current === key ? 'selected ' : ''}${tone(key)}`}
         onClick={() => { if (key === 'resume') location.hash = '#applications/resume'; else setTab(key); }}><i className="stage-dot" aria-hidden="true"/>{name} {count(key)}</button>)}
@@ -162,7 +162,7 @@ function PipelineStages({stage, search, setSearch}: {stage?: string; search: str
       ].filter(Boolean) as React.ReactElement[];
       const [first, ...more] = choices, [why, ...whys] = a?.reason && ['needs', 'yourself'].includes(tab) ? String(a.reason).split(/;\s+(?![^()]*\))/) : [];
       return <Row key={r.id} jobId={r.id} mark={r.company} tone={tone(tab)} title={<>{r.company} · <a href={href}>{r.title}</a> <WorkingTag jobId={r.id}/></>} say={<>
-        {next(r)} · <time dateTime={new Date(r.activityAt).toISOString()}>{new Date(r.activityAt).toLocaleDateString()}</time>
+        {next(r)} · <time dateTime={new Date(r.activityAt).toISOString()}>{dayOf(r.activityAt)}</time>
         {/* The first reason is the one to act on (the server lists it first); the rest fold away. */}
         {why && !next(r).includes(why) && <><br/>{why}</>}{whys.length > 0 && <details style={{display: 'inline'}}><summary> +{whys.length} more</summary>{whys.join('; ')}</details>}
         {r.others?.length > 0 && <><br/>Same role, {r.others.length + 1} postings: {r.location || 'this one'}{r.others.map((o: any) => <React.Fragment key={o.id}> · <a href={`#application/${encodeURIComponent(o.id)}${o.next ? '/' + o.next.section : ''}`}>{o.location || 'another posting'}</a></React.Fragment>)}</>}

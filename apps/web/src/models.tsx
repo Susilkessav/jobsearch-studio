@@ -2,6 +2,7 @@ import React, {useEffect, useState} from 'react';
 import {Fold} from './find.tsx';
 import {useLive} from './live.ts';
 import {Section, SettingRow} from './pieces.tsx';
+import {dayOf, dayTime} from './dates.ts';
 
 // Settings → System: which model each task uses, what may leave your Mac, the month's cap, and every call made.
 const LEVELS: [string, string][] = [['off', 'Off: everything runs on your Mac'], ['public', 'Public text only: postings, company pages, page layouts'],
@@ -37,7 +38,7 @@ export function AIModels() {
       <select aria-label={`Model for ${t.label}`} value={t.model} onChange={e => void put({task: t.id, model: e.target.value})}><option value="local">Your Mac (local)</option>
         {d.models.map((m: any) => <option key={m.id} value={m.id}>{m.id} (${m.in} / ${m.out} per million tokens)</option>)}</select>
       {blocked(t) && <p>Runs locally until the level allows {t.personal ? 'your facts and answers' : 'public text'} to leave your Mac.</p>}
-      {t.bench && t.model !== 'local' && <p>{t.benchResult ? <>{t.benchResult.passed ? 'Passed' : 'Failed'} the {t.bench} benchmark ({new Date(t.benchResult.at).toLocaleDateString()}){!t.benchResult.passed ? ': stays local' : ''}. </> : <>Stays local until it passes the {t.bench} benchmark. </>}
+      {t.bench && t.model !== 'local' && <p>{t.benchResult ? <>{t.benchResult.passed ? 'Passed' : 'Failed'} the {t.bench} benchmark ({dayOf(t.benchResult.at)}){!t.benchResult.passed ? ': stays local' : ''}. </> : <>Stays local until it passes the {t.bench} benchmark. </>}
         <button className="text-button" disabled={!!running} onClick={() => void bench(t.bench, t.model)}>{running === `${t.bench}|${t.model}` ? 'Running…' : 'Run the benchmark (about a cent)'}</button></p>}
     </SettingRow>)}
     {msg && <p role="alert">{msg}</p>}
@@ -48,7 +49,7 @@ export function AIModels() {
           return <tr key={i}><th scope="row">{q.label}</th><td>{q.yours}</td><td style={{color: bad(q.rules) ? 'var(--bad-ink)' : undefined}}>{q.rules ?? 'asked you'}</td>
             <td style={{color: bad(q.model) ? 'var(--bad-ink)' : undefined}}>{q.model ? `${q.model} (${q.sure})` : 'asked you'}</td></tr>; })}</tbody></table></div></Fold>}
     {d.recent.length > 0 && <Fold summary={`Last ${d.recent.length} calls`}><ul>{d.recent.map((c: any) => <li key={c.id}>
-      {new Date(c.at).toLocaleString()} · {c.task || 'other'} · {c.provider === 'cloud' ? `${c.model}, ${c.tokens_in} in / ${c.tokens_out} out, ${usd(c.cost_usd)}` : 'local'}{c.note ? ` · ${c.note}` : ''}
+      {dayTime(c.at)} · {c.task || 'other'} · {c.provider === 'cloud' ? `${c.model}, ${c.tokens_in} in / ${c.tokens_out} out, ${usd(c.cost_usd)}` : 'local'}{c.note ? ` · ${c.note}` : ''}
       {c.hasSent ? <> · <button className="text-button" onClick={() => void fetch(`/api/v1/models/calls/${c.id}`).then(r => r.json()).then(setSent)}>what was sent</button></> : null}</li>)}</ul></Fold>}
     {sent?.sent && <details open><summary>Sent for {sent.task} to {sent.model}</summary><pre className="description">{sent.sent}</pre></details>}
   </Section>;

@@ -12,6 +12,7 @@ import {FindBar, FirstFew, Fold, Group} from './find.tsx';
 import {Choice, Columns, FoldRow, Row, Section, SettingRow, SideCard, useWide} from './pieces.tsx';
 import {DeckSettings} from './deck.tsx';
 import {matches as textMatches, shortRole} from './find-rules.ts';
+import {clock, dayOf, dayTime} from './dates.ts';
 
 // People, startup targets and the Apply queue share Studio's recorded actions.
 export function useAction(reload: () => Promise<void>) {
@@ -41,8 +42,7 @@ export function Templates({jobId, company, applied}: {jobId: string; company: st
   const copy = async (s: string, what: string) => { let ok = true; try { await navigator.clipboard.writeText(s); } catch { const a = document.createElement('textarea'); a.value = s; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); ok = document.execCommand('copy'); a.remove(); } setCopied(ok ? `Copied the ${what}.` : 'Copy failed: select the text and copy it yourself.'); };
   return <div className="checklist"><strong>Message templates · {
     t.writing || busy === 't' ? 'being written now…'
-      : t.templates ? ready ? `ready (${ready}), written ${new Date(t.at).toLocaleString(undefined,
-        {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'})}`
+      : t.templates ? ready ? `ready (${ready}), written ${dayTime(t.at)}`
         : 'none passed the checks' : 'none yet'
   }</strong>
     <div><strong>{BETA ? 'Who to ask about it' : 'Who to message on LinkedIn'}</strong> (people at {company} now):<FindPeople company={company} open/></div>
@@ -69,7 +69,7 @@ export function CompanyLimit({jobId}: {jobId: string}) {
   const [d, setD] = useState<any>(null), load = async () => setD(await call(`/jobs/${jobId}/company-limit`)), {busy, msg, act} = useAction(load);
   useEffect(() => { void load(); }, [jobId]);
   if (!d || !d.others.length) return null;
-  const when = (t: number) => new Date(t).toLocaleDateString('en-US', {month: 'short', day: 'numeric'});
+  const when = dayOf;
   const fit = (f: number | null) => f === null ? '' : ` · fit ${f}/100`;
   return <div className="checklist" role={d.over ? 'alert' : undefined}><strong>{d.over ? `Over the limit: ${d.others.length} ${d.company} applications already` : d.override ? `Applying anyway (${d.others.length} other ${d.company} application${d.others.length === 1 ? '' : 's'})` : `Also at ${d.company}`}</strong>
     <ul>{d.others.map((o: any) => <li key={o.jobId}>{o.title} · {o.state === 'submitted' ? `sent ${when(o.at)}` : o.state.replace('_', ' ')}{fit(o.fit)}
@@ -139,11 +139,11 @@ function PersonCard({c, reload, edits, messageId}: {c: any; reload: () => Promis
   useEffect(() => { if (thread.current && !messageId) thread.current.scrollTop = thread.current.scrollHeight; }, [said.length]);
   return <SideCard title={c.name}>
     <p>{c.mutual ? `${c.mutual.startsWith('school:') ? 'Same school' : 'Same previous company'}: ${c.mutual.split(':')[1]} · ` : ''}{c.company}{c.role ? ` · ${c.role}` : ''} · {c.relationship.replace('_', ' ')}{c.email ? ` · ${c.email} (${c.email_status})` : ''}{profile ? <> · <a href={profile} target="_blank" rel="noreferrer">profile ↗</a></> : ''}</p>
-    <p><strong>Next:</strong> {c.next}{c.lastTouch ? ` · last contact ${new Date(c.lastTouch).toLocaleDateString()}` : ''}</p>
+    <p><strong>Next:</strong> {c.next}{c.lastTouch ? ` · last contact ${dayOf(c.lastTouch)}` : ''}</p>
     {/* Everything said, both ways, in order: what you sent (and how Studio knows) and what they answered. */}
     {said.length > 0 && <ol className="timeline" ref={thread} tabIndex={0} aria-label={`Conversation with ${c.name}`}>{said.map((m: any) => {
       const inThread = (() => { try { return !!JSON.parse(m.outreach_evidence || '{}').fromThread; } catch { return false; } })();
-      return <li key={m.id} id={`message-${m.id}`} className={m.direction}><small>{new Date(m.sent_at || m.created_at).toLocaleDateString()} · {m.direction === 'in' ? `${c.name.split(' ')[0]} replied` : `You, ${m.channel}`}
+      return <li key={m.id} id={`message-${m.id}`} className={m.direction}><small>{dayOf(m.sent_at || m.created_at)} · {m.direction === 'in' ? `${c.name.split(' ')[0]} replied` : `You, ${m.channel}`}
         {m.direction === 'out' ? ` · ${c.sends.some((s: any) => s.message_id === m.id && s.state === 'sent') ? 'Gmail confirmed' : inThread ? 'as seen in the LinkedIn thread' : 'reported sent by you'}` : inThread ? ' · from the LinkedIn thread' : ''}</small>
         <div>{m.body}</div></li>; })}</ol>}
     {c.alsoWriting.length > 0 && <p role="alert">You're already writing to {c.alsoWriting.join(', ')} at {c.company}. Check the messages don't overlap before sending another.</p>}
@@ -183,12 +183,12 @@ function PersonCard({c, reload, edits, messageId}: {c: any; reload: () => Promis
       {!c.email && !c.do_not_contact && <button className="text-button" disabled={!!busy} onClick={act('find', async () => { let r = await fetch(`/api/v1/contacts/${c.id}/find-email`, {method: 'POST', headers: {'content-type': 'application/json'}, body: '{}'}); let d = await r.json(); if (r.status === 422) { const domain = prompt(d.error); if (!domain) return {found: false}; d = await call(`/contacts/${c.id}/find-email`, 'POST', {domain}); } else if (!r.ok) throw new Error(d.error); return d; }, d => d.found ? `Found ${d.email} (${d.verification === 'valid' ? 'verified' : `${d.verification}: kept as unverified`}).` : d.note || 'Hunter found no address for them.')}>Find email (Hunter)</button>}
       {c.email && c.email_status !== 'confirmed' && <button className="text-button" disabled={!!busy} onClick={act('ok', () => call(`/contacts/${c.id}`, 'PATCH', {emailStatus: 'confirmed'}))}>Email confirmed</button>}
     </div></details>
-    {c.sends.length > 0 && <ul className="provenance">{c.sends.map((s: any) => <li key={s.id}>Email “{s.subject}”: {s.state === 'sent' ? `confirmed by Gmail ${new Date(s.sent_at).toLocaleString()}` : s.state === 'queued' ? `approved, sends ${new Date(s.due_at).toLocaleString()}` : s.state}{s.reason ? ` · ${s.reason}` : ''}
+    {c.sends.length > 0 && <ul className="provenance">{c.sends.map((s: any) => <li key={s.id}>Email “{s.subject}”: {s.state === 'sent' ? `confirmed by Gmail ${dayTime(s.sent_at)}` : s.state === 'queued' ? `approved, sends ${dayTime(s.due_at)}` : s.state}{s.reason ? ` · ${s.reason}` : ''}
       {s.state === 'unknown' && <><a href="https://mail.google.com/mail/u/0/#sent" target="_blank" rel="noreferrer"> Open Gmail Sent ↗</a><button className="text-button" disabled={!!busy} onClick={() => {
         if (confirm('Did you check Gmail Sent and verify this exact email was not sent?')) void act('resolve' + s.id, () => call(`/sends/${s.id}/not-sent`, 'POST', {verified: true}), () => 'Recorded as not sent.')();
       }}>I verified it was not sent</button></>}
       {['queued', 'held'].includes(s.state) && <button className="text-button" disabled={!!busy} onClick={act('c' + s.id, () => call(`/sends/${s.id}/cancel`, 'POST', {}), () => 'Cancelled.')}>Cancel</button>}</li>)}</ul>}
-    {c.followups?.map((f: Followup) => <p className="provenance" key={f.id}>{f.note} · Due {new Date(f.due_at).toLocaleDateString()}
+    {c.followups?.map((f: Followup) => <p className="provenance" key={f.id}>{f.note} · Due {dayOf(f.due_at)}
       <FollowupActions followup={f} busy={!!busy} run={act}/></p>)}
     {target && target.id !== draft?.id && target.state !== 'sent' && target.direction !== 'in' &&
       <blockquote id={`message-${target.id}`}>{target.subject && <strong>{target.subject}</strong>}{target.body}</blockquote>}
@@ -196,7 +196,7 @@ function PersonCard({c, reload, edits, messageId}: {c: any; reload: () => Promis
     {msg && <p role="status" className="provenance">{msg}</p>}
     {!!c.archivedDrafts?.length && <details className="provenance" open={c.archivedDrafts.some((m: any) => m.id === messageId) || undefined}><summary>Archived LinkedIn drafts ({c.archivedDrafts.length})</summary>
       {c.archivedDrafts.map((archived: {id: string; body: string; subject: string | null; created_at: number}) => <div key={archived.id} id={`message-${archived.id}`}>
-        <p>{new Date(archived.created_at).toLocaleDateString()}{archived.subject && ` · ${archived.subject}`}</p>
+        <p>{dayOf(archived.created_at)}{archived.subject && ` · ${archived.subject}`}</p>
         <textarea aria-label="Archived LinkedIn draft" readOnly rows={5} value={archived.body}/>
         <button disabled={!!busy} onClick={act('archive-copy', () => navigator.clipboard.writeText(archived.body), () => 'Archived draft copied.')}>Copy archived draft</button>
       </div>)}
@@ -212,8 +212,9 @@ export function Sending({linked}: {linked?: boolean}) {
   return <FoldRow label="Sending from Gmail" title="Sending from Gmail" linked={linked} say={`${d.mode === 'on' ? `On, up to ${d.cap} a day` : 'Off'}${d.connected ? '' : ' · send permission not connected'}`}>
     {!d.connected && <p>Connect the send-only permission once in Terminal: <code>npm run gmail:connect -- --send</code> (it can send mail and nothing else). Until then, copy drafts and send them yourself.</p>}
     <p>You approve each email exactly as written; edits cancel the approval. Before each send Studio checks again: no reply from them or their company, not Do not contact, not bounced, the job not closed, one conversation per company, under the cap, weekdays 8:00–18:00. A lost confirmation is looked up in Sent, never resent on its own. One follow-up at most, in the same thread.</p>
-    <div className="detail-actions"><button className={d.mode === 'on' ? 'primary' : ''} disabled={!!busy || !d.connected} onClick={act('on', () => call('/sending', 'PUT', {mode: 'on'}), () => 'Sending is on.')}>On</button>
-      <button className={d.mode === 'off' ? 'primary' : ''} disabled={!!busy} onClick={act('off', () => call('/sending', 'PUT', {mode: 'off'}), () => 'Sending is off: approved emails wait.')}>Off</button>
+    {/* Without the send permission it can only be turned off. */}
+    <div className="detail-actions"><Choice label="Sending from Gmail" value={d.mode as 'on' | 'off'} options={[['on', 'On'], ['off', 'Off']]} disabled={!!busy || (!d.connected && d.mode !== 'on')}
+      set={m => void act(m, () => call('/sending', 'PUT', {mode: m}), () => m === 'on' ? 'Sending is on.' : 'Sending is off: approved emails wait.')()}/>
       <label>Daily cap <input type="number" min={0} max={30} defaultValue={d.cap} style={{width: 60}} onBlur={e => void act('cap', () => call('/sending', 'PUT', {cap: Number(e.target.value)}))()}/></label></div>
     {msg && <p role="status">{msg}</p>}
     {d.sends.length > 0 && <ul>{d.sends.slice(0, 15).map((s: any) => <li key={s.id}>{s.name} · “{s.subject}” · {s.state}{s.reason ? ` (${s.reason})` : ''}</li>)}</ul>}
@@ -345,10 +346,10 @@ export function Targets({focus, ycRoles}: {focus?: string; ycRoles?: boolean} = 
         <a href={startupApplicationHref(r.id,g.company_key)}>{r.title}</a> · {r.submitted ? 'applied' : r.verified ? 'open' : 'availability unverified'}
       </li>)}</ul>}
       <p><a className="secondary" href={`#people/${encodeURIComponent(g.company)}`}>Open contacts and drafts</a></p>
-      {g.signal_kind && <p>{g.signal_kind.replace('_', ' ')} · {new Date(g.signal_at).toLocaleDateString()} · {g.signal_text}{g.intermediary && ` · ${g.intermediary}`} {g.signal_url && <a href={g.signal_url} target="_blank" rel="noreferrer">Source ↗</a>}</p>}
+      {g.signal_kind && <p>{g.signal_kind.replace('_', ' ')} · {dayOf(g.signal_at)} · {g.signal_text}{g.intermediary && ` · ${g.intermediary}`} {g.signal_url && <a href={g.signal_url} target="_blank" rel="noreferrer">Source ↗</a>}</p>}
       <TargetSignal key={`${g.company_key}-${g.updated_at}`} target={g} jobs={d.jobs} busy={!!busy} save={b => void act(g.company_key, () => call('/targets', 'PUT', {company: g.company, ...b}))()}/>
       <button disabled={!!busy || (!g.signal_text && !g.roles.length)} onClick={act('brief' + g.company_key, () => call(`/targets/${encodeURIComponent(g.company_key)}/brief`, 'POST', {}), r => r.error || 'Company brief updated.')}>{g.brief ? 'Refresh brief' : 'Build brief'}</button>
-      {g.brief ? <><p className="provenance">Brief {new Date(g.brief.builtAt).toLocaleDateString()}{g.brief.stale ? ' · stale (over 60 days): refresh before relying on it' : ''}</p>
+      {g.brief ? <><p className="provenance">Brief {dayOf(g.brief.builtAt)}{g.brief.stale ? ' · stale (over 60 days): refresh before relying on it' : ''}</p>
         <ul>{Object.entries(g.brief.facts).map(([k, f]: any) => <li key={k}>{k}: {f.value} <small>“{f.quote}”{f.url ? <> · <a href={f.url} target="_blank" rel="noreferrer">source ↗</a></> : ''}</small></li>)}</ul></>
         : null}
       <SiteCheck target={g} busy={!!busy} run={url => void act('proof' + g.company_key, () => call(`/targets/${encodeURIComponent(g.company_key)}/proof`, 'POST', {url}), r => r.error || `Checked: ${r.findings.length} ${r.findings.length === 1 ? 'thing' : 'things'} to mention.`)()}
@@ -375,12 +376,12 @@ function SiteCheck({target: g, busy, run, idea}: {target: any; busy: boolean; ru
       <button disabled={busy}>{p.idea ? 'Suggest another idea' : 'Suggest an idea'}</button>
     </form>
     {p.idea && <><p>“{p.idea.quote}”</p><p><strong>{p.idea.text}</strong></p>
-      <p className="provenance">From <a href={p.idea.url} target="_blank" rel="noreferrer">their page ↗</a> · {new Date(p.idea.at).toLocaleDateString()} · written by the model, quote and facts checked. Do the work before you send it, or edit the draft.</p></>}
+      <p className="provenance">From <a href={p.idea.url} target="_blank" rel="noreferrer">their page ↗</a> · {dayOf(p.idea.at)} · written by the model, quote and facts checked. Do the work before you send it, or edit the draft.</p></>}
     <form className="form-grid" onSubmit={e => { e.preventDefault(); run(url); }}>
       <label>Company website<input value={url} onChange={e => setUrl(e.target.value)} placeholder="example.com" maxLength={2000} required/></label>
       <button disabled={busy}>{n !== undefined ? 'Check their site again' : 'Check their site'}</button>
     </form>
-    {n !== undefined && <><p className="provenance">Checked {new Date(p.checkedAt).toLocaleDateString()} · only what any visitor sees. A draft with no job mentions the first two.</p>
+    {n !== undefined && <><p className="provenance">Checked {dayOf(p.checkedAt)} · only what any visitor sees. A draft with no job mentions the first two.</p>
       {n ? <ul>{p.findings.map((f: string) => <li key={f}>{f[0].toUpperCase() + f.slice(1)}</li>)}</ul> : <p>Nothing obvious to fix on the homepage; the note leaves this out.</p>}</>}
   </details>;
 }
@@ -455,7 +456,7 @@ export function AutoApply() {
       set={(w: string) => put('w' + w, {runner: w}, w === 'studio' ? "Auto-apply now runs in Studio's own browser." : 'Auto-apply now runs in your Chrome.')}/>
       {d.runner === 'studio' && <> <label title="A site that refuses a hidden browser may accept a visible one. It takes effect the next time the browser starts."><input type="checkbox" checked={!!d.runnerWindow} disabled={!!busy} onChange={e => void act('win', () => call('/auto/settings', 'PUT', {runnerWindow: e.target.checked}))()}/> Show its window</label></>}
       <p>{d.runner === 'studio'
-      ? <>No tab opens in your Chrome. Studio starts a browser of its own when a job is due, fills with the same code as the extension, keeps a screenshot, and closes it. {run?.up ? `Running since ${new Date(run.since).toLocaleTimeString()}.` : 'Not running now (it starts when a job is due).'}{run?.lastError ? ` Last start failed: ${run.lastError}` : ''}</>
+      ? <>No tab opens in your Chrome. Studio starts a browser of its own when a job is due, fills with the same code as the extension, keeps a screenshot, and closes it. {run?.up ? `Running since ${clock(run.since)}.` : 'Not running now (it starts when a job is due).'}{run?.lastError ? ` Last start failed: ${run.lastError}` : ''}</>
       : 'The extension opens each due job in a background tab of your Chrome (Chrome must be open).'}</p></SettingRow>
     <SettingRow name="Limits"><form className="set-form" onSubmit={e => { e.preventDefault(); void act('caps', () => call('/auto/settings', 'PUT', {cap: Number(limits.cap), companyCap: Number(limits.companyCap)}), () => 'Limits saved.')(); }}>
       {!BETA && <label>Daily submission cap <input className="short" type="number" min={0} max={60} required value={limits.cap} onChange={e => setLimits({...limits, cap: e.target.value})}/></label>}

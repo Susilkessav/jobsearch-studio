@@ -18,6 +18,6 @@ export function FollowupActions({followup, busy, run}: {followup: Followup; busy
   if (followup.state !== 'pending') return null;
   const update = (action: 'done' | 'snooze') => run(`${action}-${followup.id}`, () =>
     call(`/followups/${encodeURIComponent(followup.id)}`, 'POST', action === 'snooze' ? {action, days: 2} : {action}));
-  return <><span className="dot-divider"> · </span><button className="text-button" disabled={busy} onClick={update('done')}>Done</button>
-    <button className="text-button" disabled={busy} onClick={update('snooze')}>Snooze 2 days</button></>;
+  return <><button className="secondary" data-do="later" disabled={busy} onClick={update('done')}>Done</button>
+    <button className="secondary" data-do="snooze" disabled={busy} onClick={update('snooze')}>Snooze 2 days</button></>;
 }

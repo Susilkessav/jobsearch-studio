@@ -60,9 +60,9 @@ export function SettingRow({name, say, num, children}: {name: string; num?: bool
 }
 
 // A setting with a few values: the one in use is pressed.
-export function Choice<T extends string>({label, value, options, set, disabled}: {label: string; value: T; options: readonly (readonly [T, string])[]; set: (v: T) => void; disabled?: boolean}) {
-  return <div className="segmented" role="group" aria-label={label}>{options.map(([v, l]) =>
-    <button key={v} type="button" aria-pressed={value === v} disabled={disabled} onClick={() => set(v)}>{l}</button>)}</div>;
+export function Choice<T extends string>({label, value, options, set, disabled}: {label: string; value: T; options: readonly (readonly [value: T, label: string, title?: string])[]; set: (v: T) => void; disabled?: boolean}) {
+  return <div className="segmented" role="group" aria-label={label}>{options.map(([v, l, title]) =>
+    <button key={v} type="button" title={title} aria-pressed={value === v} disabled={disabled} onClick={() => set(v)}>{l}</button>)}</div>;
 }
 
 export function SideCard({title, tag, children}: {title: string; tag?: React.ReactNode; children: React.ReactNode}) {

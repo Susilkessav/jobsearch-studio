@@ -4,14 +4,14 @@
 import React from 'react';
 import type {Job} from '../../../packages/contracts/src/index.ts';
 import {label, originLabel, ORIGINS, sponsorshipLabel} from './labels.ts';
-import {Columns, Row, SettingRow, SideCard, useWide} from './pieces.tsx';
+import {Choice, Columns, Row, SettingRow, SideCard, useWide} from './pieces.tsx';
 import {PrepareBar} from './prepare.tsx';
 
 export type Way = 'list' | 'deck' | 'one';
 // How to decide: the first control on every form of To decide, the Deck included. All jobs has no Deck.
 export function DecideWay({way, set, deck}: {way: Way; set: (w: Way) => void; deck: boolean}) {
-  return <div className="segmented" role="group" aria-label="How to decide">{([['list', 'List', ''], ['deck', 'Deck', 'Five at a time'], ['one', 'One at a time', '']] as const).filter(([w]) => deck || w !== 'deck').map(([w, name, title]) =>
-    <button key={w} type="button" title={title || undefined} aria-pressed={way === w} onClick={() => set(w)}>{name}</button>)}</div>;
+  const ways = [['list', 'List'], ['deck', 'Deck', 'Five at a time'], ['one', 'One at a time']] as const;
+  return <Choice label="How to decide" value={way} options={ways.filter(([w]) => deck || w !== 'deck')} set={set}/>;
 }
 
 export type Filters = {tab: string; role: string; arrangement: string; where: string; posted: string; origin: string; sort: string; dense: boolean};
@@ -36,8 +36,7 @@ export function JobControls({inbox, f, set, search, setSearch, way}: {inbox: boo
         <div className="chips">{['data', 'ai', 'backend', 'analytics'].map(r => chip('role', r, label(r)))}</div>
         <div className="chips">{['remote', 'hybrid', 'onsite'].map(a => chip('arrangement', a, a[0].toUpperCase() + a.slice(1)))}</div>
         {/* Where the job is: the US, or every country you look in, remembered in this browser. */}
-        <div className="segmented where-switch" role="group" aria-label="Where the job is">{([['us', 'US'], ['us_india', 'All my countries']] as const).map(([v, l]) =>
-          <button key={v} type="button" aria-pressed={f.where === v || (v === 'us_india' && f.where === 'any')} onClick={() => set('where', v)}>{l}</button>)}</div>
+        <Choice label="Where the job is" value={f.where === 'us' ? 'us' : 'us_india'} options={[['us', 'US'], ['us_india', 'All my countries']]} set={v => set('where', v)}/>
         <select aria-label="Filter by posting date" title="When the employer posted it, or when Studio found it if the posting has no date" value={f.posted} onChange={e => set('posted', e.target.value)}>
           <option value="">Posted any time</option><option value="1d">Last 24 hours</option><option value="3d">Last 3 days</option><option value="7d">Last week</option><option value="30d">Last month</option></select>
         <select aria-label="Filter by source" title="Where Studio found the job" value={f.origin} onChange={e => set('origin', e.target.value)}>
@@ -83,7 +82,7 @@ export function JobRows({jobs, inbox, dense, on, pick, picked, setPicked, open, 
   return <Columns side={wide && jobs.length ? facts(current || jobs[0]) : undefined}><div><PrepareBar picked={picked} clear={() => setPicked([])} restore={setPicked}/>
     <div className={`job-list${dense ? ' dense' : ''}`}>{jobs.map(j => <React.Fragment key={j.id}>
       <Row mark={j.company} jobId={j.id} current={j.id === on} pick={() => pick(j.id)} title={<button className="job-title" onClick={() => open(j)}>{j.title}</button>}
-        say={<>{j.company} · {j.location || 'Location unstated'} · {j.appliedTwin ? <b>Already applied to this role</b> : <span className={j.fitVerdict === 'SKIP' ? undefined : 'good'}>{verdict(j)}</span>}
+        say={<>{j.company} · {j.location || 'Location unstated'} · {j.appliedTwin ? <b>Already applied to this role</b> : <span className={j.workflow || j.stage || j.fitVerdict && j.fitVerdict !== 'SKIP' ? 'good' : undefined}>{verdict(j)}</span>}
           {j.sponsorship === 'explicit_yes' && ' · sponsorship offered'} · {j.publishedAt ? `posted ${ago(j.publishedAt)}` : `found ${ago(j.firstSeenAt)}`}</>}>
         <label className="pick" title="Pick to prepare with others"><input type="checkbox" aria-label={`Pick ${j.title} to prepare`} checked={picked.includes(j.id)}
           onChange={e => setPicked(p => e.target.checked ? [...p, j.id] : p.filter(x => x !== j.id))}/> Prepare</label>

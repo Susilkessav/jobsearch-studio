@@ -9,13 +9,14 @@ import {call} from './call.ts';
 import {useLive} from './live.ts';
 import {FoldRow, Row, Section} from './pieces.tsx';
 import {FieldCheck} from './run-measures.tsx';
+import {clockSeconds, dayOf, dayTime} from './dates.ts';
 
 type Run = {site: {kind: string; say: string; block: string | null}; employer: string | null; ad: boolean; standing?: boolean; state: string | null; due: number | null; mode: string; runner: string;
   resumeApproved: boolean; actions?: ReturnType<typeof runControls>; steps: {at: number; text: string; end?: string}[];
   warning?: string | null; last?: {id: string; started_at: number; ended_at: number | null; code: string | null; reason: string | null; submit: 'no' | 'maybe' | 'yes' | null; detail?: string | null; stage?: string | null} | null};
 const SUBMIT = {no: 'No, not pressed', maybe: 'Maybe: check the employer page or confirmation email', yes: 'Yes, pressed'};
-const time = (t: number) => new Date(t).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit', second: '2-digit'});
-const when = (t: number) => new Date(t).toLocaleString(undefined, {weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'});
+const time = clockSeconds;
+const when = dayTime;
 // The date-time box wants local time without a zone: an hour from now, rounded to the minute.
 const local = (ms: number) => new Date(Date.now() + ms - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16), later = () => local(3600000);
 
@@ -122,14 +123,14 @@ export function SiteTrust() {
     {d.sites.filter(s => s.suggest && !s.trusted && !s.builtIn).map(s => <Row key={s.site} title={s.site} say={`${s.clean.length} clean submissions: it can submit by itself if you say so`}>
       <button className="primary" onClick={act(s.site, 'trust')}>Let it submit automatically</button></Row>)}
     {/* A morning sample you marked wrong pauses automatic submission there (phase 6). */}
-    {(d.paused || []).map(p => <p key={p.site} role="status" className="banner notice">Automatic submission on <b>{p.site}</b> is paused since {new Date(p.at).toLocaleDateString()}: {p.why}. <button className="secondary" onClick={act(p.site, 'resume')} aria-label={`Resume automatic submission on ${p.site}`}>Resume</button></p>)}
+    {(d.paused || []).map(p => <p key={p.site} role="status" className="banner notice">Automatic submission on <b>{p.site}</b> is paused since {dayOf(p.at)}: {p.why}. <button className="secondary" onClick={act(p.site, 'resume')} aria-label={`Resume automatic submission on ${p.site}`}>Resume</button></p>)}
     <SiteHealth health={d.health || []} />
     <FoldRow label="Clean submissions by site" title="Clean submissions by site" say={d.sites.length ? `${d.sites.length} site${d.sites.length === 1 ? '' : 's'} · ${d.need} needed to submit by itself` : 'None yet'}>
     {!d.sites.length ? <p className="provenance">No clean submissions yet. On a site that isn't Tested, Auto-apply fills the form and shows what it would send; approve it, then press Submit on the page yourself.</p>
     : <table><thead><tr><th scope="col">Site</th><th scope="col">Clean submissions</th><th scope="col"></th></tr></thead>
       <tbody>{d.sites.map(s => <tr key={s.site}><th scope="row">{s.site}</th>
         <td>{s.clean.length} of {d.need}{s.clean.length ? <small> · {s.clean.slice(-3).map(c => c.company).join(', ')}</small> : null}</td>
-        <td>{s.builtIn ? 'Tested' : s.trusted ? <>Trusted {new Date(s.trusted.at).toLocaleDateString()} <button className="text-button" onClick={act(s.site, 'untrust')}>Stop</button></>
+        <td>{s.builtIn ? 'Tested' : s.trusted ? <>Trusted {dayOf(s.trusted.at)} <button className="text-button" onClick={act(s.site, 'untrust')}>Stop</button></>
           : s.suggest ? 'Ready: yours to decide above' : 'not yet'}</td></tr>)}</tbody></table>}</FoldRow>
   </Section>;
 }

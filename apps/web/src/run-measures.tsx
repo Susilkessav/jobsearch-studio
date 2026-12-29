@@ -3,6 +3,7 @@
 import {useEffect, useState} from 'react';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
+import {dayOf} from './dates.ts';
 
 type Counts = Record<string, string[]>;
 type Measure = {site: string; jobs: string[]; employers: number; reached: {first: Counts; final: Counts}; check: Counts; needed: {first: Counts; every: Counts; rule: Counts; details: Counts}; sent: Counts};
@@ -50,7 +51,7 @@ export function FieldCheck({jobId}: {jobId: string}) {
   useEffect(() => { setWrong([]); }, [jobId, c?.attempt]);
   useLive(load, jobId, 3000);
   if (!c || (!c.review && !c.fields.length)) return null;
-  if (c.review) return <p className="provenance">Your first check of the filled form, {new Date(c.review.at).toLocaleDateString()}: {c.review.wrong.length ? `${c.review.wrong.length} of ${c.review.checked} fields wrong or missing (${c.review.wrong.join(', ')})` : `all ${c.review.checked} fields right`}.</p>;
+  if (c.review) return <p className="provenance">Your first check of the filled form, {dayOf(c.review.at)}: {c.review.wrong.length ? `${c.review.wrong.length} of ${c.review.checked} fields wrong or missing (${c.review.wrong.join(', ')})` : `all ${c.review.checked} fields right`}.</p>;
   const save = async () => { setBusy(true); setError('');
     try { setC(await call(`/jobs/${jobId}/field-review`, 'POST', {attempt: c.attempt, wrong})); } catch (e) { setError((e as Error).message); await load(); } finally { setBusy(false); } };
   return <details><summary>Check the filled form ({c.fields.length} fields)</summary>

@@ -6,6 +6,7 @@ import {answerTips} from './mock.ts';
 import {RunMeasures} from './run-measures.tsx';
 import {Columns, FoldRow, Section} from './pieces.tsx';
 import {Figures, meaning, WeekBars, wrote} from './report-top.tsx';
+import {dayOf, dayTime} from './dates.ts';
 
 // R5: the funnel (Insights view) and the interview packet (a workspace tab).
 const pct = (g: any) => g.n ? `${g.replyRate}% employer replies, ${g.interviewRate}% interviews` : '';
@@ -202,7 +203,7 @@ function MockInterview({jobId, questions, stories, onSaved}: {jobId: string; que
     setDone(d => [...d, {q: q!, a: text.trim() || '(no answer)', tips}]); ask(i + 1);
   };
   const save = async () => {
-    const note = `Practice (mock interview, ${new Date().toLocaleDateString()}):\n\n` + done.map(d => `Q: ${d.q}\nA: ${d.a}\n${d.tips.join('\n')}`).join('\n\n');
+    const note = `Practice (mock interview, ${dayOf(Date.now())}):\n\n` + done.map(d => `Q: ${d.q}\nA: ${d.a}\n${d.tips.join('\n')}`).join('\n\n');
     const r = await fetch(`/api/v1/jobs/${jobId}/interview/notes`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({round: 1, note: note.slice(0, 8000)})});
     setMsg(r.ok ? 'Saved to your notes below.' : 'Could not save.'); if (r.ok) { setDone([]); setI(-1); onSaved(); }
   };
@@ -227,15 +228,15 @@ export function InterviewPacket({jobId}: {jobId: string}) {
   useEffect(() => { void load(); }, [jobId]);
   if (!p) return <p role="status">Building the packet…</p>;
   return <section>
-    <p>{p.sent ? <>Built from what you sent on {new Date(p.sent.at).toLocaleDateString()}: job description version {p.sent.jobVersion ?? '?'}, resume {p.sent.resumePdfSha256 ? 'the approved PDF' : 'not recorded'}{p.sent.coverPdfSha256 ? ', the approved cover letter' : ''}, {p.sent.answers.length} answers.</> : 'Not submitted yet: built from the current posting.'}</p>
+    <p>{p.sent ? <>Built from what you sent on {dayOf(p.sent.at)}: job description version {p.sent.jobVersion ?? '?'}, resume {p.sent.resumePdfSha256 ? 'the approved PDF' : 'not recorded'}{p.sent.coverPdfSha256 ? ', the approved cover letter' : ''}, {p.sent.answers.length} answers.</> : 'Not submitted yet: built from the current posting.'}</p>
     <h2>Your stories that fit</h2><ul>{p.stories.map((s: any) => <li key={s.fact}><strong>{s.where}:</strong> {s.story}{s.hook ? <div style={{fontSize: 12, color: 'var(--ink-muted)'}}>Why it's worth telling: {s.hook}</div> : null}</li>)}</ul>
     {p.prepare.length > 0 && <><h2>Prepare for (gaps in the posting)</h2><ul>{p.prepare.map((x: any) => <li key={x.line}>{x.line}{x.gaps.length ? <div style={{fontSize: 12, color: 'var(--bad-ink)'}}>No exposure yet: {x.gaps.join(', ')}. Have an honest answer: what's closest you've done, and how you'd learn it.</div> : null}</li>)}</ul></>}
     {p.likelyQuestions.length > 0 && <><h2>Likely questions (the model's prediction from the posting)</h2><ul>{p.likelyQuestions.map((q: any) => <li key={q.question}>{q.question}{q.why ? <div style={{fontSize: 12, color: 'var(--ink-muted)'}}>{q.why}</div> : null}</li>)}</ul></>}
     <MockInterview jobId={jobId} questions={p.likelyQuestions} stories={p.stories} onSaved={() => void load()}/>
     {p.askThem.length > 0 && <><h2>Questions to ask them</h2><ul>{p.askThem.map((q: string) => <li key={q}>{q}</li>)}</ul></>}
-    {p.messages.length > 0 && <><h2>Your messages with {p.job.company}</h2><ul>{p.messages.map((m: any, i: number) => <li key={i}>{new Date(m.sent_at || m.created_at).toLocaleDateString()} · {m.direction === 'in' ? `from ${m.name || 'them'}` : `to ${m.name || 'them'}`} ({m.channel}){m.subject ? `: ${m.subject}` : ''}</li>)}</ul></>}
+    {p.messages.length > 0 && <><h2>Your messages with {p.job.company}</h2><ul>{p.messages.map((m: any, i: number) => <li key={i}>{dayOf(m.sent_at || m.created_at)} · {m.direction === 'in' ? `from ${m.name || 'them'}` : `to ${m.name || 'them'}`} ({m.channel}){m.subject ? `: ${m.subject}` : ''}</li>)}</ul></>}
     <h2>Notes by round</h2>
-    {p.notes.map((n: any) => <div key={n.id} className="checklist"><strong>Round {n.round}</strong>{n.at ? <> · {new Date(n.at).toLocaleString()} · <a href={`/api/v1/jobs/${jobId}/interview/${n.id}.ics`}>Add to calendar</a></> : ''}<div style={{whiteSpace: 'pre-wrap'}}>{n.note}</div></div>)}
+    {p.notes.map((n: any) => <div key={n.id} className="checklist"><strong>Round {n.round}</strong>{n.at ? <> · {dayTime(n.at)} · <a href={`/api/v1/jobs/${jobId}/interview/${n.id}.ics`}>Add to calendar</a></> : ''}<div style={{whiteSpace: 'pre-wrap'}}>{n.note}</div></div>)}
     <div className="detail-actions"><label>Round <input type="number" min={1} max={20} value={round} onChange={e => setRound(Number(e.target.value))} style={{width: 50}}/></label>
       <label>When <input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)}/></label>
       <textarea aria-label="Note" rows={3} style={{flex: 1, minWidth: 260}} value={note} onChange={e => setNote(e.target.value)} placeholder="Who you met, what they asked, what to follow up"/>

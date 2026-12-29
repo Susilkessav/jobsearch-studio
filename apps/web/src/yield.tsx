@@ -4,6 +4,7 @@
 import React, {useEffect, useState} from 'react';
 import {call} from './call.ts';
 import {FoldRow} from './pieces.tsx';
+import {clock} from './dates.ts';
 
 type Row = {origin: string; label: string; jobs: number; fit: number; submitted: number; replied: number; copies: number;
   medianHoursAfterPosting: number | null; withPostingDate: number; lastFitAt: number | null};
@@ -25,6 +26,6 @@ export function SourceYield() {
     {d.intervals.length > 0 && <p className="provenance">Checked now: {d.intervals.map(i => `${i.boards} ${i.connector} board${i.boards === 1 ? '' : 's'} every ${i.fastest === i.slowest ? every(i.fastest) : `${every(i.fastest)} to ${every(i.slowest)}`}`).join(' · ')}.
       Each board's pace is learned daily from how often it posts roles that fit you; the new-grad lists are read hourly, 7am to 11pm.</p>}
     {d.alerts?.at && <p className="provenance">Job-alert emails (Gmail, read-only, every 15 minutes): {d.alerts.error ? <strong>{d.alerts.error}</strong>
-      : <>{d.alerts.emails || 0} alert{d.alerts.emails === 1 ? '' : 's'} read, {d.alerts.imported || 0} job{d.alerts.imported === 1 ? '' : 's'} imported{d.alerts.closed ? `, ${d.alerts.closed} that only open on LinkedIn, Indeed or similar left for you` : ''}; last checked {new Date(d.alerts.at).toLocaleTimeString(undefined, {hour: 'numeric', minute: '2-digit'})}.</>}</p>}
+      : <>{d.alerts.emails || 0} alert{d.alerts.emails === 1 ? '' : 's'} read, {d.alerts.imported || 0} job{d.alerts.imported === 1 ? '' : 's'} imported{d.alerts.closed ? `, ${d.alerts.closed} that only open on LinkedIn, Indeed or similar left for you` : ''}; last checked {clock(d.alerts.at)}.</>}</p>}
   </div></FoldRow>;
 }

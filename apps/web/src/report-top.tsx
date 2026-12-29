@@ -1,6 +1,7 @@
 // The top of the report: what matters, readable in a few seconds. Big numbers with everyday names, one sentence on what they
 // mean, and the weeks as bars. The detail stays below it (insights.tsx).
 import React from 'react';
+import {dayOf} from './dates.ts';
 
 const many = (n: number, one: string, more = `${one}s`) => `${n} ${n === 1 ? one : more}`;
 export function Figures({label, say, items, children}: {label: string; say?: string; items: [string, number, string?][]; children?: React.ReactNode}) {
@@ -15,7 +16,7 @@ export function meaning(all: {n: number; interview: number; interviewRate: numbe
 }
 export const wrote = (employers: number, people: number) => `${many(employers, 'reply', 'replies')} from employers. ${many(people, 'reply', 'replies')} from people you wrote to.`;
 
-const day = (w: string) => new Date(`${w}T12:00:00`).toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+const day = (w: string) => dayOf(`${w}T12:00:00`);
 export function WeekBars({weeks}: {weeks: [string, number][]}) {
   const first = weeks.findIndex(w => w[1]), last = first < 0 ? [] : weeks.slice(first).slice(-10), top = Math.max(1, ...last.map(w => w[1]));
   return <section className="week-bars" aria-label="Applications sent each week"><h3>Applications sent each week</h3>

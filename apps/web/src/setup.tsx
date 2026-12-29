@@ -2,6 +2,7 @@
 import React, {useEffect, useState} from 'react';
 import {call} from './call.ts';
 import {Choice, Columns, FoldRow, Section, SettingRow, SideCard} from './pieces.tsx';
+import {dayTime} from './dates.ts';
 
 type Line = {id?: string; text: string; problem?: string; my_part?: string; measured?: string};
 type Entry = {key?: string; lines: Line[]; dates: string; [k: string]: any};
@@ -156,7 +157,7 @@ function Chrome({d, act, busy, next}: Part) {
     <SettingRow name="1. Open Chrome’s extensions">In Chrome, type <code>chrome://extensions</code> in the address bar. Turn on <strong>Developer mode</strong>, at the top right.</SettingRow>
     <SettingRow name="2. Add Studio">Press <strong>Load unpacked</strong>, then ⌘ Shift G. Paste this and press Return, then Select: <code>{d.folder}</code> <button className="text-button" onClick={() => void navigator.clipboard.writeText(d.folder)}>Copy</button></SettingRow>
     <SettingRow name="3. Pair it">Click Studio’s icon beside the address bar and paste this code: <code>{token}</code> <button className="text-button" onClick={() => void navigator.clipboard.writeText(token)}>Copy</button></SettingRow>
-    <SettingRow name="Connected?">{e ? `✓ Version ${e.version}, last seen ${new Date(e.at).toLocaleString()}${e.jobSitePermission ? '' : '. It still needs permission for job sites: open it and press Allow.'}` : 'Not yet. A tick appears here by itself.'}</SettingRow></Section>
+    <SettingRow name="Connected?">{e ? `✓ Version ${e.version}, last seen ${dayTime(e.at)}${e.jobSitePermission ? '' : '. It still needs permission for job sites: open it and press Allow.'}` : 'Not yet. A tick appears here by itself.'}</SettingRow></Section>
     <div className="detail-actions"><button className="primary" disabled={!!busy} onClick={next('chrome')}>{e ? 'Continue' : 'Do this later'}</button></div></Columns>;
 }
 

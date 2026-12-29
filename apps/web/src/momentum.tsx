@@ -1,7 +1,8 @@
 // Applications sent, week by week, as one line. Move along it and the big number becomes that week's.
 import React, {useState} from 'react';
+import {dayOf} from './dates.ts';
 
-const day = (w: string) => new Date(`${w}T12:00:00`).toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+const day = (w: string) => dayOf(`${w}T12:00:00`);
 export function Momentum({weeks, now}: {weeks: [string, number][]; now: number}) {
   const [at, setAt] = useState<number | null>(null), last = weeks.slice(-12), n = last.length;
   const top = Math.max(1, ...last.map(w => w[1])), x = (i: number) => n < 2 ? 0 : i / (n - 1) * 100, y = (v: number) => 92 - v / top * 80;
