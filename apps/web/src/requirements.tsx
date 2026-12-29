@@ -22,7 +22,7 @@ export function ResumeMatch({jobId}: {jobId: string}) {
   useLive(load, jobId);
   if (!r?.glance) return null;
   // A section, not a div: inside the draft's row a div would be laid out as one of its columns.
-  return <section className="evidence" style={{marginTop: 10, fontSize: 12, color: 'var(--ink-muted)'}}>
+  return <section className="evidence" style={{marginTop: 10, fontSize: 'var(--type-small)', color: 'var(--ink-muted)'}}>
     <p style={{margin: 0}}><strong>Match</strong> · {r.summary.required ? matchText(r.summary) : 'The posting has no required section this reader found; see Fit for its lines.'}</p>
     <p style={{margin: '8px 0 0'}}><strong>A recruiter's 30-second check · {r.glance.score}</strong> · the top third of the page, what someone skimming reads first</p>
     <ul style={{margin: '4px 0 0', paddingLeft: 18}}>{r.glance.checks.map((c: any) => <li key={c.name}><span style={{color: c.ok ? 'var(--brand-ink)' : 'var(--you-ink)', fontWeight: 600}}>{c.ok ? '✓' : '✗'}</span> {c.name}: {c.detail}</li>)}</ul>
@@ -110,10 +110,10 @@ export function Requirements({jobId}: {jobId: string}) {
   if (!r) return <p role="status">Reading the posting…</p>;
   const line = (x: any) => <li key={x.key} style={{marginBottom: 12}}>
     <span style={{color: COLOR[x.status], fontWeight: 600, marginRight: 8}}>{LABEL[x.status]}</span>{x.line}
-    {x.have.length > 0 && <div style={{fontSize: 12, color: 'var(--ink-muted)'}}>Backed by your facts: {x.have.join(', ')}{x.evidence.length ? ` (${x.evidence.map((e: any) => e.where).join(', ')})` : ''}</div>}
-    {x.resume && <div style={{fontSize: 12, color: x.resume === 'shown' ? 'var(--brand-ink)' : 'var(--you-ink)'}}>{ON_PAGE[x.resume]}{x.proof[0] ? `: “${x.proof[0]}”` : ''}</div>}
-    {x.gaps.length > 0 && <div style={{fontSize: 12, color: 'var(--bad-ink)'}}>No exposure in your facts: {x.gaps.join(', ')}</div>}
-    {x.constraints.length > 0 && <div style={{fontSize: 12, color: 'var(--ink-muted)'}}>Yours to judge: {x.constraints.join(', ')}</div>}
+    {x.have.length > 0 && <div style={{fontSize: 'var(--type-small)', color: 'var(--ink-muted)'}}>Backed by your facts: {x.have.join(', ')}{x.evidence.length ? ` (${x.evidence.map((e: any) => e.where).join(', ')})` : ''}</div>}
+    {x.resume && <div style={{fontSize: 'var(--type-small)', color: x.resume === 'shown' ? 'var(--brand-ink)' : 'var(--you-ink)'}}>{ON_PAGE[x.resume]}{x.proof[0] ? `: “${x.proof[0]}”` : ''}</div>}
+    {x.gaps.length > 0 && <div style={{fontSize: 'var(--type-small)', color: 'var(--bad-ink)'}}>No exposure in your facts: {x.gaps.join(', ')}</div>}
+    {x.constraints.length > 0 && <div style={{fontSize: 'var(--type-small)', color: 'var(--ink-muted)'}}>Yours to judge: {x.constraints.join(', ')}</div>}
     <div className="ask-yours" role="group" aria-label="Your answer">{(['have', 'gap', 'ignore'] as const).map(v => <button key={v} className={`tone-${v === 'have' ? 'sent' : v === 'gap' ? 'people' : 'rest'}`} aria-pressed={x.yours?.verdict === v} onClick={() => void mark(x.key, x.yours?.verdict === v ? null : v)}>{x.yours?.verdict === v ? '✓ ' : ''}{v === 'have' ? 'I have it' : v === 'gap' ? "It's a gap" : "Doesn't matter"}</button>)}</div>
   </li>;
   const s = r.summary;

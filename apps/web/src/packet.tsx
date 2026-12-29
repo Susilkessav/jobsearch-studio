@@ -1,3 +1,4 @@
+import {Section} from './pieces.tsx';
 import {packetControls} from '../../../packages/contracts/src/application-actions.ts';
 import {changePacket, ScheduleTime} from './application-actions.tsx';
 import {CoverAttachment} from './cover-review.tsx';
@@ -72,13 +73,9 @@ export function PacketReview({jobId}: {jobId: string}) {
   const actions = status?.actions || packetControls({...status, review});
   const {queued} = actions;
 
-  return <section className="resume-panel" aria-labelledby="packet-heading">
-    <h2 id="packet-heading">What will be sent</h2>
+  return <Section title="What will be sent" action={<button className="secondary" disabled={busy} onClick={() => void update()}>Refresh</button>}>
     {error && <p role="alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
-    <div className="detail-actions">
-      <button disabled={busy} onClick={() => void update()}>Refresh</button>
-    </div>
     {!status && !error && <p role="status">Loading what will be sent…</p>}
     {status && !snapshot && <p>{status.state === 'submitted' ? 'Submission recorded. See People & activity for the receipt.'
       : status.state === 'confirmation_pending' || status.state === 'outcome_unknown' ? 'Check whether it was sent (the employer page or its email), then settle it with the buttons below. Until then, no automatic submission goes out.'
@@ -137,5 +134,5 @@ export function PacketReview({jobId}: {jobId: string}) {
       {review && status?.tested === false && <p className="provenance">{status.site} isn't trusted to submit automatically yet{review.approvedAt !== null ? ': open the employer page in your Chrome, press Fill and submit it yourself' : ': approve what will be sent, then open the employer page in your Chrome, press Fill and submit it yourself'}. Clean submissions on {status.site} so far: {status.clean} of {status.need}; at {status.need}, Studio offers to trust it (Settings → Auto-apply).</p>}
       {review && status?.mode !== 'on' && <p>Auto-apply is {status?.mode === 'trial' ? 'in Trial' : 'off'}. Turn it On in <a href="#rules">Settings</a> to queue an approved packet.</p>}
     </>}
-  </section>;
+  </Section>;;
 }

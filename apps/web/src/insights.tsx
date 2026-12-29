@@ -216,7 +216,7 @@ function MockInterview({jobId, questions, stories, onSaved}: {jobId: string; que
       <textarea aria-label="Your answer" rows={5} style={{width: '100%'}} value={text} onChange={e => setText(e.target.value)} placeholder={listening ? 'Listening… speak your answer' : 'Type or speak your answer'}/>
       <div className="detail-actions">{SR && (where === 'local' || online) && <button onClick={() => listening ? rec.current?.stop() : listen()}>{listening ? 'Stop listening' : 'Speak'}</button>}
         <button className="primary" onClick={next}>{i + 1 < questions.length ? 'Next question' : 'Finish'}</button></div></>}
-    {done.length > 0 && <><ul>{done.map((d, k) => <li key={k}><strong>{d.q}</strong><div style={{fontSize: 12, color: 'var(--ink-muted)'}}>{d.tips.join(' ')}</div></li>)}</ul>
+    {done.length > 0 && <><ul>{done.map((d, k) => <li key={k}><strong>{d.q}</strong><div style={{fontSize: 'var(--type-small)', color: 'var(--ink-muted)'}}>{d.tips.join(' ')}</div></li>)}</ul>
       {!q && <button className="primary" onClick={() => void save()}>Save practice to notes</button>}</>}
     {msg && <p role="status" className="provenance">{msg}</p>}
   </div>;
@@ -229,9 +229,9 @@ export function InterviewPacket({jobId}: {jobId: string}) {
   if (!p) return <p role="status">Building the packet…</p>;
   return <section>
     <p>{p.sent ? <>Built from what you sent on {dayOf(p.sent.at)}: job description version {p.sent.jobVersion ?? '?'}, resume {p.sent.resumePdfSha256 ? 'the approved PDF' : 'not recorded'}{p.sent.coverPdfSha256 ? ', the approved cover letter' : ''}, {p.sent.answers.length} answers.</> : 'Not submitted yet: built from the current posting.'}</p>
-    <h2>Your stories that fit</h2><ul>{p.stories.map((s: any) => <li key={s.fact}><strong>{s.where}:</strong> {s.story}{s.hook ? <div style={{fontSize: 12, color: 'var(--ink-muted)'}}>Why it's worth telling: {s.hook}</div> : null}</li>)}</ul>
-    {p.prepare.length > 0 && <><h2>Prepare for (gaps in the posting)</h2><ul>{p.prepare.map((x: any) => <li key={x.line}>{x.line}{x.gaps.length ? <div style={{fontSize: 12, color: 'var(--bad-ink)'}}>No exposure yet: {x.gaps.join(', ')}. Have an honest answer: what's closest you've done, and how you'd learn it.</div> : null}</li>)}</ul></>}
-    {p.likelyQuestions.length > 0 && <><h2>Likely questions (the model's prediction from the posting)</h2><ul>{p.likelyQuestions.map((q: any) => <li key={q.question}>{q.question}{q.why ? <div style={{fontSize: 12, color: 'var(--ink-muted)'}}>{q.why}</div> : null}</li>)}</ul></>}
+    <h2>Your stories that fit</h2><ul>{p.stories.map((s: any) => <li key={s.fact}><strong>{s.where}:</strong> {s.story}{s.hook ? <div style={{fontSize: 'var(--type-small)', color: 'var(--ink-muted)'}}>Why it's worth telling: {s.hook}</div> : null}</li>)}</ul>
+    {p.prepare.length > 0 && <><h2>Prepare for (gaps in the posting)</h2><ul>{p.prepare.map((x: any) => <li key={x.line}>{x.line}{x.gaps.length ? <div style={{fontSize: 'var(--type-small)', color: 'var(--bad-ink)'}}>No exposure yet: {x.gaps.join(', ')}. Have an honest answer: what's closest you've done, and how you'd learn it.</div> : null}</li>)}</ul></>}
+    {p.likelyQuestions.length > 0 && <><h2>Likely questions (the model's prediction from the posting)</h2><ul>{p.likelyQuestions.map((q: any) => <li key={q.question}>{q.question}{q.why ? <div style={{fontSize: 'var(--type-small)', color: 'var(--ink-muted)'}}>{q.why}</div> : null}</li>)}</ul></>}
     <MockInterview jobId={jobId} questions={p.likelyQuestions} stories={p.stories} onSaved={() => void load()}/>
     {p.askThem.length > 0 && <><h2>Questions to ask them</h2><ul>{p.askThem.map((q: string) => <li key={q}>{q}</li>)}</ul></>}
     {p.messages.length > 0 && <><h2>Your messages with {p.job.company}</h2><ul>{p.messages.map((m: any, i: number) => <li key={i}>{dayOf(m.sent_at || m.created_at)} · {m.direction === 'in' ? `from ${m.name || 'them'}` : `to ${m.name || 'them'}`} ({m.channel}){m.subject ? `: ${m.subject}` : ''}</li>)}</ul></>}

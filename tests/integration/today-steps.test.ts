@@ -278,17 +278,17 @@ test('Setup shows its steps as one track, filled where a step is done', async ()
   } finally { await studio.close(); }
 });
 
-test("your answer to a line of the posting is filled with its colour, and clears when pressed again", {timeout: 60000}, async () => {
+test("your answer to a line of the posting takes its colour in the bar above, and clears when pressed again", {timeout: 60000}, async () => {
   const studio = await openMadeUp({scale: .05});
   try {
     const page = await studio.page(); await goTo(page, studio.base, `application/${studio.jobs.decide[0]}/fit`);
     const line = page.locator('li:has(.ask-yours)').first(), on = line.locator('[aria-pressed=true]'), faces = new Set<string>(); await line.waitFor();
     const faded = await line.locator('.ask-yours button').evaluateAll(all => all.map(e => getComputedStyle(e).backgroundColor));
-    assert.equal(new Set(faded).size, 3, 'before an answer each has its own faded colour');
+    assert.equal(new Set(faded).size, 1, 'grey until you answer');
     for (const name of ['I have it', "It's a gap", "Doesn't matter"]) {
       await line.getByRole('button', {name, exact: true}).click(); await on.filter({hasText: `✓ ${name}`}).waitFor(); await page.waitForTimeout(350);
       assert.equal(await on.count(), 1); faces.add(await on.evaluate(e => getComputedStyle(e).backgroundColor)); }
-    assert.equal(faces.size, 3, 'three answers, three colours'); assert.ok(!faded.some(c => faces.has(c)), 'an answer is stronger than the faded colour');
+    assert.equal(faces.size, 3, 'three answers, three colours'); assert.ok(!faded.some(c => faces.has(c)), 'an answer stands out from the grey');
     assert.doesNotMatch(await page.locator('.ask-sum').innerText(), /of 0/, 'a posting with no required section has no empty count');
     await page.route('**/requirements', async r => { const res = await r.fetch(), d = await res.json(); await r.fulfill({response: res, json: {...d, summary: {...d.summary, required: 6, requiredMet: 2, requiredGaps: 1, requiredCheck: 2}}}); });
     await page.reload(); await page.locator('.ask-bar').waitFor(); assert.deepEqual((await page.locator('.ask-sum dd').allTextContents()).slice(0, 3), ['2 of 6', '1', '2']);

@@ -40,11 +40,10 @@ export function Templates({jobId, company, applied}: {jobId: string; company: st
   const ready = t.templates?.filter((x: any) => x.note).length || 0;
   // The clipboard API refuses when the page isn't focused; the old copy command still works then.
   const copy = async (s: string, what: string) => { let ok = true; try { await navigator.clipboard.writeText(s); } catch { const a = document.createElement('textarea'); a.value = s; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); ok = document.execCommand('copy'); a.remove(); } setCopied(ok ? `Copied the ${what}.` : 'Copy failed: select the text and copy it yourself.'); };
-  return <div className="checklist"><strong>Message templates · {
-    t.writing || busy === 't' ? 'being written now…'
-      : t.templates ? ready ? `ready (${ready}), written ${dayTime(t.at)}`
-        : 'none passed the checks' : 'none yet'
-  }</strong>
+  return <Section title="Message templates" say={
+    t.writing || busy === 't' ? 'Being written now…'
+      : t.templates ? ready ? `Ready (${ready}), written ${dayTime(t.at)}`
+        : 'None passed the checks' : 'None yet'}>
     <div><strong>{BETA ? 'Who to ask about it' : 'Who to message on LinkedIn'}</strong> (people at {company} now):<FindPeople company={company} open/></div>
     {!t.templates && <p>{applied ? 'None since you applied. New ones say you applied. ' : 'None yet. '}Write templates for this job (a fellow alum, an ex-colleague, a recruiter, an engineer and others): the model takes a minute or two.</p>}
     {t.templates?.map((x: any) => <div key={x.kind} style={{borderTop: '1px solid var(--border)', paddingTop: 8}}><strong>{x.label}</strong>
@@ -61,7 +60,7 @@ export function Templates({jobId, company, applied}: {jobId: string; company: st
       })}>{busy === 't' ? 'Writing (a minute or two)…' : t.templates ? 'Write them again' : 'Write templates'}</button></div>
     {!BETA && <p className="muted-line">Write in People or open a LinkedIn message or connection note and use <strong>✦ Studio draft</strong> (Alt+Shift+D).</p>}
     {(copied || msg) && <p role="status">{copied || msg}</p>}
-  </div>;
+  </Section>;
 }
 
 // On a job's overview: other applications to the same company in 30 days, and the choices when it's over the limit.

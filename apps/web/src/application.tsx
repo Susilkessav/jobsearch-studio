@@ -95,9 +95,9 @@ export function ApplicationSheet({jobId, onCounts}: {jobId: string; onCounts: (c
     {input(r)}
     {r.maxLength !== undefined && <small>{value(r).length} of {r.maxLength} characters</small>}
     {r.evidence && <small>The model's source: “{r.evidence}”</small>}{r.note && <small>{r.note}</small>}
-    {r.held && edits[r.id] === undefined && <button className="fo-mini" disabled={!!busy} onClick={() => void okHeld(r)}>“{r.held}” is right for this job</button>}
-    {r.written && !r.sensitive && !r.eeo && <button className="fo-mini" disabled={!!drafting1[r.id]} onClick={() => void draft(r)}>{drafting1[r.id] ? 'Drafting from your facts…' : '✦ Studio draft'}</button>}
-    {r.eeo && r.options?.some((o: string) => DECLINE.test(o)) && <button className="fo-mini" onClick={() => setEdits(e => ({...e, [r.id]: r.options.find((o: string) => DECLINE.test(o))}))}>Decline to self-identify</button>}
+    {r.held && edits[r.id] === undefined && <button className="secondary" disabled={!!busy} onClick={() => void okHeld(r)}>“{r.held}” is right for this job</button>}
+    {r.written && !r.sensitive && !r.eeo && <button className="secondary" disabled={!!drafting1[r.id]} onClick={() => void draft(r)}>{drafting1[r.id] ? 'Drafting from your facts…' : '✦ Studio draft'}</button>}
+    {r.eeo && r.options?.some((o: string) => DECLINE.test(o)) && <button className="secondary" onClick={() => setEdits(e => ({...e, [r.id]: r.options.find((o: string) => DECLINE.test(o))}))}>Decline to self-identify</button>}
   </li>;
   const groups: [string, any[]][] = [
     ['Needs you', s.rows.filter((r: any) => (r.status === 'ask' || r.status === 'confirm') && !r.eeo)],
@@ -111,9 +111,9 @@ export function ApplicationSheet({jobId, onCounts}: {jobId: string; onCounts: (c
       <div><b>{s.counts.requiredReady}/{s.counts.required}</b> required answers ready · {s.counts.filled} of {s.counts.fields} fields fill automatically
         <span className={`fo-pill ${s.ready ? 'ok' : 'bad'}`}>{s.ready ? 'Ready to apply' : `${s.counts.required - s.counts.requiredReady} required open`}</span></div>
       <div className="fo-tools">
-        <button className="fo-quiet" disabled={!!busy} onClick={() => void run('refresh', () => load(true))()}>Refresh form</button>
-        <button className="fo-quiet" disabled={!!busy} onClick={() => void suggest(true)}>{busy === 'suggest' ? 'Drafting from your facts (a minute or two; you can leave and come back)…' : 'Suggest from my facts'}</button>
-        <button className="fo-primary" disabled={!!busy || !dirty} onClick={() => void save()}>{busy === 'save' ? 'Saving…' : busy === 'reload' ? 'Saved · updating form…' : 'Save answers'}</button>
+        <button className="secondary" disabled={!!busy} onClick={() => void run('refresh', () => load(true))()}>Refresh form</button>
+        <button className="secondary" disabled={!!busy} onClick={() => void suggest(true)}>{busy === 'suggest' ? 'Drafting from your facts (a minute or two; you can leave and come back)…' : 'Suggest from my facts'}</button>
+        <button className="primary" disabled={!!busy || !dirty} onClick={() => void save()}>{busy === 'save' ? 'Saving…' : busy === 'reload' ? 'Saved · updating form…' : 'Save answers'}</button>
       </div>
     </div>
     {msg && <div className={`fo-toast ${msg.error ? 'error' : ''}`} role="status">{msg.text}<button aria-label="Dismiss" onClick={() => setMsg(null)}>×</button></div>}

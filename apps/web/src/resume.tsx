@@ -5,7 +5,7 @@ import {useLive} from './live.ts';
 import {ManualResume} from './resume-approval.tsx';
 import {prepareApplication, preparationMessage} from './prepare.tsx';
 import {Preview} from './preview.tsx';
-import {Choice, SettingRow} from './pieces.tsx';
+import {Choice, Section, SettingRow} from './pieces.tsx';
 import {clock, dayTime} from './dates.ts';
 
 const when = (t: number) => new Date(t).toDateString() === new Date().toDateString() ? clock(t) : dayTime(t);
@@ -50,12 +50,11 @@ export function ResumePanel({jobId, label}: {jobId: string; label: string}) {
   const prepare = t && !d && !s.draftTask && /^APPLY/.test(t.verdict) && !s.dismissed;
   // The draft as it is now (an edit in the studio is newer than the draft), and approving exactly that one.
   const cur = d && (s.edited && s.edited.at > d.at ? {...d, ...s.edited} : d);
-  return <div className="resume-panel">
-    <h3>Resume · {resumeStatus(s)}</h3>
-    <div className="detail-actions">Mode: <Choice label="Resume mode" value={s.mode as string} options={Object.entries(MODES).map(([m, [name, hint]]) => [m, name, hint] as const)}
+  return <Section title="Resume" say={resumeStatus(s)}>
+    <SettingRow name="Mode"><Choice label="Resume mode" value={s.mode as string} options={Object.entries(MODES).map(([m, [name, hint]]) => [m, name, hint] as const)}
       disabled={busy || (s.draftMissing && s.dismissed)} set={async m => { if (m === s.mode && d?.mode === m) return; setBusy(true); setMsg('');
         try { await call(`/jobs/${jobId}/resume/mode`, 'PUT', {mode: m}); setMsg(`A new ${MODES[m][0]} draft is being written${m === 'aggressive' ? ' (a few minutes)' : ''}. The current one stays until it lands.`); await load(); }
-        catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }}/></div>
+        catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }}/></SettingRow>
     <div className="detail-actions">
       <button className="secondary" disabled={busy} onClick={async () => { setBusy(true); setMsg(''); try { if (prepare) setMsg(preparationMessage(await prepareApplication(jobId)));
         else { const r = await call(`/jobs/${jobId}/triage`, 'POST', {}); setMsg(`Fit check: ${r.verdict}${r.tailorTaskId ? ' · draft queued' : ''}`); } await load(); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }}>{busy ? 'Working…' : prepare ? 'Prepare this job (resume draft, form answers, Auto-apply queue)' : t ? 'Check the fit again' : 'Check the fit'}</button>
@@ -63,7 +62,7 @@ export function ResumePanel({jobId, label}: {jobId: string; label: string}) {
       {t?.verdict === 'SKIP' && !d && !s.draftTask && !s.dismissed && !t.aiBan && <button className="primary" disabled={busy} onClick={async () => { setBusy(true); setMsg('');
         try { await call(`/jobs/${jobId}/draft/regenerate`, 'POST', {}); await load(); } catch (e) { setMsg((e as Error).message); } finally { setBusy(false); } }}>Write a résumé anyway</button>}
     </div>
-    {t && <div className="evidence"><div><strong>{t.verdict}</strong><span>Tier {t.tier} · {t.priority} · coverage {t.poolCoverage}</span></div><blockquote>{t.action}{t.blockers?.length ? ` Blockers: ${t.blockers.join('; ')}` : ''}{t.honestGaps?.length ? ` Gaps: ${t.honestGaps.join(', ')}` : ''}</blockquote></div>}
+    {t && <div className="evidence"><div><strong>{t.verdict[0] + t.verdict.slice(1).replace(/-/g, ' ').toLowerCase()}</strong><span>Tier {t.tier} · {t.priority} · coverage {t.poolCoverage}</span></div><blockquote>{t.action}{t.blockers?.length ? ` Blockers: ${t.blockers.join('; ')}` : ''}{t.honestGaps?.length ? ` Gaps: ${t.honestGaps.join(', ')}` : ''}</blockquote></div>}
     {!t && ['queued', 'running'].includes(s.triageTask?.state) && <p role="status" className="provenance">Checking the fit…</p>}
     {!t && s.triageTask?.state === 'failed' && <div role="alert" className="banner error">The fit check failed: {s.triageTask.error}. Press Check the fit to try again.</div>}
     {t?.aiBan && <div role="alert" className="banner error">This employer forbids AI tools in applications: “{t.aiBan}”. No draft is generated; write the resume yourself, or skip the job.</div>}
@@ -94,7 +93,7 @@ export function ResumePanel({jobId, label}: {jobId: string; label: string}) {
     {s.linked
       ? <p className="provenance">Approved and linked for Fill and Auto-apply · {dayTime(s.linked.approved_at)} · <Preview src={`/api/v1/artifacts/${s.linked.pdf_sha256}/resume.pdf`} label="the approved PDF"/>{s.folder && <> · <code>{s.folder}</code></>}</p>
       : d && !s.draftMissing && <p className="provenance">Not linked yet: the extension uploads a resume only after you review it and click <b>Approve resume</b>.</p>}
-    {cover && <p className="provenance">Cover letter: {cover.approved ? 'approved' : cover.text ? 'drafted, not approved yet' : 'none yet'} (see Cover letter)</p>}
+    {cover && <p className="provenance">Cover letter: {cover.approved ? 'approved' : cover.text ? 'drafted, not approved yet' : 'none yet'} (see Letter)</p>}
     {msg && <p role="status" className="provenance">{msg}</p>}
-  </div>;
+  </Section>;
 }

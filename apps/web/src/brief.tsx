@@ -18,7 +18,7 @@ export function CompanyBrief({jobId}: {jobId: string}) {
   const act = (name: string, fn: () => Promise<any>, done = '') => async () => { setBusy(name); setMsg(''); try { setB(await fn()); if (name === 'notes') setNotes(null); setMsg(done); } catch (e) { setMsg((e as Error).message); } finally { setBusy(''); } };
   if (!b) return null;
   const br = b.brief, src = (id: string) => b.sources.find((s: any) => s.id === id);
-  return <div className="resume-panel">
+  return <div>
     <h3>Company brief · {b.company}{br?.startup ? ' · startup' : ''}</h3>
     {!br && <p className="hint-inline">No brief yet. It reads {b.company}’s own site, any links you add below and its postings. A fact is shown only if its exact quote is in one of those sources.</p>}
     {br && <>

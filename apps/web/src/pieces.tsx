@@ -45,11 +45,11 @@ export function Row({mark, tone, title, say, jobId, current, pick, children}: {m
 }
 
 // A row that opens in place: a list or a tool too long for the page, one line until you want it.
-// linked: a link points at this row (#outreach/bank), so it opens and comes into view.
-export function FoldRow({label, title, say, linked, children}: {label: string; title: React.ReactNode; say?: React.ReactNode; linked?: boolean; children: React.ReactNode}) {
+// linked: a link points at this row (#outreach/bank), so it opens and comes into view. open: it starts open where it is.
+export function FoldRow({label, title, say, linked, id, open, children}: {label: string; title: React.ReactNode; say?: React.ReactNode; linked?: boolean; id?: string; open?: boolean; children: React.ReactNode}) {
   const box = useRef<HTMLDetailsElement>(null);
   useEffect(() => { if (linked && box.current) { box.current.open = true; box.current.scrollIntoView({block: 'start'}); } }, [linked]);
-  return <section aria-label={label}><details className="row-fold" ref={box}><summary className="row"><div className="row-main"><strong>{title}</strong>{say && <p>{say}</p>}</div><span className="row-go">See</span></summary>
+  return <section aria-label={label} id={id}><details className="row-fold" ref={box} open={open || undefined}><summary className="row"><div className="row-main"><strong>{title}</strong>{say && <p>{say}</p>}</div><span className="row-go">See</span></summary>
     <div className="row-inside">{children}</div></details></section>;
 }
 

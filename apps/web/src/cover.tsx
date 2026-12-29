@@ -43,11 +43,11 @@ export function CoverLetter({jobId}: {jobId: string}) {
   return <div className="fo-app">
     <div className="fo-app-head">
       <div>{c ? <><b>{c.words}</b> words</> : 'No letter yet'}
-        <span className={`fo-pill ${s.approved && !dirty ? 'ok' : 'bad'}`}>{s.approved && !dirty ? 'Approved' : dirty ? 'Unsaved changes' : blocked ? `${c.fails.length} rule(s) to fix` : s.text ? 'Not approved yet' : 'Empty'}</span></div>
+        <span className={`fo-pill ${s.approved && !dirty ? 'ok' : dirty || blocked ? 'bad' : ''}`}>{s.approved && !dirty ? 'Approved' : dirty ? 'Unsaved changes' : blocked ? `${c.fails.length} rule(s) to fix` : s.text ? 'Not approved yet' : 'Empty'}</span></div>
       <div className="fo-tools">
-        <button className="fo-quiet" disabled={!!busy || writing || s.aiBan} title={s.aiBan ? 'This employer forbids AI tools' : ''} onClick={() => { if (!dirty || confirm('Replace your unsaved text with a fresh draft?')) void draft(); }}>{writing ? `Being written (${wait})…` : s.text ? 'Redraft' : 'Write from my facts'}</button>
-        <button className="fo-quiet" disabled={!!busy || !dirty} onClick={() => void save()}>{busy === 'save' ? 'Checking…' : 'Save & check'}</button>
-        <button className="fo-primary" disabled={!!busy || dirty || !s.text || blocked || !!s.approved} title={dirty ? 'Save first' : blocked ? 'Fix the failing rules first' : ''} onClick={() => void approve()}>{busy === 'approve' ? 'Compiling…' : s.approved ? 'Approved ✓' : 'Approve letter'}</button>
+        <button className="secondary" disabled={!!busy || writing || s.aiBan} title={s.aiBan ? 'This employer forbids AI tools' : ''} onClick={() => { if (!dirty || confirm('Replace your unsaved text with a fresh draft?')) void draft(); }}>{writing ? `Being written (${wait})…` : s.text ? 'Redraft' : 'Write from my facts'}</button>
+        <button className="secondary" disabled={!!busy || !dirty} onClick={() => void save()}>{busy === 'save' ? 'Checking…' : 'Save & check'}</button>
+        <button className="primary" disabled={!!busy || dirty || !s.text || blocked || !!s.approved} title={dirty ? 'Save first' : blocked ? 'Fix the failing rules first' : ''} onClick={() => void approve()}>{busy === 'approve' ? 'Compiling…' : s.approved ? 'Approved ✓' : 'Approve letter'}</button>
       </div>
     </div>
     {msg && <div className={`fo-toast ${msg.error ? 'error' : ''}`} role="status">{msg.text}<button aria-label="Dismiss" onClick={() => setMsg(null)}>×</button></div>}

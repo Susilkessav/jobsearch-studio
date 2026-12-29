@@ -200,9 +200,6 @@ img.preview-body{height:auto;max-height:80vh;object-fit:contain}
 .job-pane .fo-app-row small,.job-pane .fo-app-q em{color:var(--ink-faint)}
 .job-pane .fo-req{color:var(--bad-ink)}
 .job-pane .fo-app-file{color:var(--accent)}
-.job-pane .fo-primary{color:var(--on-brand)}
-.job-pane .fo-primary:hover:not(:disabled){background:var(--brand)}
-.job-pane .fo-quiet:hover:not(:disabled),.job-pane .fo-mini:hover:not(:disabled){background:var(--raised);color:var(--text)}
 .job-pane .fo-pill.ok{background:var(--brand-soft);color:var(--brand-ink);border-color:var(--brand-mark)}
 .job-pane .fo-pill.bad{background:var(--bad-soft);color:var(--bad-ink);border-color:var(--bad-ink)}
 .job-pane .fo-pill.busy{background:var(--work-soft);color:var(--work-ink);border-color:var(--work-mark)}
@@ -901,6 +898,15 @@ p>[data-do]{margin-left:8px}
 /* One notice: what happened or what is wrong, rounded like everything else, its button at the end. */
 .banner{gap:12px;padding:14px 20px;border:0;border-radius:var(--r-card);font-size:var(--type-small)}.banner button{font-size:var(--type-small)}
 .banner.notice{background:var(--sunken);color:var(--ink)}
+/* The job page: soft grey cards without borders, notes as plain text, and normal headings in the answers and the letter. */
+.job-card-pane :is(.evidence,.checklist,.fo-app-row){border:0;border-radius:var(--r-card);background:var(--sunken);padding:16px 20px}.job-card-pane .checklist strong{color:var(--ink)}
+.job-card-pane .provenance{margin:0 0 10px;padding:0;border:0;background:none}.job-card-pane :is(.evidence,.checklist) :is(.evidence,.checklist){padding:10px 0;background:none}
+.job-card-pane .fo-app-head{padding:0 0 14px;border:0;background:none;font-size:var(--type-small)}.job-card-pane .fo-app-body{overflow:visible;padding:0}.job-card-pane .fo-empty{font-size:var(--type-small)}
+.job-card-pane .fo-app-body h3{margin:24px 0 10px;color:var(--ink);font-size:var(--type-section);font-weight:650;letter-spacing:0;text-transform:none}.job-card-pane .fo-app-q{font-size:var(--type-body)}.job-card-pane :is(.fo-app-q em,.fo-app-row small,.fo-app-file){font-size:var(--type-caption)}
+.job-card-pane :is(.fo-app-row,.fo-cover) :is(input,select,textarea){padding:10px 12px;border-radius:var(--r-ctl);font-family:inherit;font-size:var(--type-body)}.job-card-pane .fo-app-row select{height:auto;padding-right:28px}.job-card-pane .fo-app-row .secondary{justify-self:start;background:color-mix(in srgb,var(--ink) 8%,transparent)}.job-card-pane .fo-tools{flex-wrap:wrap;gap:8px}
+.job-card-pane .fo-toast{margin:0 0 14px;padding:14px 20px;border:0;border-radius:var(--r-card);background:var(--sunken);font-size:var(--type-small)}.job-card-pane .fo-toast.error{background:var(--bad-soft)}
+.job-card-pane :is(section,div)>*+.sect{margin-top:28px}
+.job-card-head .more-menu>summary{border:0;border-radius:var(--r-pill);background:color-mix(in srgb,var(--ink) 20%,transparent)}
 /* The facts at the side of a job start with a capital, however the server words them. */
 .job-card-pane .side-card .set-value::first-letter{text-transform:uppercase}
 /* One look for every switch, tab, search and field. */
@@ -939,8 +945,8 @@ p>[data-do]{margin-left:8px}
    others fade, so the choice shows without its colour too (it has a tick and a ring) */
 .ask-sum{margin:18px 0 28px;padding:22px 24px 18px;border-radius:var(--r-card);background:var(--sunken)}.ask-sum p{margin:6px 0 0;color:var(--ink-muted);font-size:var(--type-small)}.ask-sum dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;margin:0 0 14px}.ask-sum dt{display:flex;align-items:center;gap:8px;color:var(--ink-muted);font-size:var(--type-small)}.ask-sum dt i{flex:none;width:9px;height:9px;border-radius:50%;background:var(--tone)}.ask-sum dd{margin:2px 0 0;font-size:var(--type-title);font-weight:700;line-height:1.15;letter-spacing:-.04em}
 .ask-bar{display:flex;gap:4px;height:12px;margin:0 0 20px}.ask-bar i{flex:1 1 0;border-radius:var(--r-pill);background:var(--tone);transform-origin:left;animation:ask-bar .7s var(--glide) backwards}@keyframes ask-bar{from{transform:scaleX(0)}}
-.ask-yours{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}.ask-yours button{min-height:34px;padding:0 16px;border:0;border-radius:var(--r-pill);background:color-mix(in srgb,var(--tone) 34%,var(--sunken));color:var(--ink);font-size:var(--type-small);font-weight:600;transition:background-color .2s,color .2s,transform .25s var(--glide),box-shadow .25s}
-.ask-yours button:hover{transform:translateY(-1px)}.ask-yours button:active{transform:scale(.95)}.ask-yours button:hover{background:color-mix(in srgb,var(--tone) 46%,var(--sunken))}.ask-yours button[aria-pressed=true]{background:var(--tone);color:var(--stage-face);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
+.ask-yours{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px}.ask-yours button{min-height:34px;padding:0 16px;border:0;border-radius:var(--r-pill);background:var(--sunken);color:var(--ink);font-size:var(--type-small);font-weight:600;transition:background-color .2s,color .2s,transform .25s var(--glide),box-shadow .25s}
+.ask-yours button:hover{transform:translateY(-1px)}.ask-yours button:active{transform:scale(.95)}.ask-yours button:hover{background:var(--hover)}.ask-yours button[aria-pressed=true]{background:var(--tone);color:var(--stage-face);box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--ink)}
 @media(prefers-reduced-motion:reduce){.ask-bar i{animation:none}.ask-yours button{transition:none}}
 /* Two kinds of button on every screen: green for the one thing to do here, quiet grey for the rest. A colour means a job's
    stage and nothing else, so no button borrows one. The grey is see-through, so it shows on white, on a card and on the

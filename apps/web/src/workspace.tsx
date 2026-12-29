@@ -26,7 +26,7 @@ import {Requirements} from './requirements.tsx';
 import {FillHelp} from './fill-help.tsx';
 import {InterviewPacket} from './insights.tsx';
 import {CompanyLimit, FindPeople, People, Templates} from './outreach.tsx';
-import {Columns, PageTabs, SettingRow, SideCard} from './pieces.tsx';
+import {Columns, FoldRow, PageTabs, SettingRow, SideCard} from './pieces.tsx';
 import {Preview} from './preview.tsx';
 import {JobWorking} from './activity.tsx';
 import {dayOf, dayTime} from './dates.ts';
@@ -129,11 +129,11 @@ export function ApplicationWorkspace({jobId, close}: {jobId: string; close: () =
   const current = tab && (steps.some(([s]) => s === tab) ? tab : nextAt || 'submit'); if (current) seen.current.add(current);
   const body: Record<Step, React.ReactNode> = {
     fit: <><Requirements jobId={jobId}/>
-      <details className="fold"><summary>The posting: why it is in your inbox, and the description</summary>
+      <FoldRow label="The posting" title="The posting" say="Why it is in your inbox, and the description">
         {job.reasons?.map((x: any, i: number) => <div className="evidence" key={i}><div><strong>{label(x.field)}</strong><span>{x.field === 'sponsorship' ? sponsorshipLabel(x.state) : label(x.state)}</span></div><blockquote>{x.excerpt}</blockquote></div>)}
         <p className="provenance">Found by {originLabel(job.origin)} · first discovered {dayTime(job.firstSeenAt)} · published {job.publishedAt ? dayTime(job.publishedAt) : 'unknown'} · last open check {job.verifiedAt ? dayTime(job.verifiedAt) : 'none recorded'}</p>
-        <pre className="description">{job.description}</pre></details>
-      <details className="fold"><summary>Company research</summary><CompanyBrief jobId={jobId}/></details></>,
+        <pre className="description">{job.description}</pre></FoldRow>
+      <FoldRow label="Company research" title="Company research" say="What it does, its funding and team, and questions to expect"><CompanyBrief jobId={jobId}/></FoldRow></>,
     resume: <ResumePanel jobId={jobId} label={job.company + ' · ' + job.title}/>,
     cover: <CoverLetter jobId={jobId}/>,
     questions: <><FillHelp jobId={jobId}/><ApplicationSheet jobId={jobId} onCounts={() => {}}/></>,

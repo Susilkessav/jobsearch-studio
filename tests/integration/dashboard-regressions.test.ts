@@ -84,7 +84,7 @@ test('duplicate comparison shows approval ownership, keeps a failed decision rev
     await same.click();await page.getByRole('alert').filter({hasText:'The jobs changed while you reviewed them.'}).waitFor();
     assert.equal(await same.isEnabled(),true);
     await same.click();await page.waitForURL('**/#application/ad');
-    await page.getByText('Duplicate records reconciled · original history retained',{exact:true}).waitFor();
+    await page.getByText('Duplicate records reconciled',{exact:true}).waitFor();
   }finally{await page.close();}
 });
 

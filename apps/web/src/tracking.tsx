@@ -39,9 +39,8 @@ export function TrackingPanel({jobId, part, replyFirst, messageId}: {jobId: stri
   const status = [...s.events].reverse().find((e: any) => e.kind === 'status');
   const copy = (m: any) => act('copy' + m.id, () => copyMessage(m), () => 'Copied. Mark it sent after you send it.');
 
-  return <div className="resume-panel">
-    {part !== 'contact' && <>
-    <h3>Application history</h3>
+  return <>
+    {part !== 'contact' && <Section title="Application history">
     {!!s.pendingReceiptExports && <p role="status">Your application status is saved. Its receipt file still needs updating; Studio will retry while the server is running.</p>}
     <div className="evidence"><div><strong>{submitted ? `Submitted ${when(submitted.at)}` : delivery}</strong><span>{submitted ? s.submission?.current?.say || (({user_report: 'you reported it', confirmation_page: 'from the confirmation page', email: 'confirmed by email'} as Record<string, string>)[submitted.evidence] || `evidence: ${submitted.evidence}`) : status ? status.status : ''}</span></div>
       {dispatch && <p role="status">{dispatch.reason} {dispatch.url && <a href={dispatch.url} target="_blank" rel="noreferrer">Open employer page ↗</a>}</p>}
@@ -59,10 +58,10 @@ export function TrackingPanel({jobId, part, replyFirst, messageId}: {jobId: stri
       {submitted && <button className="text-button" disabled={!!busy} onClick={act('undo', () => call(`/jobs/${jobId}/submitted/undo`, 'POST', {}), () => 'Submission removed; its follow-up is cancelled. History keeps a note.')}>Not submitted? Undo</button>}
       {['interviewing', 'rejected', 'withdrawn'].map(st => <button key={st} className="text-button" disabled={!!busy} onClick={act(st, () => call(`/jobs/${jobId}/status`, 'POST', {status: st}), d => `Marked ${st}.${d.cancelledFollowups ? ` ${d.cancelledFollowups} follow-up(s) cancelled.` : ''}`)}>{st[0].toUpperCase() + st.slice(1)}</button>)}
     </div>
-    </>}
+    </Section>}
 
     {part !== 'application' && <>
-    <h3>Messages</h3>
+    <Section title="Messages">
     {messageId && !s.messages.some((m: any) => m.id === messageId) && <p role="status">This message is no longer available.</p>}
     {s.messages.map((m: any) => <div className="evidence" key={m.id} id={`job-message-${m.id}`}><div><strong>{m.direction === 'in' ? '← Reply' : `→ ${m.channel}`}{m.subject ? `: ${m.subject}` : ''}</strong><span>{m.state}{m.sent_at ? ` · ${when(m.sent_at)}` : ''}</span></div>
       {m.contact_id && <a href={personHref(m.contact_id, m.id)}>Open conversation</a>}
@@ -76,7 +75,7 @@ export function TrackingPanel({jobId, part, replyFirst, messageId}: {jobId: stri
       <select aria-label="Resume 2 outreach file" value={outreach} onChange={e => setOutreach(e.target.value)}><option value="">Import outreach draft (data/outreach)…</option>{s.outreachFiles.map((f: string) => <option key={f}>{f}</option>)}</select>
       <button className="secondary" disabled={!outreach || !!busy} onClick={act('o', () => call(`/jobs/${jobId}/outreach/import`, 'POST', {file: outreach}), d => d.check.ok ? `Imported ${d.messages.length} draft(s); outreach_check passed.` : `Imported ${d.messages.length} draft(s). outreach_check: ${d.check.fails.join(' | ')}`)}>Import drafts</button>
     </div>}
-    <details id={`log-reply-${jobId}`} open={replyFirst || undefined}><summary>Write a message or log a reply</summary>
+    <FoldRow id={`log-reply-${jobId}`} open={replyFirst} label="Write a message or log a reply" title="Write a message or log a reply">
       <div className="form-grid">
         <select aria-label="Direction" value={draft.direction} onChange={e => setDraft({...draft, direction: e.target.value})}><option value="out">Draft to send</option><option value="in">Reply I received</option></select>
         <select aria-label="Channel" value={draft.channel} onChange={e => setDraft({...draft, channel: e.target.value})}><option value="email">Email</option><option value="linkedin">LinkedIn</option><option value="other">Other</option></select>
@@ -87,23 +86,23 @@ export function TrackingPanel({jobId, part, replyFirst, messageId}: {jobId: stri
         <textarea aria-label="Message" placeholder="Message" rows={5} value={draft.body} onChange={e => setDraft({...draft, body: e.target.value})}/>
         <button className="secondary" disabled={!draft.body.trim() || !!busy} onClick={act('m', async () => { const d = await call(`/jobs/${jobId}/messages`, 'POST', {...draft, contactId: draft.contactId || undefined, subject: draft.subject || undefined}); setDraft({...draft, subject: '', body: ''}); return d; }, d => d.cancelledFollowups ? `Reply logged; ${d.cancelledFollowups} follow-up(s) cancelled and a reply task added.` : draft.direction === 'in' ? 'Reply logged; reply task added.' : 'Draft saved.')}>Save</button>
       </div>
-    </details>
+    </FoldRow></Section>
 
-    <h3>People</h3>
+    <Section title="People">
     {s.contacts.map((c: any) => <p className="provenance" key={c.id}><a href={personHref(c.id)}>{c.name}</a>{c.role ? ` · ${c.role}` : ''} · {c.relationship}{c.email ? ` · ${c.email}` : ''}</p>)}
-    <details><summary>Add a contact</summary><div className="form-grid">
+    <FoldRow label="Add a contact" title="Add a contact"><div className="form-grid">
       <input aria-label="Contact name" placeholder="Name" value={contact.name} onChange={e => setContact({...contact, name: e.target.value})}/>
       <input aria-label="Contact email" placeholder="Email (only if known)" value={contact.email} onChange={e => setContact({...contact, email: e.target.value})}/>
       <select aria-label="Relationship" value={contact.relationship} onChange={e => setContact({...contact, relationship: e.target.value})}>{['recruiter', 'hiring_manager', 'referral', 'known', 'public', 'unverified'].map(r => <option key={r}>{r}</option>)}</select>
       <button className="secondary" disabled={!contact.name.trim() || !!busy} onClick={act('c', async () => { await call(`/jobs/${jobId}/contacts`, 'POST', {name: contact.name, relationship: contact.relationship, ...(contact.email ? {email: contact.email} : {})}); setContact({name: '', email: '', relationship: 'recruiter'}); })}>Add</button>
-    </div></details>
+    </div></FoldRow></Section>
 
-    <h3>Follow-ups</h3>
+    <Section title="Follow-ups">
     {s.followups.length === 0 && <p className="provenance">None scheduled.</p>}
     {s.followups.map((f: any) => <p className="provenance" key={f.id}>{f.state === 'pending' ? `Due ${when(f.due_at)}` : `${f.state} (${f.closed_reason})`} · {f.note} <FollowupActions followup={f} busy={!!busy} run={act}/></p>)}
-    </>}
+    </Section></>}
     {msg && <p role="status" className="provenance">{msg}</p>}
-  </div>;
+  </>;
 }
 
 // Mac notifications when something new needs you (notify.ts): one summary every 5 minutes at most, never repeated.

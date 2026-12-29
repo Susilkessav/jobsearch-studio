@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from 'react';
+import {FoldRow} from './pieces.tsx';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
 import {dayTime} from './dates.ts';
@@ -35,12 +36,12 @@ export function DuplicateReview({jobId}: {jobId:string}) {
       if(r.canonicalId){location.hash=`application/${r.canonicalId}`;await load();}else await load();
     }catch(e){setError((e as Error).message);}finally{setBusy('');}
   };
-  if(!data)return error?<details className="panel"><summary>Duplicate check unavailable</summary>
-    <p role="alert">{error}</p><button onClick={()=>void load().catch(e=>setError(e.message))}>Retry duplicate check</button></details>:null;
+  if(!data)return error?<FoldRow label="Duplicates" title="Duplicate check unavailable">
+    <p role="alert">{error}</p><button onClick={()=>void load().catch(e=>setError(e.message))}>Retry duplicate check</button></FoldRow>:null;
   if(!data.candidates.length&&!data.reconciled.length)return null;
-  return <details className="panel" open={location.hash.endsWith('/duplicates')||undefined}>
-    <summary>{data.candidates.length ? `Possible duplicates: ${data.candidates.length} · compare before preparing another application`
-      : 'Duplicate records reconciled · original history retained'}</summary>
+  const title=data.candidates.length?`Possible duplicates: ${data.candidates.length}`:'Duplicate records reconciled';
+  return <FoldRow label="Duplicates" title={title} open={location.hash.endsWith('/duplicates')}
+    say={data.candidates.length?'Compare before preparing another application':'Original history retained'}>
     {error&&<p role="alert">{error}</p>}
     {data.candidates.map((p:any)=> <article className="checklist" key={p.right.id}>
       <strong>{p.evidence}</strong>
@@ -62,7 +63,7 @@ export function DuplicateReview({jobId}: {jobId:string}) {
       </div>
     </article>)}
     {data.reconciled.map((j:any)=><RetainedHistory key={j.id} id={j.id}/>)}
-  </details>;
+  </FoldRow>;
 }
 
 function RetainedHistory({id}:{id:string}){
