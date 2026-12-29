@@ -5,6 +5,8 @@ The early public version hides LinkedIn, Gmail, startups, job-site accounts and 
 "Same" means it stays where it is. Names in `code` are components in `apps/web/src`.
 The five areas are **Today, Jobs, Pipeline, People, Settings**, plus Activity from the sidebar.
 
+[Feature guide](FEATURES.md) · [Fictional tour](tour/index.html) · [Recordings](../README.md#dashboard-recordings)
+
 ### Today
 | Feature today | Place after the clean-up |
 |---|---|

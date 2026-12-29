@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file:">
+<title>One application · JobSearch Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f5f1;color:#182f2a;font:16px/1.5 system-ui,sans-serif}
+main{width:min(960px,92%);margin:4vh auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+strong{font-size:19px;letter-spacing:-.5px}
+small,summary,b{font-size:13px;color:#376255;font-weight:650}
+h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.05em;line-height:1.1;margin:40px 0 10px}
+h2{font-size:27px;letter-spacing:-.04em;margin:6px 0}
+p{margin:6px 0 20px;color:#48615a;max-width:65ch}
+article,details{background:white;border:1px solid #d5ded8;border-radius:18px;margin:24px 0;padding:clamp(18px,4vw,36px)}
+ol{display:flex;padding:0;gap:6px;list-style:none;margin:0 0 32px}
+li{flex:1;border-top:4px solid #dbe3dd;padding-top:9px;font-size:clamp(11px,2vw,14px)}
+.done{border-color:#107458}
+[aria-current]{font-weight:750}
+section{display:grid;grid-template-columns:3fr 2fr;gap:24px;align-items:start}
+aside{padding:20px;background:#edf6ef;border-radius:12px}
+aside p{margin-bottom:0;font-size:15px}
+button,select{background:white;border:1px solid #bacbc3;border-radius:9px;color:inherit;font:inherit;padding:10px 15px;cursor:pointer;max-width:100%}
+button:hover,select:hover{border-color:#046349}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #bd7100;outline-offset:3px}
+.primary{background:#095c49;color:white;font-weight:650}
+footer{border-top:1px solid #dae4dc;padding-top:20px;margin-top:20px}
+summary{cursor:pointer;font-size:16px}
+video{width:100%;background:#142822;border-radius:10px;margin-top:16px}
+select{margin-top:18px}
+label{display:block}
+@media(max-width:660px){section{display:block}aside{margin-top:18px}button{font-size:14px}li{letter-spacing:-.4px}}
+</style>
+<main>
+<header><strong>◩ &nbsp; JobSearch Studio</strong><button id="restart">Start over</button></header>
+<h1>One job, from posting to reply</h1>
+<p>Try the decisions Avery makes. This fictional tour runs locally and resets on reload. Nothing is sent or saved.</p>
+<article>
+<ol id="steps"></ol>
+<section aria-live="polite">
+<div><small id="meta"></small><h2 id="title"></h2><p id="body"></p></div>
+<aside><b id="label"></b><p id="note"></p></aside>
+</section>
+<footer><button id="back">Back</button><div id="actions" class="row"></div></footer>
+</article>
+<details open>
+<summary>Explore more of Studio</summary>
+<div class="row" style="margin:20px 0" id="topics">
+<button id="today">Today</button>
+<button id="queue">Trial</button>
+<button id="mail">Pipeline</button>
+<button id="startup">Setup</button>
+<button id="report">Reports</button>
+</div>
+<aside aria-live="polite"><b id="topic"></b><p id="detail"></p></aside>
+<button id="decision" style="margin-top:16px"></button>
+</details>
+<details>
+<summary>Watch the dashboard</summary>
+<label>Recording <select id="clip">
+<option value="discovery">Today, job lists and Deck</option>
+<option value="resume">Fit and résumé review</option>
+<option value="packet">Questions and application review</option>
+<option value="pipeline">Pipeline by stage</option>
+<option value="setup">Setup and profile</option>
+<option value="interviews">Interview preparation and reports</option>
+</select></label>
+<video id="player" controls preload="none" playsinline></video>
+<p>Silent recordings with fictional data. Keep the MP4 files beside this page to play them locally.</p>
+</details>
+</main>
+<script>
+const get=id=>document.getElementById(id)
+const player=get('player')
+const clip=get('clip')
+clip.onchange=()=>{
+ player.pause()
+ player.src=clip.value+'.mp4'
+}
+clip.onchange()
+const roles=['Data Engineer','Analytics Engineer']
+const bullets=['Built Python checks for missing records before loading SQL tables.',
+ 'Created a SQL dashboard to show which daily imports needed review.']
+const stages=['Jobs','Résumé','Trial','Pipeline','Interview']
+let role=0,step=0,historyStack=[]
+function render(){
+ const pages=[
+ ['Juniper Labs · Boston',roles[role],role?'Build SQL dashboards and explain reporting gaps.':'Maintain Python ingestion jobs and validate SQL tables.',
+ 'Fit review',role?'SQL and reporting match. The posting prefers dbt. Avery has no recorded dbt work.':
+ 'Python and SQL match. Kafka is preferred, but Avery has no recorded Kafka experience.',
+ ['Switch role',-1],['Review résumé',1]],
+ ['Truthful · Selected evidence','Which claim belongs?',bullets[role],'Recorded experience',
+ 'Avery built a validation script and a reporting dashboard. The project notes contain no cost figures.',
+ ['Add “saved 40%”',5],['Keep verified wording',2]],
+ ['Trial · No submission','Review the packet',roles[role]+' · Avery Quinn · Checked PDF attached. One required sponsorship question is still open.',
+ 'Needs review','A required answer is missing. Avery must review the exact question. The résumé cannot answer it.',
+ ['Check readiness',6],['Show resolved example',7]],
+ ['Pipeline · Confirmation saved','Submitted','A sample confirmation matches the Juniper Labs '+roles[role]+' application. Avery has received an invitation outside Studio.',
+ 'Suggested stage change','A receipt confirms submission. The invitation needs a separate decision before the stage changes.',
+ ['Review later',8],['Confirm interview',4]],
+ ['Interviewing · Round 1','Practice a response',role?'How did you decide which data gaps to surface?':'How did you catch missing records before a load?',
+ 'Story prompt',bullets[role]+' Explain how you verified the result.',
+ ['Try another role',9],['See practice tips',10]],
+ ['Résumé · Evidence review','No support for 40%','The project notes record what Avery built. They contain no measurement of savings.',
+ 'Keep the original',bullets[role],['Return to résumé',1]],
+ ['Trial · Needs you','One question remains','The sample packet is incomplete. Trial stops before submission even when every field is ready.',
+ 'Sensitive answer','Use an answer approved for this question. Never infer it from a degree or location.', ['Return to packet',2]],
+ ['Trial · Review complete','Ready for manual review','In this example Avery has separately approved the answer. The PDF and required fields are present.',
+ 'Trial ends here','Jump ahead to a fictional receipt from a later manual application. This demo cannot submit.', ['Open sample receipt',3]],
+ ['Pipeline · Submitted','Invitation received','The application stays in Submitted until Avery confirms the invitation.',
+ 'Next step','Update the stage yourself when ready.', ['Review invitation',3]],
+ [],
+ ['Practice · Round 1','Make the decision clear','Describe the problem, the technical choice you made and the evidence that it worked.',
+ 'Practice feedback','Length and filler words can help with delivery. Check technical accuracy yourself.', ['Try another role',9]]
+ ]
+ const [meta,title,body,label,note,...actions]=pages[step]
+ for(const [id,value] of Object.entries({meta,title,body,label,note}))get(id).textContent=value
+ const current=[0,1,2,3,4,1,2,2,3,0,4][step]
+ get('steps').replaceChildren(...stages.map((s,i)=>{
+   const li=document.createElement('li')
+   li.textContent=s
+   if(i<=current)li.className='done'
+   if(i===current)li.setAttribute('aria-current','step')
+   return li
+ }))
+ get('back').disabled=!historyStack.length
+ get('actions').replaceChildren(...actions.map(([name,next],i)=>{
+   const button=document.createElement('button')
+   button.textContent=name
+   if(i===actions.length-1)button.className='primary'
+   button.onclick=()=>{
+     historyStack.push([role,step])
+     if(next===-1||next===9){role=1-role;step=0}else step=next
+     render()
+     get('actions').lastChild.focus({preventScroll:true})
+   }
+   return button
+ }))
+}
+get('back').onclick=()=>{[role,step]=historyStack.pop();render()}
+const topics={
+ today:['Today · 3 next steps','A fresh job needs review. A question and a follow-up are also due.',
+ 'Review the question','A required answer is missing. Open the packet to review it before the application can proceed.'],
+ queue:['Trial · Fill only','The employer may receive typed values even before submission.',
+ 'Choose Off','Automatic runs are disabled. You can still choose Fill in Chrome.'],
+ mail:['Pipeline · Submitted','A reply arrived outside Studio. Open the job to update its stage.',
+ 'Record interview','The sample application is now in Interviewing.'],
+ startup:['Setup · Your facts','Avery imported a résumé. Check the proposed experience against the original.',
+ 'Review facts','Keep the SQL project and remove any unsupported claim before saving.'],
+ report:['Reports · Sample funnel','12 roles reviewed, 6 applications submitted, 2 replies. Compare sources for the same period.',
+ 'Compare sources','Employer boards brought 2 replies from 4 submissions. Alerts brought 0 from 2. This sample is too small to rank sources reliably.']
+}
+function showTopic(key){
+ const [title,body,action,result]=topics[key]
+ get('topic').textContent=title
+ get('detail').textContent=body
+ const button=get('decision')
+ button.textContent=action
+ button.onclick=()=>{
+   get('detail').textContent=result
+   button.textContent='Reset example'
+   button.onclick=()=>showTopic(key)
+ }
+}
+for(const key of Object.keys(topics))get(key).onclick=()=>showTopic(key)
+get('restart').onclick=()=>{
+ historyStack=[];role=step=0;showTopic('today');render()
+}
+showTopic('today')
+render()
+</script>
+</html>

@@ -4,6 +4,31 @@ A job search workspace that runs on your own Mac. It finds jobs, writes a résum
 
 > **Early preview.** It has mostly been tested with made-up people, so read every page before you send it. If something breaks or confuses you, [tell us](https://github.com/Susilkessav/jobsearch-studio/issues).
 
+[Try the demo](#try-the-demo) · [Install](#install) · [Features](#features) · [Privacy](docs/PRIVACY.md) · [Contribute](CONTRIBUTING.md)
+
+## Try the demo
+
+**[Open the interactive tour](docs/tour/index.html)** using GitHub’s **Download raw file** button. Open the HTML file in your browser. No installation or account required. For the recordings, download the repository ZIP and open the same file in the extracted folder.
+
+Pick a role for Avery at Juniper Labs. Try adding an unsupported claim, resolve a missing answer and decide whether an invitation should move the application to Interviewing. Both paths use fictional data and reset on reload.
+
+Explore five more examples below the application. Review imported facts, switch off Trial, update a stage, prioritize a question or compare sources.
+
+<details>
+<summary><strong>What happens when a required answer is missing?</strong></summary>
+
+Studio pauses the run. Review the question and the exact wording in the packet. Sensitive answers need approval. Even after every field is ready, Trial stops before submission.
+
+</details>
+
+### Dashboard recordings
+
+Silent Playwright recordings from the current public preview with fictional jobs and profiles. Select a recording to open the MP4.
+
+[![Today in JobSearch Studio](docs/tour/today.png)](docs/tour/discovery.mp4)
+
+[Today, job lists and Deck](docs/tour/discovery.mp4) · [Fit and résumé review](docs/tour/resume.mp4) · [Questions and application review](docs/tour/packet.mp4) · [Pipeline by stage](docs/tour/pipeline.mp4) · [Setup and profile](docs/tour/setup.mp4) · [Interview preparation and reports](docs/tour/interviews.mp4)
+
 ## Install
 
 You don't need to code. Open **Terminal** (`⌘ Space`, type `Terminal`), paste this line and press Return:
@@ -19,9 +44,8 @@ It takes a few minutes, asks for no password, and opens a setup page that starts
 - People looking for **software, data and AI jobs in the US**. The skill list and role guides cover only those fields.
 - A **Mac** with macOS 13.5 or newer. Studio uses the Mac's Keychain, notifications and start-at-login.
 
-It can't promise interviews. It saves typing and keeps your applications honest and in order.
 
-## What it does
+## Features
 
 | Step | What happens |
 | --- | --- |
@@ -33,28 +57,7 @@ It can't promise interviews. It saves typing and keeps your applications honest 
 
 Sensitive answers (work authorization, sponsorship, demographics) are never guessed. Each one needs your OK.
 
-<details>
-<summary><strong>See it work</strong> (made-up people, employers and forms)</summary>
-
-From a job to a filled form:
-
-![A made-up person finds a role, approves a résumé, fills an application and sees it in Pipeline](docs/images/workflow.gif)
-
-Trial fills the form and stops before Submit:
-
-![A form filled in Trial, with a record that Submit was never pressed](docs/images/auto-apply-trial.gif)
-
-![Five jobs to compare, with the skills each asks for](docs/images/job-deck.png)
-
-![The résumé editor: source on the left, checked PDF on the right](docs/images/resume-editor.png)
-
-![Pipeline, with applications by stage](docs/images/pipeline.png)
-
-![Interview practice with likely questions and feedback](docs/images/interview-prep.gif)
-
-Everyone and every job in these pictures is made up.
-
-</details>
+[Feature guide](docs/FEATURES.md) · [Dashboard inventory](docs/FEATURE-MAP.md)
 
 ## What this version leaves out
 
