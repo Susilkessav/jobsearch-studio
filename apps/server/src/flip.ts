@@ -6,7 +6,7 @@ import type {FastifyInstance} from 'fastify';
 import {existsSync, readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {join} from 'node:path';
-import type {Store} from './store.ts';
+import {postedOf, type Store} from './store.ts';
 import {ROOT, kbJson, resumesToApprove, draftReviewVersion} from './studio.ts';
 import {approveChecked} from './checked-approval.ts';
 import {buildSheet} from './forms.ts';
@@ -75,17 +75,17 @@ export function flipRoutes(app: FastifyInstance, store: Store) {
     const cards = [], again = choiceCheck(store);
     const interrupted = new Map((pending.all() as {job_id: string; id: string; intent_json: string; result_json: string}[])
       .map(r => [r.job_id, {id: r.id, intent: JSON.parse(r.intent_json), result: JSON.parse(r.result_json)}]));
-    // Interrupted approvals first: they must be finished or forgotten.
-    for (const id of new Set([...interrupted.keys(), ...queued, ...toApprove])) {
+    // Interrupted approvals first: they must be finished or forgotten. Then the newest posting, so its
+    // application goes in early.
+    const waiting = store.jobs([...new Set([...queued, ...toApprove])]).sort((a, b) => postedOf(b) - postedOf(a)).map(j => j.id);
+    for (const id of new Set([...interrupted.keys(), ...waiting])) {
       if (!fits(id)) continue;
       if (cards.length >= max) { more = true; break; }
       const progress = interrupted.get(id), c = await card(id, toApprove, again), j = progress && !c ? store.job(id) : null;
       if (c || j) cards.push({...c || {jobId: id, company: j!.company, title: j!.title, url: j!.url,
         resume: null, letter: null, packet: null, again: again(id), answers: {reused: 0, fresh: []}}, progress});
     }
-    // Ready to go first: no new answer to give and nothing failing, so most cards are one press.
-    const weight = (c: any) => (c.answers.fresh.some((a: any) => a.required && a.status === 'ask') ? 2 : 0) + (c.resume?.fails.length || c.letter?.fails.length ? 1 : 0);
-    return {cards: cards.sort((a, b) => weight(a) - weight(b)), more};
+    return {cards, more};
   });
 
   const HASH = {type: 'string', pattern: '^[0-9a-f]{64}$'};

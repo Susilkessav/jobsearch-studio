@@ -1,5 +1,5 @@
-// The job deck (docs/archive/JOB-DECK.md phases 1–2): the fit check's skips are never dealt and a sponsoring employer
-// comes first; Later sends a job to the back and Skip takes it out, both undone by Undo; Apply prepares it like Prepare
+// The job deck (docs/archive/JOB-DECK.md phases 1–2): the fit check's skips are never dealt and the newest posting
+// comes first, whoever sponsors; Later sends a job to the back and Skip takes it out, both undone by Undo; Apply prepares it like Prepare
 // does, takes it out of the deck, and its progress card moves from Being prepared to Resume to approve to Submitted, the same stages as Pipeline.
 import test, {after} from 'node:test';
 import {mkdirSync, rmSync, writeFileSync} from 'node:fs';
@@ -28,7 +28,11 @@ test('The deck: ranking, Later, Skip, Undo, and Apply moving through the lanes',
   const act = async (id: string, action: string) => (await app.inject({method: 'POST', url: `/api/v1/deck/${id}`, payload: {action}})).json();
   const lane = async () => (await app.inject({url: '/api/v1/deck/progress'})).json();
   try {
-    assert.deepEqual(await deck(), ['Visa Co', 'Acme'], 'the sponsor first; the postdoc is checked as it is dealt and passed over');
+    // Found an hour apart, with no posting date: the order is when each was posted, not who sponsors.
+    db.prepare('UPDATE jobs SET first_seen_at=? WHERE id=?').run(Date.now() - 3600000, visa);
+    assert.deepEqual(await deck(), ['Acme', 'Visa Co'], 'the newest first, though the older one sponsors; the postdoc is checked as it is dealt and passed over');
+    db.prepare('UPDATE jobs SET first_seen_at=? WHERE id=?').run(Date.now() + 1000, visa);
+    assert.deepEqual(await deck(), ['Visa Co', 'Acme']);
     assert.equal(startedJobs(store).has(acme), false, 'viewing a card only checks fit');
     // Posted over 30 days ago (an evergreen listing the employer never took down): not dealt.
     db.prepare("UPDATE jobs SET first_seen_at=? WHERE id=?").run(Date.now() - 31 * 86400000, acme);

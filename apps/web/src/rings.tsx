@@ -21,12 +21,13 @@ function useTick(full: boolean) {
 }
 // The logo's drawing, moved onto the middle of the rings and made their size.
 const ON_RINGS = 'translate(120 120) scale(.6647) translate(-324 -225)';
-export function Rings({goals}: {goals: Goal[]}) {
+export function Rings({goals: all}: {goals: Goal[]}) {
+  const goals = all.filter(g => g.goal > 0); // a goal of 0 is no goal
   // Pointing at a ring lights up its line, and the other way round.
   const [over, setOver] = useState<Goal['key'] | null>(null);
   const point = (key: Goal['key']) => ({onMouseEnter: () => setOver(key), onMouseLeave: () => setOver(null)});
   const g = goals.find(g => g.key === over), [big, small] = g ? [`${g.done} of ${g.goal}`, g.label] : [`${together(goals)}%`, 'done today'];
-  const tick = useTick(goals.length === 3 && goals.every(g => g.done >= g.goal));
+  const tick = useTick(all.length === 3 && goals.every(g => g.done >= g.goal));
   return <div className={`rings${over ? ' pointing' : ''}`}>
     <svg viewBox="0 0 240 240" role="img" aria-label={`Today: ${goals.map(g => `${g.label} ${g.done} of ${g.goal}`).join(', ')}`}>
       {/* The middle: all the goals together, since the headline already counts applications; or the ring you point at; or the tick, for a moment when all are full. */}

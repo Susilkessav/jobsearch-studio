@@ -44,9 +44,9 @@ export function JobControls({inbox, f, set, search, setSearch, way}: {inbox: boo
           <option value="">Every source</option>{Object.entries(ORIGINS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         <button type="button" className="secondary density" aria-pressed={f.dense} title="One line per job" onClick={() => set('dense', !f.dense)}>{f.dense ? 'Comfortable rows' : 'Compact rows'}</button>
       </div></details>
-    <select aria-label="Sort jobs" title={ORDER[f.sort || (inbox ? 'recommended' : 'found')]} value={f.sort} onChange={e => set('sort', e.target.value)}>
-      <option value="">{inbox ? 'Most recommended' : 'Recently found'}</option>{!inbox && <option value="recommended">Most recommended</option>}
-      <option value="recent">Newest posted</option>{inbox && <option value="found">Recently found</option>}<option value="company">Company A–Z</option></select>
+    <select aria-label="Sort jobs" title={ORDER[f.sort || (inbox ? 'recent' : 'found')]} value={f.sort} onChange={e => set('sort', e.target.value)}>
+      <option value="">{inbox ? 'Newest posted' : 'Recently found'}</option><option value="recommended">Most recommended</option>
+      {inbox ? <option value="found">Recently found</option> : <option value="recent">Newest posted</option>}<option value="company">Company A–Z</option></select>
   </div></div>;
 }
 

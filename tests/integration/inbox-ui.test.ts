@@ -18,7 +18,7 @@ test('Inbox ignores old sort and pagination responses after the view changes',as
    if(u.pathname==='/api/v1/jobs'){
     if(u.searchParams.has('cursor')){more=route;moreReady();return;}
     const sort=u.searchParams.get('sort');
-    if(sort==='recent'){old=route;oldReady();return;}
+    if(sort==='recommended'){old=route;oldReady();return;}
     return respond(route,sort==='company'?'Current company result':'Initial result',sort==='company'?'page2':null);
    }
    if(u.pathname==='/api/v1/jobs/workspace-test/application')return route.fulfill({json:{rows:[{id:'first',label:'First Name',value:'Pat',status:'fill',type:'text',required:true}],counts:{required:1,requiredReady:1,fields:1,filled:1,open:0},ready:true}});
@@ -124,7 +124,7 @@ test('Inbox ignores old sort and pagination responses after the view changes',as
   await page.getByLabel('Search jobs').click();
   assert.equal(await page.getByRole('group',{name:'Filters'}).isVisible(),false);
   assert.equal(await page.getByRole('link',{name:/Submitted/}).count(),0);
-  await Promise.all([page.waitForRequest(u=>new URL(u.url()).searchParams.get('sort')==='recent'),page.getByLabel('Sort jobs').selectOption('recent')]);
+  await Promise.all([page.waitForRequest(u=>new URL(u.url()).searchParams.get('sort')==='recommended'),page.getByLabel('Sort jobs').selectOption('recommended')]);
   await capturedOld;assert.ok(old);
   await page.getByLabel('Sort jobs').selectOption('company');
   await page.getByRole('button',{name:'Current company result',exact:true}).waitFor();

@@ -10,7 +10,7 @@ import {matches} from './find-rules.ts';
 import {workspaceShortcut} from './shortcuts.ts';
 import {readReviewSession, saveReviewSession, withoutVersion, type ReviewView} from './resume-session.ts';
 
-type Item = {summary?: boolean; jobId: string; company: string; title: string; url: string | null; userRevision: number; userState?: string; verdict: string | null; fit: number;
+type Item = {summary?: boolean; jobId: string; company: string; title: string; url: string | null; userRevision: number; userState?: string; verdict: string | null; fit: number; posted: number;
   autoApply: boolean; texSha256: string; ok: boolean; fails: string[]; warnings: string[]; pages: number | null;
   reviewVersion?: string; earlyCareer?: {status: string; evidence: string};
   mode: string | null; coverage: any; prev: {mode: string | null; coverage: any; at: number} | null; writing: boolean; redraftError: string | null};
@@ -92,7 +92,7 @@ export function ResumeQueue({query = ''}: {query?: string}) {
           });
           if (all) return fresh;
           for (const row of fresh) byId.set(row.jobId, row);
-          return [...byId.values()].sort((a,b) => Number(b.autoApply) - Number(a.autoApply) || Number(b.ok) - Number(a.ok) || b.fit - a.fit);
+          return [...byId.values()].sort((a,b) => b.posted - a.posted || b.fit - a.fit);
         });
       } catch (e) { if (alive) setError((e as Error).message); }
       finally { loading = false; if (alive && (full || changed.size)) schedule(); }

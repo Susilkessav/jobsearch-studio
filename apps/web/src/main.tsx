@@ -97,7 +97,7 @@ const viewLabels: Record<string, string> = {today:'Today',deck:'To decide',inbox
 // What each Jobs view is for, in one line under its tabs (the section was hard to understand).
 const VIEW_SAY: Record<string, string> = {
   deck: 'Five jobs the fit check picked for you. Apply prepares one; nothing is sent until you approve it.',
-  inbox: "Jobs that fit you and aren't started yet, best first.",
+  inbox: "Jobs that fit you and aren't started yet, newest first.",
   all: 'Every job Studio has found, including ones you skipped or applied to.',
   targets: 'Employers whose job boards Studio checks, and visa sponsors you could follow.',
   posts: "People's posts saying they're hiring, collected each day."};

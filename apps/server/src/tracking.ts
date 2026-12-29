@@ -15,7 +15,8 @@ import {existsSync, readFileSync, readdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import type {FastifyInstance} from 'fastify';
 import {id} from './db.ts';
-import {type Store} from './store.ts';
+import {postedOf, type Store} from './store.ts';
+import {deckSettings} from './deck.ts';
 import {sameForm, samePosting} from './posting-match.ts';
 import {careerOf} from './classify.ts';
 import {CHECKS, ROOT} from './studio.ts';
@@ -320,7 +321,9 @@ export function tracking(app: FastifyInstance, store: Store, now = () => Date.no
     const taken = new Set<string>(), once = (section: string, ids: string[], more: (id: string) => object = () => ({})) => ids
       .filter(id => !taken.has(id) && !hidden.has(`${section}:${id}`) && (taken.add(id), true))
       .map(id => { const j = jobs.get(id)!; return {job_id: id, title: j.title, company: j.company, url: j.url, ...more(id)}; });
-    const at = (t: string) => rows.filter(r => r.tab === t).map(r => r.id);
+    // The newest posting first in every list, so its application goes in early.
+    const newest = (ids: string[]) => ids.sort((a, b) => postedOf(jobs.get(b)!) - postedOf(jobs.get(a)!));
+    const at = (t: string) => newest(rows.filter(r => r.tab === t && jobs.has(r.id)).map(r => r.id));
     // What Auto-apply says about each: a Submit nobody confirmed first (never snoozed), then the newest stop.
     const checking = new Map((db.prepare("SELECT * FROM auto_dispatches WHERE state IN ('pending','unknown') ORDER BY armed_at DESC").all() as Dispatch[]).map(d => [d.job_id, d]));
     const stops = new Map((db.prepare(`SELECT a.job_id, a.state, a.reason, a.due_at, p.id IS NOT NULL AS packet_review FROM auto_apply a LEFT JOIN auto_packet_reviews p ON p.job_id=a.job_id
@@ -329,13 +332,13 @@ export function tracking(app: FastifyInstance, store: Store, now = () => Date.no
       return {job_id: id, title: j.title, company: j.company, id: d.id, ...dispatchStatus(d), url: d.url}; });
     // To start: jobs to decide the fit check says to apply to, and started ones whose resume isn't written.
     const latest = new Map((db.prepare("SELECT job_id, json_extract(details_json,'$.verdict') v FROM job_events WHERE kind='triage' ORDER BY created_at, rowid").all() as {job_id: string; v: string | null}[]).map(r => [r.job_id, r.v]));
-    const toStart = [...at('preparing'), ...toDecide(store, all).filter(j => !takenDown(j) && !heldForFit(careerOf(j).status, null, false)).map(j => j.id)].filter(id => /^APPLY/.test(latest.get(id) || ''));
+    const toStart = newest([...at('preparing'), ...toDecide(store, all).filter(j => !takenDown(j) && !heldForFit(careerOf(j).status, null, false)).map(j => j.id)].filter(id => /^APPLY/.test(latest.get(id) || '')));
     const started = (db.prepare(`SELECT job_id, max(created_at) AS last_fill FROM job_events WHERE kind='autofill' AND created_at>=? GROUP BY job_id HAVING max(created_at)<? ORDER BY last_fill DESC`)
       .all(now() - 14 * DAY, now() - DAY) as {job_id: string; last_fill: number}[]).filter(r => working(r.job_id));
     const lastFill = new Map(started.map(r => [r.job_id, r.last_fill]));
     const running = new Set((db.prepare("SELECT job_id FROM auto_apply WHERE state IN ('scheduled','running')").all() as {job_id: string}[]).map(r => r.job_id));
     const out: any = {
-      auto: [...unsure, ...once('auto', [...stops.keys()].filter(id => tab.get(id) === 'needs' || stops.get(id)!.state === 'waiting_outreach' && working(id)), id => stops.get(id)!)],
+      auto: [...unsure, ...once('auto', newest([...stops.keys()].filter(id => tab.get(id) === 'needs' || stops.get(id)!.state === 'waiting_outreach' && working(id))), id => stops.get(id)!)],
       // Applications you started (a Fill in the last 14 days, more than a day ago) and didn't finish.
       unfinished: once('unfinished', [...lastFill.keys()].filter(id => !running.has(id)), id => ({last_fill: lastFill.get(id)})),
       followups: db.prepare(`SELECT f.*, ${named}, c.name AS contact_name, coalesce(g.company, c.company_key) AS contact_company
@@ -372,10 +375,11 @@ export function tracking(app: FastifyInstance, store: Store, now = () => Date.no
     out.trustSuggest = (trust?.sites || []).filter((s: any) => s.suggest).map((s: any) => ({site: s.site, clean: s.clean.length}));
     return out;
   });
-  // ---- Today's plan: a short list from the sections above. Follow-ups due; up to 5 jobs to move forward (best fit
-  // first, new ones marked, closed postings and companies at their limit left out); up to 3 companies to reach out
+  // ---- Today's plan: a short list from the sections above. Follow-ups due; up to 5 jobs to move forward (newest
+  // posting first, new ones marked, closed postings and companies at their limit left out); up to 3 companies to reach out
   // to (referral jobs with no message sent there yet, within 3 new people a company a week). Postings that are no
   // longer listed are excluded; the background worker reconciles the queue.
+  // How many it lists; the goals the rings fill to are yours (deckSettings).
   const APPLY_A_DAY = 5, OUTREACH_A_DAY = 3;
   function dailyPlan(t: any, jobs: Map<string, ReturnType<Store['jobs']>[number]>) {
     const t0 = now();
@@ -390,9 +394,9 @@ export function tracking(app: FastifyInstance, store: Store, now = () => Date.no
       .filter((r: any) => jobs.has(r.job_id) && !over(r.job_id))
       .map((r: any) => ({jobId: r.job_id, company: r.company, title: r.title, next: typeof r.next === 'string' ? r.next : r.next.say, fit: fit(r.job_id), isNew: (jobs.get(r.job_id)?.firstSeenAt || 0) >= t0 - 3 * DAY,
         startup: startups.has(companyKey(r.company || ''))}))
-      // A startup you're targeting (Startup targets: HN, hiring posts, YC) counts 15 fit points more: small teams hire now
+      // Between two posted at once, the better fit. A startup you're targeting (HN, hiring posts, YC) counts 15 points more: small teams hire now
       // and a founder reads the email. ponytail: flat bonus, a fit-model input if it ever needs tuning.
-      .sort((a: any, b: any) => (b.fit + (b.startup ? 15 : 0)) - (a.fit + (a.startup ? 15 : 0)) || Number(b.isNew) - Number(a.isNew));
+      .sort((a: any, b: any) => postedOf(jobs.get(b.jobId)!) - postedOf(jobs.get(a.jobId)!) || (b.fit + (b.startup ? 15 : 0)) - (a.fit + (a.startup ? 15 : 0)));
     const seen = new Set<string>(), apply = cand.filter((c: any) => !seen.has(c.jobId) && (seen.add(c.jobId), true)).slice(0, APPLY_A_DAY);
     // Reach out: referral jobs waiting for you, at companies with nobody written to this week beyond the suggestion.
     const sentThisWeek = (k: string) => (db.prepare("SELECT count(DISTINCT m.contact_id) n FROM messages m JOIN contacts c ON c.id=m.contact_id WHERE m.direction='out' AND m.state='sent' AND m.sent_at>=? AND c.company_key=?").get(t0 - 7 * DAY, k) as any).n as number;
@@ -401,12 +405,12 @@ export function tracking(app: FastifyInstance, store: Store, now = () => Date.no
       .filter((r: any) => r.sent < 3 && !companies.has(companyKey(r.company || '')) && (companies.add(companyKey(r.company || '')), true))
       .sort((a: any, b: any) => b.fit - a.fit).slice(0, OUTREACH_A_DAY)
       .map((r: any) => ({...r, next: r.sent ? `Message ${3 - r.sent} more ${3 - r.sent === 1 ? 'person' : 'people'} at ${r.company}` : `Message 2–3 people at ${r.company}`}));
-    const total = cand.length, heldByLimit = [...step.flatMap(([k]) => t[k] || [])].filter((r: any) => jobs.has(r.job_id) && over(r.job_id)).length;
+    const goals = deckSettings(store), total = cand.length, heldByLimit = [...step.flatMap(([k]) => t[k] || [])].filter((r: any) => jobs.has(r.job_id) && over(r.job_id)).length;
     // Done since midnight, so the day has an end: applications recorded as submitted and messages you sent.
     const midnight = new Date(t0); midnight.setHours(0, 0, 0, 0); const m0 = midnight.getTime();
     const done = {submitted: (db.prepare("SELECT count(DISTINCT job_id) n FROM job_events WHERE kind='submitted' AND created_at>=?").get(m0) as any).n as number,
       sent: (db.prepare("SELECT count(*) n FROM messages WHERE direction='out' AND state='sent' AND sent_at>=?").get(m0) as any).n as number};
-    return {apply, reach, sourced: sourcedOutreach(store, OUTREACH_A_DAY), followups: t.followups.length, moreToApply: Math.max(0, total - apply.length), heldByLimit, applyADay: APPLY_A_DAY, outreachADay: OUTREACH_A_DAY, done};
+    return {apply, reach, sourced: sourcedOutreach(store, OUTREACH_A_DAY), followups: t.followups.length, moreToApply: Math.max(0, total - apply.length), heldByLimit, applyADay: goals.apply, outreachADay: goals.reach, done};
   }
   // Snooze (days) or dismiss (no days) one Today item: "<section>:<jobId>".
   app.post('/api/v1/today/hide', body({key: {type: 'string', pattern: '^[a-zA-Z]+:[\\w-]{1,64}$', maxLength: 100}, days: {type: 'integer', minimum: 1, maximum: 60}}, ['key']), async req => {

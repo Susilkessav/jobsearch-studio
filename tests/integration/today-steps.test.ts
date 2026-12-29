@@ -7,6 +7,7 @@ import {together} from '../../apps/web/src/rings.tsx';
 import {meaning, wrote} from '../../apps/web/src/report-top.tsx';
 import {progress} from '../../apps/web/src/stage.tsx';
 import {nextFive} from '../../apps/web/src/today.tsx';
+import {known} from '../../apps/web/src/know.tsx';
 import {goTo, NOW, openMadeUp} from '../../ops/made-up.ts';
 
 test('the five next steps take one of each kind before a second of any', () => {
@@ -82,6 +83,7 @@ test('Today opens on how the day is going, and the line of weeks answers to the 
   assert.deepEqual(progress({done: 3, goal: 5}), ['3 of 5 applications sent today', 'Send 2 more to reach your goal for today.']);
   assert.deepEqual(progress({done: 6, goal: 5}), ['6 applications sent today', 'Well done. You reached your goal for today.']);
   assert.deepEqual(progress(), ['Find a job and apply', 'Studio helps you with each step.']);
+  assert.deepEqual(progress({done: 0, goal: 0}), progress(), 'no goal, nothing to be behind on'); assert.equal(progress({done: 2, goal: 0})[0], '2 applications sent today');
   const studio = await openMadeUp({scale: .05});
   try {
     const page = await studio.page(); await goTo(page, studio.base, 'today');
@@ -116,7 +118,7 @@ test('the week line and its number refresh together, and what is coming up is on
     const {db, jobs} = studio, job = jobs.ready[0];
     db.prepare("INSERT INTO followups (id,job_id,kind,note,due_at,state,created_at) VALUES ('later',?,'message','Follow up',?,'pending',?)").run(job, NOW + 3 * 86400000, NOW);
     const page = await studio.page(); await page.clock.install(); await goTo(page, studio.base, 'today');
-    await page.getByText(/^\d+ follow-ups? coming up$/).waitFor(); await page.getByText(/^Interviews to expect from this week: about /).waitFor();
+    await page.locator('.counts-row a').filter({hasText: 'Follow-ups due'}).getByText(/^\d+ later$/).waitFor(); await page.getByText(/^Interviews to expect from this week: about /).waitFor();
     const number = page.locator('.momentum>strong'), last = async () => Number((await page.locator('.momentum-line svg').getAttribute('aria-label'))!.split(', ').pop());
     await page.locator('.momentum-line').waitFor(); const before = Number(await number.innerText()); assert.equal(await last(), before);
     db.prepare("INSERT INTO job_events VALUES ('week',?,'week','submitted','{}',?)").run(job, NOW - 60000);
@@ -345,5 +347,45 @@ test('Start leads through the work one item at a time, and nothing is lost on th
     await page.locator('.job-pane').getByText('← Back', {exact: true}).click(); await page.waitForURL('**/#today/followups');
     assert.deepEqual(studio.errors, []);
     await page.close();
+  } finally { await studio.close(); }
+});
+
+test('What to know says only what your own records show, and nothing on an empty Studio', () => {
+  const f = (o: object = {}) => ({all: {n: 500, replied: 1, rejected: 37, interview: 0}, cohorts: {14: {n: 240, replied: 0, pending: 257}},
+    outreachByChannel: [{channel: 'email', contacted: 3, replied: 0}, {channel: 'linkedin', contacted: 253, replied: 12}], ...o});
+  const keys = (x: Parameters<typeof known>[0]) => known(x).map(k => k.key), stages = (o: Record<string, number>) => ({stages: o});
+  assert.deepEqual(known({}), []);
+  assert.deepEqual(keys({insights: f({all: {n: 0, replied: 0, rejected: 0, interview: 0}, cohorts: {14: {n: 0, replied: 0, pending: 0}}, outreachByChannel: []}), counts: stages({resume: 1}), week: {replies: 0, interviews: 0}}), []);
+  const all = known({insights: f(), counts: stages({resume: 132, needs: 58}), week: {replies: 1, interviews: 0}});
+  assert.deepEqual(all.map(k => k.title), ['1 reply this week', 'People answer about 5 in 100 messages', '132 resumes wait for your approval', '257 applications can still hear back']);
+  assert.equal(all[1].say, '12 of 256 so far. Employers replied to 1 of 500 applications, plus 37 rejections. No interviews yet.');
+  assert.deepEqual(all.map(k => k.href), ['#insights', '#people', '#applications/resume', '#insights']);
+  assert.deepEqual(keys({insights: f({outreachByChannel: [{contacted: 49, replied: 9}]})}), ['time'], 'too few messages');
+  assert.deepEqual(keys({insights: f({outreachByChannel: [{contacted: 90, replied: 0}]})}), ['time'], 'no answer recorded is not proof of anything');
+  assert.deepEqual(keys({insights: f({all: {n: 19, replied: 0, rejected: 0, interview: 0}})}), [], 'too few applications');
+  const setup = {name: 'Chrome', href: '#setup/chrome'};
+  assert.equal(known({insights: f({all: {n: 0}}), setup, counts: stages({resume: 9})})[0].href, '#setup/chrome', 'someone new: the next setup step');
+  assert.equal(known({insights: f(), setup, counts: stages({resume: 9})}).find(k => k.key === 'way')!.href, '#applications/resume');
+});
+
+test('Today shows What to know with the numbers its buttons open, and a goal of 0 has no ring', {timeout: 60000}, async () => {
+  const studio = await openMadeUp({scale: .3});
+  try {
+    const page = await studio.page(); await goTo(page, studio.base, 'today');
+    const get = (path: string) => page.evaluate(async p => (await fetch(`/api/v1${p}`)).json(), path);
+    const rows = page.locator('.sect').filter({has: page.getByRole('heading', {name: 'What to know'})}).locator('.row'); await rows.first().waitFor();
+    const facts = {insights: await get('/insights'), counts: await get('/counts'), week: (await get('/review')).week};
+    const want = known(facts); assert.ok(want.length, 'the made-up Studio has something to say');
+    assert.deepEqual(await rows.locator('strong').allInnerTexts(), want.map(k => k.title));
+    const way = want.find(k => k.key === 'way')!, n = parseInt(way.title);
+    await rows.filter({hasText: way.title}).getByRole('link').click(); await page.waitForURL(`**/${way.href}`);
+    await page.getByRole('tab', {selected: true, name: new RegExp(` ${n}$`)}).waitFor();
+    const bare = page.locator('.sect').filter({has: page.getByRole('heading', {name: 'What to know'})}); await goTo(page, studio.base, 'today'); await rows.first().waitFor();
+    assert.equal(await bare.evaluate(e => { const c = e.cloneNode(true) as HTMLElement; c.querySelectorAll('.row').forEach(r => r.remove()); document.body.append(c); const d = getComputedStyle(c).display; c.remove(); return d; }), 'none', 'no heading without rows');
+    const put = (b: object) => page.evaluate(async b => (await fetch('/api/v1/deck/settings', {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify(b)})).status, b);
+    assert.equal(await put({reach: 0, apply: 7}), 200); await goTo(page, studio.base, 'today');
+    await page.getByRole('img', {name: /^Today: Applications \d+ of 7, Jobs picked 0 of 10$/}).waitFor();
+    assert.ok((await page.locator('.stage').boundingBox())!.height < 320, 'the top stays short, so Next steps shows');
+    assert.deepEqual(studio.errors, []);
   } finally { await studio.close(); }
 });

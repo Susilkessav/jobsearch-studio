@@ -375,6 +375,8 @@ export const inIndia=(j:{location?:string})=>INDIA.test(j.location||'');
 const countryIn=(c:string,j:{location?:string;description?:string})=>/^(us|usa|united states)$/i.test(c)?inUs(j):/^india$/i.test(c)?inIndia(j)
   :new RegExp(`\\b${c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}\\b`,'i').test(j.location||'');
 export const inYourPlaces=(j:{location?:string;description?:string})=>me().countries.some(c=>countryIn(c,j));
+// When a job was posted, or found when the posting gives no date: every "newest first" list sorts by it.
+export const postedOf = (j: {publishedAt?: number | null; firstSeenAt: number}) => j.publishedAt ?? j.firstSeenAt;
 // What the screens show: your countries, and any job you imported yourself, whatever its place says.
 // Studio acting on its own (lane C, the Auto-apply queue, reading forms ahead) keeps to inYourPlaces.
 export const placeShown=(j:{location?:string;description?:string;yoursAt?:number|null})=>!!j.yoursAt||inYourPlaces(j);

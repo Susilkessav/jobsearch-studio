@@ -94,8 +94,9 @@ test('the inbox sorts by recommendation, posting date or company, and pages the 
   f.store.event(byTitle['Data Engineer I'],'triage',{verdict:'APPLY',priority:'HIGH (90/100)'});f.store.event(byTitle['Data Engineer II'],'triage',{verdict:'SKIP',priority:'LOW (10/100)'});
   const list=async(q:string)=>(await app.inject({method:'GET',url:`/api/v1/jobs?view=relevant&fit=all&${q}`,headers})).json();
   // The fit check's skip is out of To decide by default; fit=all lists it last, as here.
-  assert.deepEqual((await app.inject({method:'GET',url:'/api/v1/jobs?view=relevant',headers})).json().jobs.map((j:any)=>j.title),['Data Engineer I','Analytics Engineer']);
-  const rec=await list('');assert.equal(rec.sort,'recommended');assert.deepEqual(rec.jobs.map((j:any)=>j.title),['Data Engineer I','Analytics Engineer','Data Engineer II']);assert.equal(rec.jobs[0].fitVerdict,'APPLY');
+  assert.deepEqual((await app.inject({method:'GET',url:'/api/v1/jobs?view=relevant',headers})).json().jobs.map((j:any)=>j.title),['Analytics Engineer','Data Engineer I']);
+  assert.equal((await list('')).sort,'recent','To decide opens on the newest posting');
+  const rec=await list('sort=recommended');assert.deepEqual(rec.jobs.map((j:any)=>j.title),['Data Engineer I','Analytics Engineer','Data Engineer II']);assert.equal(rec.jobs[0].fitVerdict,'APPLY');
   assert.deepEqual((await list('sort=recent')).jobs.map((j:any)=>j.title),['Data Engineer II','Analytics Engineer','Data Engineer I']);
   const first=await list('sort=recent&limit=2');assert.equal(first.total,3);const rest=await list(`sort=recent&limit=2&cursor=${first.nextCursor}`);assert.deepEqual(rest.jobs.map((j:any)=>j.title),['Data Engineer I']);assert.equal(rest.nextCursor,null);
   assert.equal((await list('sort=company')).jobs.length,3);assert.equal((await app.inject({method:'GET',url:'/api/v1/jobs?cursor=bad',headers})).statusCode,400);

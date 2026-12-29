@@ -4,7 +4,7 @@ import {runControls} from '../../../packages/contracts/src/application-actions.t
 // so nothing is submitted without your approval. Skip dismisses the job; Later sends it to the back of the deck.
 // The fit check's skip verdicts are never dealt.
 import type {FastifyInstance} from 'fastify';
-import {Store, relevantJob, inWhere, placeShown} from './store.ts';
+import {Store, relevantJob, inWhere, placeShown, postedOf} from './store.ts';
 import {alreadyApplied, inboxSections} from './stage.ts';
 import {prepareJobs, statusOf} from './prepare.ts';
 import {sponsorFor} from './sponsors.ts';
@@ -17,10 +17,11 @@ import {applicationStates} from './application-state.ts';
 import {startedJobs} from './pipeline.ts';
 import {listingOf, weekStart} from './counts.ts';
 import {companyKey} from './briefs.ts';
+import {beta} from './beta.ts';
 
 // STALE: the deck dealt postings up to 1,578 days old (an evergreen board listing still "open");
 // 87 of 170 deck jobs were over 60 days. Older than 30 days by the posting date (else when Studio found it) is out.
-const DAY = 86400000, FRESH = 4 * DAY, STALE = 30 * DAY, LATER = 'deck_later';
+const DAY = 86400000, STALE = 30 * DAY, LATER = 'deck_later';
 const fail = (msg: string, code = 400): never => { throw Object.assign(new Error(msg), {statusCode: code}); };
 const day = (t = Date.now()) => `deck-${new Date(t).toLocaleDateString('en-CA')}`;
 const fitOf = (f: any) => Number(/\((\d+)\/100\)/.exec(f?.priority || '')?.[1] || 0);
@@ -30,9 +31,9 @@ const verdicts = (store: Store) => new Map((store.db.prepare("SELECT job_id, det
 // A salary range as the posting writes it ("$120,000 - $150,000", "$120K–$150K"), if it writes one.
 const SALARY = /\$\s?\d{2,3}(?:,\d{3}|[kK])(?:\s?(?:-|–|to)\s?\$?\s?\d{2,3}(?:,\d{3}|[kK]))?/;
 
-// The deck's order: the fit check's apply verdicts, then jobs not checked yet; within each, borderline levels ("Engineer
-// II") after the rest, then posted in the last 4 days,
-// then employers that sponsor (the posting says so, or visa filings), then fit score, then newest. Later goes last.
+// The deck's order: the newest employer posting first, so an application goes in early. Sponsors and
+// the fit score are shown on the card, and only decide between two posted at the same
+// moment. A posting with no date counts from when Studio found it. Later goes last.
 // Out: postings over 30 days old, anything you chose before (a prepare batch), a resume already approved, anything applied to, dismissed or not
 // in the Inbox's To apply, and the fit check's skips.
 export function deckOrder(store: Store, where = 'us', now = Date.now(), within = STALE, openings = sameOpenings(store), started = startedJobs(store), best = false) {
@@ -45,10 +46,8 @@ export function deckOrder(store: Store, where = 'us', now = Date.now(), within =
   const jobs = store.jobs().filter(j => relevantJob(j) && inWhere(j, where)
     && !sections.has(j.id) && !started.has(j.id) && !chosen.has(j.id)
     && fit.get(j.id)?.verdict !== 'SKIP' && !done(j)
-    && now - (j.publishedAt ?? j.firstSeenAt) <= Math.min(within, STALE));
-  const key = (j: typeof jobs[number]) => { const f = fit.get(j.id), posted = j.publishedAt ?? j.firstSeenAt;
-    return [later[j.id] ?? 0, f ? 0 : 1, j.seniority === 'borderline' ? 1 : 0, now - posted <= FRESH ? 0 : 1, j.sponsorship === 'explicit_yes' || f?.sponsorHistory?.points > 0 ? 0 : 1, -fitOf(f), -posted]; };
-  const keys = new Map(jobs.map(j => [j.id, key(j)]));
+    && now - postedOf(j) <= Math.min(within, STALE));
+  const keys = new Map(jobs.map(j => [j.id, [later[j.id] ?? 0, -postedOf(j), -fitOf(fit.get(j.id))]]));
   return jobs.sort((a, b) => { const x = keys.get(a.id)!, y = keys.get(b.id)!; for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] - y[i]; return a.id.localeCompare(b.id); });
 }
 
@@ -63,11 +62,10 @@ const taken = (store: Store) => new Set((store.db.prepare(`SELECT job_id FROM jo
 const approvedResume = (store: Store, jobId: string) => !!store.db.prepare('SELECT 1 FROM artifacts WHERE job_id=? AND approved_at IS NOT NULL').get(jobId);
 export function bestOrder(store: Store, where = 'us', now = Date.now(), within = STALE, openings = sameOpenings(store)) {
   const fit = verdicts(store), later = laterOf(store), names = new Map(store.jobs().map(j => [j.id, j.company])), load = companyLoads(store, id => names.get(id), now), seen = new Set<string>();
-  const posted = (j: {publishedAt?: number | null; firstSeenAt: number}) => j.publishedAt ?? j.firstSeenAt;
   const sections = inboxSections(store);
   return deckOrder(store, where, now, Math.min(within, BEST.days * DAY), openings, taken(store), true)
     .filter(j => fitOf(fit.get(j.id)) >= BEST.fit && !unresolvedDispatch(store, j.id) && !alreadyApplied(store, j.id, sections))
-    .sort((a, b) => (later[a.id] ?? 0) - (later[b.id] ?? 0) || fitOf(fit.get(b.id)) - fitOf(fit.get(a.id)) || posted(b) - posted(a) || a.id.localeCompare(b.id))
+    .sort((a, b) => (later[a.id] ?? 0) - (later[b.id] ?? 0) || fitOf(fit.get(b.id)) - fitOf(fit.get(a.id)) || postedOf(b) - postedOf(a) || a.id.localeCompare(b.id))
     .filter(j => { const k = companyKey(j.company), cap = capFor(store, j.company);
       if (seen.has(k) || (cap > 0 && (load.get(k) || 0) >= cap)) return false; seen.add(k); return true; });
 }
@@ -113,10 +111,12 @@ export async function deal(store: Store, n = 5, where = 'us', data?: string, now
 const LANES = ['preparing', 'resume', 'needs', 'ready', 'held', 'submitted', 'interviewing', 'declined'] as const;
 // The deck's limit and goal (JOB-DECK.md phase 4; fixed at 8 and 10 before): the deck stops dealing once this
 // many picked jobs wait on you, and the daily goal shown beside "Picked today". Set in Settings → Auto-apply.
-export const DECK_DEFAULTS = {hold: 8, goal: 10};
-export function deckSettings(store: Store): {hold: number; goal: number} {
+// apply and reach: the other two goals Today's rings show. A goal of 0 is no goal, and has no ring. The early version
+// can't send or read messages, so it starts without that one.
+export const deckDefaults = () => ({hold: 8, goal: 10, apply: 5, reach: beta() ? 0 : 3});
+export function deckSettings(store: Store): ReturnType<typeof deckDefaults> {
   const r = store.db.prepare("SELECT value_json v FROM app_settings WHERE key='deck'").get() as {v: string} | undefined;
-  return {...DECK_DEFAULTS, ...(r ? JSON.parse(r.v) : {})};
+  return {...deckDefaults(), ...(r ? JSON.parse(r.v) : {})};
 }
 export async function progress(app: FastifyInstance, store: Store, now = Date.now()) {
   // Every Apply you press, in the Deck or the Inbox (deck_pick), not only the Deck's own batches: 24 picked in
@@ -188,7 +188,8 @@ export function deckRoutes(app: FastifyInstance, store: Store) {
   app.get('/api/v1/deck/progress', async () => progress(app, store));
   app.get('/api/v1/deck/settings', async () => deckSettings(store));
   app.put('/api/v1/deck/settings', {schema: {body: {type: 'object', additionalProperties: false, properties: {
-    hold: {type: 'integer', minimum: 1, maximum: 30}, goal: {type: 'integer', minimum: 1, maximum: 60}}}}}, async req => {
+    hold: {type: 'integer', minimum: 1, maximum: 30}, goal: {type: 'integer', minimum: 0, maximum: 60},
+    apply: {type: 'integer', minimum: 0, maximum: 60}, reach: {type: 'integer', minimum: 0, maximum: 60}}}}}, async req => {
     const next = {...deckSettings(store), ...(req.body as object)};
     store.db.prepare("INSERT INTO app_settings (key, value_json) VALUES ('deck', ?) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json").run(JSON.stringify(next));
     return next;

@@ -8,6 +8,8 @@ type Entry = {key?: string; lines: Line[]; dates: string; [k: string]: any};
 type Do = (name: string, fn: () => Promise<any>, done?: (d: any) => string) => () => Promise<void>;
 type Part = {d: any; act: Do; busy: string; next: (step: string) => () => Promise<void>};
 const NAMES: Record<string, string> = {ai: 'AI model', resume: 'Your résumé', facts: 'Check the facts', stronger: 'Stronger facts', profile: 'About you', sensitive: 'Sensitive answers', jobs: 'Jobs you want', look: 'Résumé look', chrome: 'Chrome', practice: 'Practice'};
+// The first step not done yet, for Today.
+export const nextStep = (d: {steps: string[]; done: string[]}) => { const s = d.steps.find(k => !d.done.includes(k)); return s ? {name: NAMES[s], href: `#setup/${s}`} : null; };
 const n = (x: number, one: string, many = `${one}s`) => `${x} ${x === 1 ? one : many}`;
 const base64 = (f: File) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = () => no(new Error('Your browser couldn’t read that file.')); r.readAsDataURL(f); });
 

@@ -195,6 +195,7 @@ export async function createApp(store:Store, readTsenta = tsentaListings()){
     if(q.career==='stretch')jobs=jobs.filter(j=>careerOf(j).status==='stretch');
     if(q.view==='review')jobs=jobs.filter(needsReview);
     if(q.tab==='verify')jobs=jobs.filter(toVerify);
+    // To decide opens on the newest posting (recent), so you apply early.
     // Sorts: recommended = evidence score (sponsorship, entry level, freshness) plus the fit-check verdict where one ran;
     // recent = employer's posting date (discovery time when unknown); found = discovery time; company = A-Z.
     const fit=new Map((store.db.prepare("SELECT job_id,details_json FROM job_events WHERE kind='triage' ORDER BY created_at").all() as {job_id:string;details_json:string}[]).map(r=>[r.job_id,JSON.parse(r.details_json)]));
@@ -203,7 +204,7 @@ export async function createApp(store:Store, readTsenta = tsentaListings()){
       const verdict=!f?0:f.verdict==='SKIP'?-200:Number(/\((\d+)\/100\)/.exec(f.priority||'')?.[1]||0)*(f.verdict==='APPLY'?1:0.8);
       return (needsVisa()&&j.sponsorship==='explicit_yes'?100:0)+((me().years??0)>3?(careerOf(j).status==='target'?35:0):j.seniority==='entry_level'?35:j.seniority==='borderline'?10:0)+Math.min(90,Math.max(0,90-Math.floor(age)))+verdict;
     };
-    const sort=['recommended','recent','found','company'].includes(q.sort)?q.sort:relevant?'recommended':'found';
+    const sort=['recommended','recent','found','company'].includes(q.sort)?q.sort:relevant?'recent':'found';
     const key=new Map(jobs.map(j=>[j.id,sort==='recommended'?score(j):sort==='recent'?j.publishedAt??j.firstSeenAt:j.firstSeenAt]));
     jobs.sort((a,b)=>(sort==='company'?a.company.localeCompare(b.company,undefined,{sensitivity:'base'}):key.get(b.id)!-key.get(a.id)!)||b.firstSeenAt-a.firstSeenAt||b.id.localeCompare(a.id));
     // Cursor is an offset into the sorted list: the list is local and small, and any sort pages the same way.

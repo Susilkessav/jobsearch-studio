@@ -13,7 +13,9 @@ import {LaneList} from './lanes.tsx';
 import {useLive} from './live.ts';
 import {AnswerSweep, Needs} from './needs.tsx';
 import {todayRows, type TodayRow} from './next-step.ts';
-import {OddsMeter} from './odds.tsx';
+import {OddsMeter, useWeek} from './odds.tsx';
+import {known, WhatToKnow} from './know.tsx';
+import {BETA} from './beta.ts';
 import {useAction} from './outreach.tsx';
 import {FollowupActions} from './outreach-actions.tsx';
 import {YourImports} from './own-imports.tsx';
@@ -47,7 +49,7 @@ export function nextFive<T>(kinds: {items: T[]}[], n = 5): {kind: number; item: 
 // The last Today shown, so returning to it shows it at once while it reloads.
 let last: any = null;
 export function Today({part = ''}: {part?: string}) {
-  const [d, setD] = useState<any>(last), counts = useCounts();
+  const [d, setD] = useState<any>(last), counts = useCounts(), week = useWeek();
   const load = async () => {
     const get = (path: string) => call(path).catch(() => null);
     const put = (more: any) => { last = {people: [], ...last, ...more}; if (last.t) setD(last); };
@@ -59,8 +61,8 @@ export function Today({part = ''}: {part?: string}) {
   };
   const {busy, msg, act} = useAction(load);
   // The Deck's count once: jobs are picked on another page, so it can't change while this one is open.
-  const [deck, setDeck] = useState<any>(null);
-  useEffect(() => { void load().catch(() => {}); void call('/deck/progress').then(setDeck).catch(() => {}); }, []);
+  const [deck, setDeck] = useState<any>(null), [setup, setSetup] = useState<any>(null);
+  useEffect(() => { void load().catch(() => {}); void call('/deck/progress').then(setDeck).catch(() => {}); if (BETA) void Promise.all([call('/setup'), import('./setup.tsx')]).then(([d, m]) => setSetup(m.nextStep(d))).catch(() => {}); }, []);
   useLive(load, undefined, 3000);
   if (!d) return <div className="empty"><span className="spinner"/>Loading today…</div>;
   const {t, mail, startups} = d, off = !!busy;
@@ -131,6 +133,7 @@ export function Today({part = ''}: {part?: string}) {
       {step.key === 'questions' ? <><p className="sect-say">{plural(step.items.length, 'application')} wait{step.items.length === 1 ? 's' : ''} only for answers. Any others below also need something else, so they count under that.</p><AnswerSweep/><Needs/>{!d.needs?.questions?.length && <OneItem key="questions" kind={step}/>}</>
         : step.key === 'resumes' ? <><FlipCards start/><p><a href="#applications/resume">See each PDF, or approve in bulk, in Pipeline</a></p></>
         : <OneItem key={step.key} kind={step}/>}
+      {step.key === 'followups' && t.upcoming > 0 && <p className="sect-say">{t.upcoming} later: each one shows here on its day. <a href="#people">See them in People</a></p>}
       {next && <p><a className="secondary next-kind" href={`#today/${next.key}`}>Next: {next.name} ({next.items.length}) →</a></p>}
       {step.items.length > 0 && <details className="fold step-list"><summary>All {step.items.length} as a list</summary>
         {step.items.map(x => <Row key={x.key} jobId={x.jobId} title={<a href={x.href}>{x.title}</a>} say={<>{x.tag} {x.say}</>}>{x.actions}</Row>)}</details>}
@@ -142,9 +145,10 @@ export function Today({part = ''}: {part?: string}) {
   // Settle each (phase 5): after checking the employer's records, one application or two.
   const settle = (r: any, answer: 'once' | 'twice', label: string) => button(label, `settle${answer}${r.job_id}`, () => Promise.all(twice.filter((x: any) => x.job_id === r.job_id)
     .map((x: any) => call(`/mail-receipts/${x.message_id}/settle`, 'POST', {answer}))), () => answer === 'once' ? 'Noted: one application.' : 'Noted: two applications went in.');
-  const goals: Goal[] = t.plan?.applyADay && done ? [{key: 'apply', label: 'Applications', done: done.submitted, goal: t.plan.applyADay, href: '#applications/ready'},
+  const goals: Goal[] = t.plan && done ? [{key: 'apply', label: 'Applications', done: done.submitted, goal: t.plan.applyADay, href: '#applications/ready'},
     {key: 'reach', label: 'Messages', done: done.sent, goal: t.plan.outreachADay, href: '#people'},
-    ...(deck?.goal ? [{key: 'pick' as const, label: 'Jobs picked', done: deck.appliedToday, goal: deck.goal, href: '#deck'}] : [])] : [];
+    ...(deck ? [{key: 'pick' as const, label: 'Jobs picked', done: deck.appliedToday, goal: deck.goal, href: '#deck'}] : [])] : [];
+  const facts = {insights: week?.insights, counts, week: d.review?.week, setup};
   const see = (href: string, label = 'See') => <a className="row-go" href={href}>{label}</a>;
   return <>
     {t.healthNotice && <p role="alert" className="banner error">{t.healthNotice} <a href="#settings">Settings → System</a></p>}
@@ -156,12 +160,13 @@ export function Today({part = ''}: {part?: string}) {
     <Stage goals={goals} waiting={yours.length > 0} href={yours[0] ? `#today/${yours[0].key}` : '#inbox'}>
       {state && <p className={`start-state ${state.tone}`}><b>{state.tone === 'stopped' ? 'Stopped' : state.tone === 'paused' ? 'Partly paused' : 'Running'}</b> {state.say}
         {state.next.href === '#rules' && <> <a href="#rules">{state.next.say} in Settings → Auto-apply</a></>}</p>}</Stage>
-    <Columns side={<><OddsMeter held={t.plan?.heldByLimit}/><CountsRow/></>}>
+    <Columns side={<><OddsMeter week={week} held={t.plan?.heldByLimit} said={known(facts).some(k => k.key === 'answers')}/><CountsRow/></>}>
       {/* Sent twice: a second confirmation email for a role already submitted. Studio stops a second Fill now, so
           this is for checking with the employer. It stays at the top until settled. */}
       {twice.length > 0 && <div role="alert" aria-label="Possibly sent twice"><Section title="Possibly sent twice" say="A second confirmation email came for each of these. Check the employer's records, then say which.">
         {[...new Map<string, any>(twice.map((r: any) => [r.job_id, r])).values()].map(r => <Row key={r.job_id} title={<a href={`#application/${r.job_id}/tracking`}>{r.jobs[0] ? jobName(r.jobs[0]) : r.subject}</a>}
           say={`${twice.filter((x: any) => x.job_id === r.job_id).length + 1} confirmations`}>{settle(r, 'once', 'One application')}{settle(r, 'twice', 'Two went in')}</Row>)}</Section></div>}
+      <WhatToKnow {...facts}/>
       {five.length > 0 && <Section title="Next steps">{five.map(({kind, item: x}) =>
         <Row key={yours[kind].key + x.key} jobId={x.jobId} mark={x.mark} tone={tone(yours[kind].stage)} title={<a href={x.href}>{x.title}</a>} say={x.say}>{see(x.href, yours[kind].verb)}</Row>)}</Section>}
       <Section title="Also today">
@@ -173,7 +178,6 @@ export function Today({part = ''}: {part?: string}) {
         {toStart > 0 && <Row title={`${toStart} of your ${counts?.toDecide ?? '…'} jobs to decide are ones the fit check likes`} say="Nothing is started until you pick one">{see('#inbox', 'Pick')}</Row>}
         {sourced.map((c: any) => <Row key={c.company} title={`Reach out: ${c.name} · ${c.company}`} say={c.reason}>
           {c.sourceUrl && <a href={c.sourceUrl} target="_blank" rel="noreferrer">Source post</a>}{see(c.href, 'Open outreach')}</Row>)}
-        {t.upcoming > 0 && <Row title={`${plural(t.upcoming, 'follow-up')} coming up`} say="Not due yet. Each one shows here on its day">{see('#people')}</Row>}
         {t.unsent.length > 0 && <Row title={`${plural(t.unsent.length, 'message draft')} not sent`}>{see('#people')}</Row>}
         {ofKind('quiet').items.length > 0 && <Row title={`${plural(ofKind('quiet').items.length, 'application')} with no answer in two weeks`} say="Follow up once with someone there, or let it go">{see('#today/quiet')}</Row>}
         {t.quietChecks > 0 && <Row title={`${plural(t.quietChecks, 'application')} to look over once a week`} say="Studio closes these on a reply, a rejection or a closed posting">

@@ -66,12 +66,14 @@ export function ResumeBatch({items, disabled, reconcile, waiting = 0}: {items: S
 // Ready: every bullet is in wording you approved and every check passes; tick and approve in one batch.
 // New wording: read the new bullets on each draft; approving them moves the draft to Ready.
 // Not in bulk: a failing check, fit below the rule, or a stretch role; open each one yourself.
-type Row = {jobId: string; company: string; title: string; fit: number; ok: boolean; autoApply: boolean; userRevision: number;
+type Row = {jobId: string; company: string; title: string; fit: number; posted: number; ok: boolean; autoApply: boolean; userRevision: number;
   userState?: string; texSha256: string; reviewVersion: string; earlyCareer?: {status: string}; newWordings: string[]; eligible: boolean};
 type Wording = {key: string; fact: string; now: string; approved: string; jobs: string[]};
 const companyKey = (c: string) => c.trim().toLowerCase();
+// The company with the newest posting first; within a company the best fit first, since the best two are ticked for you.
+const newest = (g: Row[]) => Math.max(...g.map(r => r.posted));
 const byCompany = (rows: Row[]) => [...rows.reduce((m, r) => m.set(companyKey(r.company), [...(m.get(companyKey(r.company)) || []), r]), new Map<string, Row[]>()).values()]
-  .map(g => g.sort((a, b) => b.fit - a.fit)).sort((a, b) => b[0].fit - a[0].fit);
+  .map(g => g.sort((a, b) => b.fit - a.fit)).sort((a, b) => newest(b) - newest(a));
 const why = (r: Row) => !r.ok ? 'a check fails' : r.earlyCareer?.status === 'stretch' ? 'stretch role' : `fit below ${BATCH_FIT}`;
 
 export function BulkReview({query, later, setLater}: {query: (s: string) => boolean; later: Set<string>; setLater: (jobIds: string[]) => void}) {

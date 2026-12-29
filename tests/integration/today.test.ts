@@ -39,7 +39,7 @@ test('Today: one item per job, unfinished applications, snooze and dismiss, clos
   } finally { await app.close(); db.close(); }
 });
 
-test("Today's plan: best fit first, at most 5; a company at its limit is left out; referral jobs to reach out to", async () => {
+test("Today's plan: newest first, then best fit, at most 5; a company at its limit is left out; referral jobs to reach out to", async () => {
   const db = database(':memory:'), store = new Store(db); const t = Date.parse('2026-11-10T09:00:00Z');
   const add = async (company: string, title: string) => { store.enqueue('import', 'manual', `${company}${title}`, {title, company, location: 'US', text: 'Python'}); await new Worker(store).run(store.claim('t')!); return store.jobs().find(j => j.company === company && j.title === title)!.id; };
   const triage = (id: string, verdict: string, f: number) => store.event(id, 'triage', {verdict, priority: `MEDIUM (${f}/100)`});
@@ -53,8 +53,9 @@ test("Today's plan: best fit first, at most 5; a company at its limit is left ou
     // A referral job waiting for outreach.
     const r = await add('Refco', 'Data Engineer'); triage(r, 'APPLY-WITH-REFERRAL', 80);
     db.prepare("INSERT INTO auto_apply (job_id,verdict,state,created_at,updated_at) VALUES (?,'APPLY-WITH-REFERRAL','waiting_outreach',1,1)").run(r);
+    db.prepare('UPDATE jobs SET first_seen_at=1').run(); // all found at once: the fit decides
     const p = (await app.inject({url: '/api/v1/today'})).json().plan;
-    assert.deepEqual(p.apply.map((x: any) => x.company), ['B', 'C', 'D', 'E', 'A'], 'best fit first, five a day');
+    assert.deepEqual(p.apply.map((x: any) => x.company), ['B', 'C', 'D', 'E', 'A'], 'found at once: best fit first, five a day');
     assert.equal(p.apply[0].next, 'Prepare the resume.');
     assert.ok(!p.apply.some((x: any) => x.jobId === t3) && p.heldByLimit === 1, 'the third Twitch job is left out (fit 99 or not)');
     assert.deepEqual(p.reach.map((x: any) => [x.company, x.next]), [['Refco', 'Message 2–3 people at Refco']]);

@@ -23,7 +23,7 @@ export function answersToSave<Q extends {key: string; value?: string | null; pag
 // Today, one row per application: the kinds of work Today listed in separate cards (Auto-apply, ready to
 // submit, resumes, started forms, open questions, the last Prepare, resumes to start) merged so each job shows once,
 // with one status and one next step. `section` opens the job at that step; `hide` is Today's snooze key, when it has
-// one. Most urgent kind first; within a kind, the day plan's best fits first, then the server's order.
+// one. Most urgent kind first; within a kind, the day plan's jobs first, then the server's order (newest posting first).
 export type TodayRow = {stageLabel?: string; jobId: string; company: string; title: string; status: 'Needs you' | 'Ready' | 'Preparing' | 'To start'; step: string; section: string; hide: string | null; group: Group};
 // What you do for it (owner: "once the jobs come in it's insanely hard to understand"): Today shows the rows under
 // these headings, in this order, so 40 applications read as a few kinds of work, each done in one sitting.

@@ -11,7 +11,7 @@ import {fileURLToPath} from 'node:url';
 import {createRequire} from 'node:module';
 import type {FastifyInstance} from 'fastify';
 import {id} from './db.ts';
-import {placeShown, type Store} from './store.ts';
+import {placeShown, postedOf, type Store} from './store.ts';
 import {careerOf} from './classify.ts';
 import {KB, whole} from './person.ts';
 import {checkOwn, draftOwn, ownResume} from './own-resume.ts';
@@ -358,7 +358,7 @@ export function studio(app: FastifyInstance, store: Store, deps = {gates}, root 
       const redraftError = task?.state === 'failed' && task.at >= c.at ? (task.e && JSON.parse(task.e).message) || 'The redraft failed.' : null;
       const fit = Number((/\((\d+)\/100\)/.exec(t.priority || '') || [])[1]) || 0;
       const earlyCareer = careerOf(j);
-      const row = {jobId, company: j.company, title: j.title, fit, userState: j.userState, autoApply: waiting.has(jobId),
+      const row = {jobId, company: j.company, title: j.title, fit, posted: postedOf(j), userState: j.userState, autoApply: waiting.has(jobId),
         texSha256: draftHash(file), reviewVersion: draftReviewVersion(dir, c.at, j.revision), ok: !!c.ok,
         earlyCareer: {status: earlyCareer.status}, userRevision: j.userRevision, writing, redraftError};
       if (brief === '1') return {...row, summary: true};
@@ -367,7 +367,7 @@ export function studio(app: FastifyInstance, store: Store, deps = {gates}, root 
         pages: c.pages ?? null, draftedAt: d.at, mode: d.mode || null, coverage: d.coverage || null, prev: previousDraft(jobId)};
 
     });
-    return {items: items.sort((a, b) => Number(b.autoApply) - Number(a.autoApply) || Number(b.ok) - Number(a.ok) || b.fit - a.fit)};
+    return {items: items.sort((a, b) => b.posted - a.posted || b.fit - a.fit)};
   });
 
   // ---- Review page (R4): read, edit, recompile and re-check the job's draft ----

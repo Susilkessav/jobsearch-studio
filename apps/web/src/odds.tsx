@@ -27,20 +27,25 @@ export function weekLine(o: Pick<Odds, 'thisWeek' | 'own' | 'rate' | 'expectedTh
   const mine = o.own && o.rate > 0;
   return `Interviews to expect from this week: about ${mine ? o.expectedThisWeek : o.usualThisWeek}, at ${mine ? 'your own rate' : 'the usual 3 in 100'}.`;
 }
-export function OddsMeter({held = 0}: {held?: number}) {
-  const [o, setO] = useState<Odds | null>(null), [report, setReport] = useState(false), [weeks, setWeeks] = useState<[string, number][]>([]);
-  // The number and its line reload together, so they never disagree for long.
-  const load = async () => {
-    void call('/insights').then(d => setWeeks(Object.entries(d.submittedPerWeek || {}) as [string, number][])).catch(() => {});
-    setO(await call('/odds'));
-  };
+// The odds and the report's figures, read once for this card and What to know. They reload together, so the number, its
+// line and the insights never disagree for long.
+let last: {odds: Odds; insights: any} | null = null;
+export function useWeek() {
+  const [w, setW] = useState(last);
+  const load = async () => { const [odds, insights] = await Promise.all([call('/odds'), call('/insights').catch(() => last?.insights)]); setW(last = {odds, insights}); };
   useEffect(() => { void load().catch(() => {}); }, []);
   useLive(load, undefined, 30000);
+  return w;
+}
+// said: What to know already says there are no interviews yet, beside what to do about it.
+export function OddsMeter({week, held = 0, said = false}: {week: ReturnType<typeof useWeek>; held?: number; said?: boolean}) {
+  const [report, setReport] = useState(false), o = week?.odds;
   if (!o) return null;
+  const weeks = Object.entries(week.insights?.submittedPerWeek || {}) as [string, number][];
   // The report sits outside the card, so the card's small sizes don't reach into it.
   return <><SideCard title="This week"><div className="week-card">
     <Momentum weeks={weeks} now={o.thisWeek}/>
-    <p>{oddsLine(o)}</p>
+    {!(said && o.own && !o.interviews) && <p>{oddsLine(o)}</p>}
     <p>{weekLine(o)}</p>
     {held > 0 && <p>{many(held, 'job')} on hold. Studio limits how many applications go to one company at a time.</p>}
     <button type="button" aria-haspopup="dialog" onClick={() => setReport(true)}>See full report</button></div></SideCard>

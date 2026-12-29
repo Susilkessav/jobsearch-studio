@@ -125,7 +125,7 @@ export function Deck({ways, where, setWhere}: {ways: React.ReactNode; where: str
             <button className="secondary" data-do="later" disabled={!!busy} onClick={e => { e.stopPropagation(); void act(c, 'later'); }} aria-label="Later in this Deck">⤓</button>
           </div>
         </article>)}</div>}
-    {cards && left > 0 && <p className="list-say">{left} more after these: {best ? 'best fit first, then newest.' : "the fit check's picks, posted in the last 4 days, employers that sponsor, then fit."}</p>}
+    {cards && left > 0 && <p className="list-say">{left} more after these: {best ? 'best fit first, then newest.' : 'newest posting first.'}</p>}
     <Section title="Your picks" say="Jobs you applied to, here or in the list, in the last two weeks. Each opens in Pipeline.">
       <p className="dk-picks">{LANES.filter(([l]) => lane(l).length).map(([l, name]) => <a key={l} href={`#applications/${l}`}>{name} <b>{lane(l).length}</b></a>)}
         {closed > 0 && <a href="#applications/closed">Closed <b>{closed}</b></a>}{p && !p.jobs.length && 'None yet.'}</p></Section>
@@ -133,16 +133,19 @@ export function Deck({ways, where, setWhere}: {ways: React.ReactNode; where: str
   </section>;
 }
 
-// Settings → Auto-apply (JOB-DECK.md phase 4): when the deck holds, and the daily goal.
+// Settings → Auto-apply (JOB-DECK.md phase 4): when the deck holds, and the daily goals Today's rings fill to.
+const GOALS = [['apply', 'applications sent'], ['reach', 'messages sent'], ['goal', 'jobs picked']] as const;
 export function DeckSettings() {
-  const [d, setD] = useState<{hold: number; goal: number} | null>(null), [msg, setMsg] = useState('');
+  const [d, setD] = useState<{hold: number; goal: number; apply: number; reach: number} | null>(null), [msg, setMsg] = useState('');
   useEffect(() => { void call('/deck/settings').then(setD).catch(() => {}); }, []);
   if (!d) return null;
   const put = async (b: object) => { try { setD(await call('/deck/settings', 'PUT', b)); setMsg('Saved.'); } catch (e) { setMsg((e as Error).message); } };
-  return <SettingRow name="Your Deck"><div className="set-form">
-    <label>Stop dealing when <input className="short" type="number" min={1} max={30} defaultValue={d.hold} onBlur={e => void put({hold: Math.round(Number(e.target.value))})}/> picked jobs wait on you</label>
-    <label>Daily goal: <input className="short" type="number" min={1} max={60} defaultValue={d.goal} onBlur={e => void put({goal: Math.round(Number(e.target.value))})}/> jobs picked</label></div>
-    {msg && <p role="status">{msg}</p>}</SettingRow>;
+  return <><SettingRow name="Your Deck"><div className="set-form">
+    <label>Stop dealing when <input className="short" type="number" min={1} max={30} defaultValue={d.hold} onBlur={e => void put({hold: Math.round(Number(e.target.value))})}/> picked jobs wait on you</label></div></SettingRow>
+    <SettingRow name="Daily goals" say="The rings on Today. 0 hides a ring"><div className="set-form">
+    {/* An emptied box is not a goal of 0: it goes back to what it was. */}
+    {GOALS.map(([k, of]) => <label key={k}><input className="short" type="number" min={0} max={60} defaultValue={d[k]} onBlur={e => { if (e.target.value === '') e.target.value = String(d[k]); else if (Number(e.target.value) !== d[k]) void put({[k]: Math.round(Number(e.target.value))}); }}/> {of}</label>)}</div>
+    {msg && <p role="status">{msg}</p>}</SettingRow></>;
 }
 
 // Deck phase 3: swipe a card on a touch screen or with the mouse: right Apply, left Skip, down Later, the same
