@@ -1,7 +1,7 @@
 import type Database from 'better-sqlite3';
 import {gzipSync} from 'node:zlib';
 import {tableRevision} from './db-revision.ts';
-import {originOf} from './origin.ts';
+import {originOf, OWN_IMPORT_SQL} from './origin.ts';
 import {careerOf, classify, family, plain, unglue} from './classify.ts';
 import {id, hash} from './db.ts';
 import {me, needsVisa} from './person.ts';
@@ -148,6 +148,9 @@ export class Store {
       this.db.prepare("UPDATE source_runs SET state='abandoned',finished_at=? WHERE state='running' AND task_id IN (SELECT id FROM tasks WHERE state='running' AND lease_until<=?)").run(now,now);
       this.db.prepare("UPDATE tasks SET state='queued',lease_owner=NULL,lease_until=NULL WHERE state='running' AND lease_until<=?").run(now);
       const t=this.db.prepare(`SELECT * FROM tasks WHERE state='queued' AND due_at<=? AND (kind!='collect' OR NOT EXISTS (SELECT 1 FROM source_runs WHERE source_id=tasks.entity_id AND state='running'))${only} AND NOT EXISTS (SELECT 1 FROM tasks r WHERE r.state='running' AND r.kind=tasks.kind AND r.entity_id=tasks.entity_id) ORDER BY due_at - CASE
+        -- An import you pressed goes before everything due, however long the backlog: you're waiting for it.
+        -- They run one at a time, so a pasted list of links leaves the other slots to the rest.
+        WHEN ${OWN_IMPORT_SQL} THEN 1000000000000000
         WHEN kind='list' AND entity_id='simplify-newgrad' THEN 600000
         WHEN kind='import' AND entity_id='simplify' THEN 300000
         WHEN kind='collect' AND entity_id IN (SELECT id FROM sources WHERE connector='ashby') THEN 300000

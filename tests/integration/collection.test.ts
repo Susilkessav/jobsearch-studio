@@ -158,3 +158,34 @@ test('SimplifyJobs and Ashby have a bounded head start among due work', () => {
     assert.equal(f.store.claim('test', now, 'quick'), undefined);
   } finally { f.close(); }
 });
+
+test('An import you pressed goes before a backlog of board checks; a hiring post\'s link waits its turn', () => {
+  const f = fixture();
+  try {
+    const board = f.store.addBoard('Some company', 'some-test', 'https://some.example/careers');
+    const check = f.store.enqueue('collect', board, 'old');
+    const post = f.store.enqueue('import', 'manual', 'post:linkedin:1', {url: 'https://a.example/1'});
+    const first = f.store.enqueue('import', 'manual', 'ext-1', {url: 'https://a.example/2'});
+    const second = f.store.enqueue('import', 'manual', 'pasted-1', {url: 'https://a.example/3'});
+    const later = f.store.enqueue('import', 'manual', 'ext-2', {url: 'https://a.example/4'});
+    const now = Date.now();
+    const setDue = f.db.prepare('UPDATE tasks SET due_at=? WHERE id=?');
+    setDue.run(now - 9 * HOUR, check);
+    setDue.run(now - 2000, post);
+    setDue.run(now - 1000, first);
+    setDue.run(now, second);
+    setDue.run(now + 60000, later); // a retry still waits for its time
+    const claimed = f.store.claim('test', now, 'quick')!;
+    assert.equal(claimed.id, first);
+    // One of yours at a time: the next slot goes to the backlog.
+    const beside = f.store.claim('test', now, 'quick')!;
+    assert.equal(beside.id, check);
+    f.store.complete(claimed, {}); f.store.complete(beside, {});
+    for (const expected of [second, post]) {
+      const t = f.store.claim('test', now, 'quick')!;
+      assert.equal(t.id, expected);
+      f.store.complete(t, {});
+    }
+    assert.equal(f.store.claim('test', now, 'quick'), undefined);
+  } finally { f.close(); }
+});

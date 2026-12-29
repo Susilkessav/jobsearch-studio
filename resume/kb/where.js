@@ -83,11 +83,14 @@ function template() {
   for (const m of ["%%HEADER%%", "%%SECTIONS%%"]) if (!tex.includes(m)) throw new Error(`${file} needs a line with ${m}.`);
   return tex;
 }
-// The two layout facts the checks need, read from the TeX itself: line spacing that may be used to fill the page, and
-// whether a bullet must be one printed line.
+// The layout facts the checks and the writer need, read from the TeX itself: line spacing that may be used to fill the
+// page, whether a bullet must be one printed line, and that line's type size and width in points (line-width.js).
 const layout = (tex) => {
   const m = /\\setstretch\{([\d.]+)\}(?:[^\n]*?knob: ([\d.]+)-([\d.]+))?/.exec(tex) || [], s = Number(m[1]) || 1;
-  return { stretch: s, min: Number(m[2]) || s, max: Number(m[3]) || s, oneLine: /^% bullets: one line/m.test(tex) };
+  const size = Number((/\\normalsize\}\{\\@setfontsize\\normalsize\{([\d.]+)\}/.exec(tex) || /\\documentclass\[[^\]]*?\b(1[0-2])pt/.exec(tex) || [])[1]) || 10;
+  const side = (name) => Number((new RegExp(`${name}=([\\d.]+)in`).exec(tex) || [])[1] || 0.5) * 72;
+  return { stretch: s, min: Number(m[2]) || s, max: Number(m[3]) || s, oneLine: /^% bullets: one line/m.test(tex),
+    size, line: 612 - side("left") - side("right") - size, wideSpaces: /^\\spaceskip=1\.5/m.test(tex) }; // a bullet is indented 1em
 };
 
 // ---- what a resume may leave out, and how many bullets each entry takes: by what you have ----

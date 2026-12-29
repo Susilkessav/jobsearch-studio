@@ -13,3 +13,5 @@ export function originOf(kind: string, entityId: string, inputKey: string, conne
 
 // An import you pressed yourself (the extension, or Import a job): not a hiring post's link, Tsenta or the old ledger.
 export const isOwnImport = (entityId: string, inputKey: string) => entityId === 'manual' && !/^(post|tsenta|ledger):/.test(inputKey);
+// The same rule for a query on tasks; change both together.
+export const OWN_IMPORT_SQL = "(kind='import' AND entity_id='manual' AND input_key NOT GLOB 'post:*' AND input_key NOT GLOB 'tsenta:*' AND input_key NOT GLOB 'ledger:*')";

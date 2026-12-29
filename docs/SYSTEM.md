@@ -30,6 +30,7 @@ are refused by the server (`apps/server/src/beta.ts`) and not shown. Their code 
    company pages), and public new-grad lists on GitHub (`lists.ts`). One posting is one job: tracking links, `/apply` pages and the
    same Workday requisition on two career sites merge (`posting-match.ts`, `importers.ts`). A Workday link its site refused
    is asked for once more, after the wait, then not again by itself or by a list's Retry (`workdayRefused`, `poll.ts`).
+   A link you import goes before every waiting board check, one at a time (`OWN_IMPORT_SQL`, `claim` in `store.ts`).
 2. **Relevant?** `relevantJob` (role family, not too senior, location, sponsorship, still open). Only relevant jobs
    show in the Inbox.
 3. **Triaged.** `resume/checks/jd_fit.js` (rule-based, quick) gives APPLY, APPLY-WITH-REFERRAL or SKIP. Relevant jobs
@@ -41,6 +42,9 @@ are refused by the server (`apps/server/src/beta.ts`) and not shown. Their code 
    unapproved draft with its PDF; **Approve resume** saves the checked PDF in Pipeline, Documents, and the editor.
    A draft is written in one of three modes (Truthful, Balanced, Aggressive: how far bullets are reworded toward
    the posting, always within what each fact backs); the default is in Settings, and a job can choose its own.
+   Bullets that add one of the posting's main terms no other bullet says are picked first (`newTerms`, `generate.js`). A
+   rewrite that is only too long is sent back once to be cut down (`cutLong`); its length is measured as your template
+   prints it (`line-width.js`).
    Each draft has a headline under the contact line: the posting's title (no level words) and its proven top terms.
    Beside the draft: the match in the posting's required lines (which a bullet on this page shows) and a
    recruiter's 30-second check on the page's top third (the posting's title, its top asks, a number, a scale).

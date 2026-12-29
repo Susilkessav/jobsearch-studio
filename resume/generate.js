@@ -18,6 +18,7 @@ const { spawnSync } = require("child_process");
 const { SKILL_DICT, KNOWN_GAPS, skillsIn, withImplied } = require("./kb/skill_dict.js");
 const { rankTerms, split, top3: topTerms, RP, roleFor, hookHit, roleGuide, subjectHits, responsibilities, responsibilityHits, bulletEvidence, CONTEXT, mayName, mustHaves, fewestRows } = require("./checks/jd_terms.js");
 const { fitResumeSpacing } = require("./spacing.js");
+const { lineFill } = require("./line-width.js");
 const you = require("./kb/where.js");
 const FACTS = you.facts();
 const CAT = require("./kb/skill_categories.json");
@@ -120,8 +121,14 @@ function penalty(c, picked) {
 }
 const byRole = (role) => cands.filter((c) => c.role === role && !banned.has(c.key));
 const roleHasHooks = (role) => FACTS.facts.some((f) => f.role === role && (f.hook || []).length);
+const NEW_TERM = 8;
 const evidenceScore = (c, covered) => c.asks.reduce((n, id) => n + (covered.has(id) ? 6 : 18), 0)
   + c.evidence.score + c.roleProof + c.score;
+
+// A bullet that says a main term of the posting no picked bullet says yet comes first: otherwise bullets repeat the same
+// tools while others your facts prove go unsaid. Practices ("cross-functional") don't count: filler.
+const TOP = new Set(ranked.filter((t) => !CAT.never.includes(t) && !CONTEXT.has(t)).slice(0, 20));
+const newTerms = (c, picked) => NEW_TERM * [...c.terms].filter((t) => TOP.has(t) && !picked.some((p) => p.terms.has(t))).length;
 
 function entryScore(pool) {
   const chosen = [], covered = new Set();
@@ -194,7 +201,7 @@ function pick(firstProject) {
     const pool = byRole(role);
     const out = [];
     const hits = (c) => (t3 || []).filter((t) => c.terms.has(t) && ![...out, ...leadPicked].some((o) => o.terms.has(t))).length;
-    const rank = (c, covered) => hits(c) * 10 + evidenceScore(c, covered) - penalty(c, picked);
+    const rank = (c, covered) => hits(c) * 10 + newTerms(c, picked) + evidenceScore(c, covered) - penalty(c, picked);
     const best = (pred) => {
       const covered = new Set(picked.flatMap((c) => c.asks));
       return pool.filter((c) => pred(c) && allowed(c, picked)).sort((a, b) => rank(b, covered) - rank(a, covered))[0];
@@ -384,7 +391,7 @@ function replaceBullet(c) {
   const rest = leadBullets().filter((x) => x !== c);
   const keeps = leadRoles().includes(e.role) ? topTerms(coverable, FACTS, leadRoles()).filter((t) => !rest.some((x) => x.terms.has(t))) : [];
   const covered = new Set(picked.flatMap((x) => x.asks));
-  const rank = (x) => keeps.filter((t) => x.terms.has(t)).length * 1000 + evidenceScore(x, covered) - penalty(x, picked);
+  const rank = (x) => keeps.filter((t) => x.terms.has(t)).length * 1000 + newTerms(x, picked) + evidenceScore(x, covered) - penalty(x, picked);
   const next = pool.sort((a, b) => rank(b) - rank(a))[0];
   // Nothing left to swap in: the entry goes on without it, as long as two bullets stay.
   if (!next) { if (e.list.length <= 2) return false; e.list.splice(i, 1); return true; }
@@ -462,6 +469,7 @@ function improveSpacing() {
 // ---- polish (optional): bullets that miss a JD term their fact backs (the lead entry; every entry when aggressive) ----
 const polish = { model: MODEL, tried: 0, accepted: 0, ms: 0, skipped: null, results: [] };
 async function ollama(prompt) {
+  written.calls++;
   const token = process.env.STUDIO_RESUME_WRITER;
   const headers = { "content-type": "application/json", ...(token ? { "x-studio-resume-writer": token } : {}) };
   const r = await fetch(`${OLLAMA}/api/chat`, { method: "POST", headers, signal: AbortSignal.timeout(120000),
@@ -476,10 +484,22 @@ async function ollama(prompt) {
 // Said back to the model at once, so a round costs one model call instead of a TeX build. Every rewrite that passes
 // still goes through all the checks.
 const digits = (t) => (t.match(/\d[\d,]*(?:\.\d+)?/g) || []).map((d) => d.replace(/,/g, ""));
-function precheck(c, t, want, fact, lo, hi, backed) {
+// The room a rewrite of this bullet has: the printed lines it takes now, at most what the template allows, so a rewrite
+// never makes the page longer. In characters too, the only length a model can work with.
+function roomFor(c, t = c.text) {
+  const now = lineFill(plain(c.tex), page), rows = page.oneLine || now <= 1 ? 1 : 2;
+  const fill = lineFill(t, page) / (rows === 1 ? 1 : 1.96); // a line break wastes part of a word
+  const most = Math.floor(t.length / fill);
+  return { rows, fill, now: rows === 1 ? now : now / 1.96, most, lo: page.oneLine ? Math.ceil(most * 0.92) : Math.min(c.text.length - 8, most - 20), hi: most - 2 };
+}
+const printed = (rows) => (rows === 1 ? "one printed line" : "two printed lines");
+function precheck(c, t, want, fact, backed) {
   const why = [], terms = skillsIn(t), had = new Set(digits(c.text)), extra = [...new Set(digits(t).filter((d) => !had.has(d)))];
-  if (t.length > hi) why.push(`it is ${t.length} characters; at most ${hi} fit one printed line, so cut ${t.length - hi}`);
-  if (t.length < lo) why.push(`it is ${t.length} characters; it needs at least ${lo} to fill the line`);
+  // Measured as printed. The estimate can be 2% off, so a line that close, or no longer than the approved one it
+  // replaces, is built and the page decides (P-04). Only a one-line layout asks for a full line (P-05).
+  const { fill, now, most, rows } = roomFor(c, t);
+  if (fill > Math.max(1.02, now)) why.push(`it is ${t.length} characters; at most ${most} fit ${printed(rows)}, so cut ${Math.max(1, t.length - most)}`);
+  if (page.oneLine && fill < 0.9) why.push(`it is ${t.length} characters; it needs at least ${Math.ceil(most * 0.9)} to fill the line, so bring in one more true detail of the fact`);
   if (extra.length) why.push(`it adds the number(s) ${extra.join(", ")}; use only ${[...had].join(", ") || "no numbers"}`);
   if (/\b[\w.+#]+-(based|driven|powered|enabled|backed)\b/i.test(t)) why.push('never write "X-based" or "X-driven"; say "in X" or "with X"');
   const unbacked = [...terms].filter((x) => !backed.has(x));
@@ -494,6 +514,22 @@ function precheck(c, t, want, fact, lo, hi, backed) {
   if (avoided.length) why.push(`it says ${avoided.map((a) => `"${a}"`).join(", ")}, which this work's fact doesn't say and this role's reader would take as a claim`);
   return why;
 }
+// The model's versions, one a line, without its numbering or a "% f:" tag. A plain "30%" is a percentage, not the start
+// of a LaTeX comment: read as one, it cut "cutting deployment time 30% and ..." off at the 30.
+const versions = (lines, least) => lines.map((l) => l.replace(/(\d)%/g, "$1\\%").replace(/^\s*(\d+[.)]\s*)?(\\item\s*)?[-•*]?\s*/, "").replace(/\s*(?<!\\)%.*$/, "").trim())
+  .filter((l) => !/:\s*$/.test(l) && l.length > least);
+// Too long and nothing else wrong: ask for the same sentence cut down, which models do far better than a new try. The
+// cuts come back checked, first in line.
+async function cutLong(tried, c, check) {
+  if (tried.some((x) => !x.why.length)) return tried;
+  const long = tried.filter((x) => x.why.length === 1 && /at most \d+ fit/.test(x.why[0])).sort((a, b) => a.o.length - b.o.length)[0];
+  if (!long) return tried;
+  const t = plain(long.o), { most } = roomFor(c, t), words = Math.floor(t.split(/\s+/).length * most * 0.97 / t.length);
+  try {
+    const cut = versions(await ollama(`Shorten this resume bullet to ${words - 2} to ${words} words (${Math.ceil(most * 0.91)} to ${most - 2} characters) by removing the least important clause or detail. Add nothing. Keep every number, keep the opening verb, keep LaTeX as written. Write 3 shortened versions, one per line, nothing else.\n\n${long.o}`), 40).slice(0, 8);
+    return [...cut.map((o) => ({ o, why: check(o) })), ...tried];
+  } catch { return tried; } // keep the long ones; the round reports why
+}
 async function polishLead() {
   if (MODE === "truthful") { polish.skipped = "truthful mode: bullets as your facts word them"; return; }
   if (!POLISH) { polish.skipped = "--no-polish"; return; }
@@ -505,18 +541,21 @@ async function polishLead() {
   // only at posting terms its fact backs that no bullet says yet (the ones that change coverage), two at a time,
   // at most 14 bullets. In both, a keyword you ticked that no bullet says yet goes into the bullet whose fact backs
   // it, in any entry (a project's RAG or AI agents, not only the lead job), not only into SKILLS.
+  // Practices ("cross-functional") are aimed at only when you ticked them: they read as filler in a bullet.
   for (const e of entries()) for (let i = 0; i < e.list.length; i++) {
     const c = e.list[i], fact = factById.get(c.id);
     const backed = withImplied(String(c.tag).split(",").map((id) => factById.get(id)).filter(Boolean).flatMap((f) => f.skills)), said = new Set(allPicked().flatMap((x) => [...x.terms]));
     const ticked = mustPicked.filter((t) => backed.has(t) && !said.has(t) && !CAT.never.includes(t));
     if (!AGGRESSIVE && !e.lead && !ticked.length) continue;
-    const want = [...new Set([...ticked, ...(AGGRESSIVE ? coverable.filter((t) => backed.has(t) && !said.has(t) && !CAT.never.includes(t))
-      : e.lead ? coverable.filter((t) => backed.has(t) && !c.terms.has(t) && W(t) >= 3) : [])])].slice(0, AGGRESSIVE ? 2 : 3);
+    const want = [...new Set([...ticked, ...(AGGRESSIVE ? coverable.filter((t) => backed.has(t) && !said.has(t) && !CAT.never.includes(t) && !CONTEXT.has(t))
+      : e.lead ? coverable.filter((t) => backed.has(t) && !c.terms.has(t) && W(t) >= 3 && !CONTEXT.has(t)) : [])])].slice(0, AGGRESSIVE ? 2 : 3);
     if (!want.length || polish.tried >= 14) continue;
     polish.tried++;
     const elsewhere = new Set(allPicked().filter((x) => x.key !== c.key).flatMap((x) => [...x.terms]));
-    const keep = [...new Set([...(c.text.match(/\d[\d,.]*\+?%?/g) || []), ...[...c.terms].filter((t) => !elsewhere.has(t)).map(display)])];
-    const lo = c.text.length - 8, hi = c.text.length + 1;
+    // "Azure Synapse" already says Azure: asked for both, a model writes "on Azure Synapse and Azure".
+    const names = [...c.terms].filter((t) => !elsewhere.has(t)).map(display);
+    const keep = [...new Set([...(c.text.match(/\d[\d,.]*\+?%?/g) || []), ...names.filter((n) => !names.some((m) => m !== n && ` ${m} `.includes(` ${n} `)))])];
+    const { lo, hi, rows } = roomFor(c), check = (o) => precheck(c, plain(o), want, fact, backed);
     let feedback = "";
     for (let round = 0; round < (AGGRESSIVE || ticked.length ? 3 : 2); round++) { // retries are told why the last rewrite failed; a ticked keyword gets the third try too
       // The parts the same for every bullet in this draft come first (the task, then who reads it), the bullet's own
@@ -529,16 +568,16 @@ async function polishLead() {
         `Work in ${AGGRESSIVE ? "at least one of" : ""} these exact JD terms where the fact supports them: ${want.map(display).join(", ")}.`,
         keep.length ? `Must still contain: ${keep.join(", ")}.` : "",
         GUIDE.about(c.id).length ? `More about who reads this work:\n${GUIDE.about(c.id).map((t) => `- ${t}`).join("\n")}` : "",
-        `Rules: add no new numbers, tools, names or claims; never "X-based" or "X-driven"; start with a strong past-tense verb; between ${lo} and ${hi} characters of visible text, about ${c.text.split(/\s+/).length} words like the current bullet (it must fit one printed line: swap words, never add them); no buzzwords (leverage, robust, scalable, seamless, streamlined, enhanced, ensured).`,
+        `Rules: add no new numbers, tools, names or claims; never "X-based" or "X-driven"; start with a strong past-tense verb; between ${lo} and ${hi} characters of visible text, about ${c.text.split(/\s+/).length} words like the current bullet (it must fit ${printed(rows)}: swap words, never add them); no buzzwords (leverage, robust, scalable, seamless, streamlined, enhanced, ensured).`,
         "Keep the specific technique that made the work succeed. When relevant, include the recorded validation or constraint. Keep test measurements, production outcomes and usage distinct.",
         feedback,
       ].filter(Boolean).join("\n");
       // Three versions asked per call; up to 8 lines are tried (a hosted model may write notes before them), and the
       // first that passes the pre-check is built and checked.
       let outs;
-      try { outs = (await ollama(prompt)).map((l) => l.replace(/^\s*(\d+[.)]\s*)?(\\item\s*)?[-•*]?\s*/, "").replace(/\s*(?<!\\)%.*$/, "").trim()).filter((l) => l && l !== c.tex && !/:\s*$/.test(l) && l.length > 40).slice(0, 8); } catch { round = 3; break; }
+      try { outs = versions(await ollama(prompt), 40).filter((l) => l !== c.tex).slice(0, 8); } catch { round = 3; break; }
       if (!outs.length) break;
-      const tried = outs.map((o) => ({ o, why: precheck(c, plain(o), want, fact, lo, hi, backed) }));
+      const tried = await cutLong(outs.map((o) => ({ o, why: check(o) })), c, check);
       const pass = tried.find((x) => !x.why.length), out = (pass || tried[0]).o, quick = pass ? [] : tried[0].why;
       if (quick.length) {
         polish.results.push({ fact: c.id, round, before: c.text, after: plain(out), kept: false, why: quick.map((w) => `precheck: ${w}`) });
@@ -599,7 +638,7 @@ async function writeFresh() {
     written.tried++;
     // Numbers allowed: the approved line's and the item's own (precheck reads them from .text).
     const allowed = { ...c, text: `${c.text} ${facts.flatMap((f) => (f.numbers || []).map((n) => n.value)).join(" ")}` };
-    const lo = c.text.length - 10, hi = c.text.length + 2;
+    const { lo, hi, rows } = roomFor(c), check = (o) => precheck(allowed, plain(o), want, fact, backed);
     // Models keep to a word count far better than a character count (every version ran 30-50 characters long).
     const words = c.text.split(/\s+/).length; // the approved line's own count fills the line
     const sibling = e.list.filter((x, j) => j !== i && x.id === c.id).map((x) => x.text);
@@ -616,24 +655,14 @@ async function writeFresh() {
         sibling.length ? `Another bullet already tells this work: "${sibling.join('" and "')}". Tell a different part of it, with a different opening and a different detail.` : "",
         `A line you approved for this work, for tone and density only (write a new one, don't reuse its wording): ${c.text}`,
         GUIDE.about(c.id).length ? `More about who reads this work:\n${GUIDE.about(c.id).map((t) => `- ${t}`).join("\n")}` : "",
-        `Rules: one sentence in the past tense that starts with a strong verb (not "Worked", "Helped", "Responsible"); what you built, its scale or setting, how it worked, and the result or the reason; no new numbers, tools, names or claims; never "X-based" or "X-driven"; exactly ${words - 1} to ${words} words (${lo} to ${hi} characters), so it fills one printed line and doesn't wrap. Pick the 2 or 3 details that matter most; leave the rest out.`,
+        `Rules: one sentence in the past tense that starts with a strong verb (not "Worked", "Helped", "Responsible"); what you built, its scale or setting, how it worked, and the result or the reason; no new numbers, tools, names or claims; never "X-based" or "X-driven"; exactly ${words - 1} to ${words} words (${lo} to ${hi} characters), so it ${page.oneLine ? "fills one printed line and doesn't wrap" : `fits ${printed(rows)}`}. Pick the 2 or 3 details that matter most; leave the rest out.`,
         "Keep the specific technique that made the work succeed. When relevant, include the recorded validation or constraint. Keep test measurements, production outcomes and usage distinct.",
         feedback,
       ].filter(Boolean).join("\n\n");
       let outs;
-      try { written.calls++; outs = (await ollama(prompt)).map((l) => l.replace(/^\s*(\d+[.)]\s*)?(\\item\s*)?[-•*]?\s*/, "").replace(/\s*(?<!\\)%.*$/, "").trim()).filter((l) => l && !/:\s*$/.test(l) && l.length > 60).slice(0, 8); } catch { break; }
+      try { outs = versions(await ollama(prompt), 60).slice(0, 8); } catch { break; }
       if (!outs.length) break;
-      let tried = outs.map((o) => ({ o, why: precheck(allowed, plain(o), want, fact, lo, hi, backed) }));
-      // Too long and nothing else wrong: ask for the same sentence cut down, which models do far better than a rewrite.
-      const long = !tried.some((x) => !x.why.length) && tried.find((x) => x.why.length === 1 && /at most \d+ fit/.test(x.why[0]));
-      if (long) {
-        try {
-          written.calls++;
-          const cut = (await ollama(`Shorten this resume bullet to ${words - 1} to ${words} words (${lo} to ${hi} characters) by removing the least important clause or detail. Keep every number, keep the opening verb, keep LaTeX as written. Write 3 shortened versions, one per line, nothing else.\n\n${long.o}`))
-            .map((l) => l.replace(/^\s*(\d+[.)]\s*)?[-•*]?\s*/, "").trim()).filter((l) => l.length > 60).slice(0, 3);
-          tried = [...cut.map((o) => ({ o, why: precheck(allowed, plain(o), want, fact, lo, hi, backed) })), ...tried];
-        } catch { /* keep the long ones; the round reports why */ }
-      }
+      const tried = await cutLong(outs.map((o) => ({ o, why: check(o) })), c, check);
       const pass = tried.find((x) => !x.why.length);
       if (!pass) {
         written.results.push({ fact: c.id, round, after: plain(tried[0].o), kept: false, why: tried[0].why.map((w) => `precheck: ${w}`) });
