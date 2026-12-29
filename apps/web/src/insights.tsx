@@ -4,7 +4,7 @@ import React, {useEffect, useState} from 'react';
 import {useLive} from './live.ts';
 import {answerTips} from './mock.ts';
 import {RunMeasures} from './run-measures.tsx';
-import {Columns, FoldRow, Section} from './pieces.tsx';
+import {Columns, FoldRow, Section, Table} from './pieces.tsx';
 import {Figures, meaning, WeekBars, wrote} from './report-top.tsx';
 import {dayOf, dayTime} from './dates.ts';
 
@@ -33,10 +33,10 @@ function RuleCost() {
   const flagged = r.rules.filter((x: any) => x.flagged);
   return <FoldRow label="What rules stopped" title={`What rules stopped · last ${r.days} days`} say={`${r.rules.reduce((n: number, x: any) => n + x.stops, 0)} stops by ${r.rules.length} rule${r.rules.length === 1 ? '' : 's'}${flagged.length ? ` · ${flagged.length} stopped ${r.flag} or more` : ''}`}>
     <p className="provenance">{flagged.length ? `${flagged.length} rule${flagged.length === 1 ? '' : 's'} stopped ${r.flag} or more: keep each, or ask for it to only warn.` : r.rules.length ? `No rule stopped ${r.flag} or more.` : 'Nothing was stopped.'}</p>
-    {r.rules.length > 0 && <div style={{overflowX: 'auto'}}><table><thead><tr><th scope="col">Rule</th><th scope="col">Stops</th><th scope="col">Jobs</th><th scope="col">Protects</th><th scope="col">Newest</th></tr></thead>
+    {r.rules.length > 0 && <Table><thead><tr><th scope="col">Rule</th><th scope="col">Stops</th><th scope="col">Jobs</th><th scope="col">Protects</th><th scope="col">Newest</th></tr></thead>
       <tbody>{r.rules.map((x: any) => <tr key={x.id}><th scope="row">{x.flagged ? (x.bug ? '🔧 ' : '⚑ ') : ''}{x.name}</th><td>{x.stops}</td><td>{x.jobs}</td>
         <td>{x.bug ? 'Not a rule: something to fix' : x.protects}</td>
-        <td><details><summary>{x.examples[0]?.job}</summary><ul>{x.examples.map((e: any, i: number) => <li key={i}>{e.job}: {e.reason}</li>)}</ul></details></td></tr>)}</tbody></table></div>}
+        <td><details><summary>{x.examples[0]?.job}</summary><ul>{x.examples.map((e: any, i: number) => <li key={i}>{e.job}: {e.reason}</li>)}</ul></details></td></tr>)}</tbody></Table>}
   </FoldRow>;
 }
 
@@ -50,9 +50,9 @@ function HowSure() {
   const known = s.rows.filter(r => r.checked >= s.few);
   return <FoldRow label="How sure is Studio" title="How sure is Studio" say={known.length ? `${known.length} of ${s.rows.length} kinds of guess checked often enough to say` : 'Too little checked by you to say yet'}>
     <p className="provenance">Right by your own decisions, all time. Fewer than {s.few} checked says nothing yet.</p>
-    <div style={{overflowX: 'auto'}}><table><thead><tr><th scope="col">Guess</th><th scope="col">Right</th><th scope="col">Checked</th><th scope="col">What counts as right</th></tr></thead>
+    <Table><thead><tr><th scope="col">Guess</th><th scope="col">Right</th><th scope="col">Checked</th><th scope="col">What counts as right</th></tr></thead>
       <tbody>{s.rows.map(r => <tr key={r.key}><th scope="row">{r.name}</th><td>{rate(r)}</td>
-        <td>{r.right} of {r.checked}{r.waiting ? <small> · {r.waiting} waiting for you</small> : null}</td><td>{r.says}</td></tr>)}</tbody></table></div>
+        <td>{r.right} of {r.checked}{r.waiting ? <small> · {r.waiting} waiting for you</small> : null}</td><td>{r.says}</td></tr>)}</tbody></Table>
   </FoldRow>;
 }
 
@@ -67,9 +67,9 @@ function Wordings() {
   const known = w.rows.filter(r => r.wording !== 'unknown'), ready = known.filter(r => r.people >= w.enough);
   return <FoldRow label="Which wording gets answers" title="Which wording gets answers" say={ready.length > 1 ? `${ready.length} wordings to compare` : `${known.reduce((n, r) => n + r.people + r.waiting, 0)} LinkedIn notes recorded with their wording so far`}>
     <p className="provenance">Each person once, by your first LinkedIn message to them. A rate shows once {w.enough} people have had 14 days to answer; you choose who gets which, so it is a hint, not proof.</p>
-    <div style={{overflowX: 'auto'}}><table><thead><tr>{['Wording', 'People', 'Answered', 'Rate', 'Under 14 days'].map(x => <th scope="col" key={x}>{x}</th>)}</tr></thead>
+    <Table><thead><tr>{['Wording', 'People', 'Answered', 'Rate', 'Under 14 days'].map(x => <th scope="col" key={x}>{x}</th>)}</tr></thead>
       <tbody>{w.rows.map(r => <tr key={`${r.wording}${r.style}${r.edited}`}><th scope="row">{WORDING[r.wording] || r.wording}{r.style ? ` (style ${r.style})` : ''}{r.edited ? ', edited by you' : ''}</th>
-        <td>{r.people}</td><td>{r.answered}</td><td>{r.people >= w.enough ? `${(100 * r.answered / r.people).toFixed(1)}%` : `Too few (${r.people} of ${w.enough})`}</td><td>{r.waiting}</td></tr>)}</tbody></table></div>
+        <td>{r.people}</td><td>{r.answered}</td><td>{r.people >= w.enough ? `${(100 * r.answered / r.people).toFixed(1)}%` : `Too few (${r.people} of ${w.enough})`}</td><td>{r.waiting}</td></tr>)}</tbody></Table>
   </FoldRow>;
 }
 
@@ -97,8 +97,8 @@ export function Insights() {
   useLive(load, undefined, 5000); // a submission, a reply or a new job changes the counts
   if (error) return <p role="alert">{error}</p>;
   if (!f) return <p role="status">Loading…</p>;
-  const table = (title: string, groups: Record<string, any>) => <FoldRow label={title} title={title} say={Object.entries(groups).map(([k, g]: [string, any]) => `${k} ${g.n}`).join(' · ')}><table><thead><tr><th></th><th>Attempts</th><th>Employer replies</th><th>People you wrote to answered</th><th>Interviews</th><th>Offers</th><th>Rejections</th><th></th></tr></thead>
-    <tbody>{Object.entries(groups).map(([k, g]: [string, any]) => <tr key={k}><td>{k}</td><td>{g.n}</td><td>{g.replied}</td><td>{g.person}</td><td>{g.interview}</td><td>{g.offer}</td><td>{g.rejected}</td><td>{g.tooFew ? 'too few to compare' : pct(g)}</td></tr>)}</tbody></table></FoldRow>;
+  const table = (title: string, groups: Record<string, any>) => <FoldRow label={title} title={title} say={Object.entries(groups).map(([k, g]: [string, any]) => `${k} ${g.n}`).join(' · ')}><Table><thead><tr><th></th><th>Attempts</th><th>Employer replies</th><th>People you wrote to answered</th><th>Interviews</th><th>Offers</th><th>Rejections</th><th></th></tr></thead>
+    <tbody>{Object.entries(groups).map(([k, g]: [string, any]) => <tr key={k}><td>{k}</td><td>{g.n}</td><td>{g.replied}</td><td>{g.person}</td><td>{g.interview}</td><td>{g.offer}</td><td>{g.rejected}</td><td>{g.tooFew ? 'too few to compare' : pct(g)}</td></tr>)}</tbody></Table></FoldRow>;
   return <Columns><div className="report-top">
     <Figures label="All your applications" items={[['Applications sent', f.all.n, 'tone-sent'], ['Interviews', f.all.interview, 'tone-people'], ['Offers', f.all.offer, 'tone-review'], ['Rejections', f.all.rejected, 'tone-rest']]}>
       <p><strong>{meaning(f.all)}</strong> {f.all.n > 0 && wrote(f.all.replied, f.all.person)}</p></Figures>
@@ -110,13 +110,13 @@ export function Insights() {
     <RuleCost/>
     {f.cohorts && <FoldRow label="Applications with time to hear back" title="Applications with time to hear back" say={Object.values(f.cohorts).map((g: any) => `${g.days} days: ${g.replied} of ${g.n} answered by the employer`).join(' · ')}>
       <p className="provenance">Each row includes applications at least that old. Recent applications with no outcome are pending, rather than evidence a mode failed. These groups overlap.</p>
-      <table><thead><tr><th scope="col">Minimum age</th><th scope="col">Attempts</th><th scope="col">Employer replies</th><th scope="col">Interviews</th><th scope="col">Newer, pending</th></tr></thead>
-        <tbody>{Object.values(f.cohorts).map((g: any) => <tr key={g.days}><th scope="row">{g.days} days</th><td>{g.n}</td><td>{g.replied}</td><td>{g.interview}</td><td>{g.pending}</td></tr>)}</tbody></table></FoldRow>}
+      <Table><thead><tr><th scope="col">Minimum age</th><th scope="col">Attempts</th><th scope="col">Employer replies</th><th scope="col">Interviews</th><th scope="col">Newer, pending</th></tr></thead>
+        <tbody>{Object.values(f.cohorts).map((g: any) => <tr key={g.days}><th scope="row">{g.days} days</th><td>{g.n}</td><td>{g.replied}</td><td>{g.interview}</td><td>{g.pending}</td></tr>)}</tbody></Table></FoldRow>}
     {f.weekly && <>{(() => { const cols = ['collected', 'relevant', 'triaged', 'approved', 'submitted', 'replied'], head = (submission: string) => <tr><th></th>{cols.map(c => <th key={c} scope="col">
       {c === 'submitted' ? submission : ({collected: 'Found', relevant: 'Fit your filters', triaged: 'Fit-checked', approved: 'Resume approved', replied: 'Employer replies'} as Record<string, string>)[c]}</th>)}</tr>;
       return <><FoldRow label="Weekly funnel" title="Weekly funnel" say="What was found, checked, approved, sent and answered, week by week"><p className="provenance">Weeks start on Monday; the last row is this week so far. Approvals count jobs whose resumes were first approved that week. Each recorded submission counts as one attempt, so a week can send more than it approved (a resume approved earlier, or one you sent yourself).</p>
-        <div style={{overflowX: 'auto'}}><table><thead>{head('Attempts')}</thead><tbody>{f.weekly.weeks.filter((w: any) => cols.some(c => w[c])).map((w: any) => <tr key={w.week}><th scope="row">week of {w.week}</th>{cols.map(c => <td key={c}>{w[c]}</td>)}</tr>)}</tbody></table></div></FoldRow>
-        <FoldRow label="By source" title="By source" say="The same steps for each place jobs come from, all time, each job once"><div style={{overflowX: 'auto'}}><table><thead>{head('Jobs submitted')}</thead><tbody>{[...f.weekly.bySource, {source: 'all', ...f.weekly.total}].map((g: any) => <tr key={g.source}><th scope="row">{g.source}</th>{cols.map(c => <td key={c}>{g[c]}</td>)}</tr>)}</tbody></table></div></FoldRow></>; })()}</>}
+        <Table><thead>{head('Attempts')}</thead><tbody>{f.weekly.weeks.filter((w: any) => cols.some(c => w[c])).map((w: any) => <tr key={w.week}><th scope="row">Week of {dayOf(`${w.week}T12:00`)}</th>{cols.map(c => <td key={c}>{w[c]}</td>)}</tr>)}</tbody></Table></FoldRow>
+        <FoldRow label="By source" title="By source" say="The same steps for each place jobs come from, all time, each job once"><Table><thead>{head('Jobs submitted')}</thead><tbody>{[...f.weekly.bySource, {source: 'all', ...f.weekly.total}].map((g: any) => <tr key={g.source}><th scope="row">{g.source}</th>{cols.map(c => <td key={c}>{g[c]}</td>)}</tr>)}</tbody></Table></FoldRow></>; })()}</>}
     {/* Results only (Calm Studio phase 7): a breakdown needs two rows with enough applications to compare anything; the
        others fold under More breakdowns until they do. */}
     {(() => {
@@ -127,7 +127,7 @@ export function Insights() {
       const enough = all.filter(([, g]) => Object.values(g).filter((x: any) => !x.tooFew).length >= 2), few = all.filter(x => !enough.includes(x));
       return <>{enough.map(([t, g]) => <React.Fragment key={t}>{table(t, g)}</React.Fragment>)}
         <ModePick pick={f.modePick}/>
-        {few.length > 0 && <details className="fold"><summary>More breakdowns ({few.length}, too few applications to compare yet)</summary>{few.map(([t, g]) => <React.Fragment key={t}>{table(t, g)}</React.Fragment>)}</details>}</>;
+        {few.length > 0 && <FoldRow label="More breakdowns" title={`More breakdowns · ${few.length}`} say="Too few applications to compare yet">{few.map(([t, g]) => <React.Fragment key={t}>{table(t, g)}</React.Fragment>)}</FoldRow>}</>;
     })()}
     {f.pilot && <FoldRow label="Application pilot" title="Application pilot · last 14 days" say={`${f.pilot.confirmed} of ${f.pilot.armed} sent by Studio confirmed`}>
       <p>{f.pilot.armed} dispatches authorized · {f.pilot.confirmed} confirmed · {f.pilot.reported} reported by you · {f.pilot.unresolved} unresolved · {f.pilot.aborted} aborted</p>
@@ -140,18 +140,18 @@ export function Insights() {
     <StartupInsights/>
     {f.outreachByChannel?.length > 0 && <FoldRow label="Outreach with time to hear back" title="Outreach with time to hear back" say={f.outreachByChannel.map((g: any) => `${g.channel}: ${g.replied} of ${g.contacted} replied`).join(' · ')}>
       <p className="provenance">One person per channel, first contacted at least 14 days ago. Outcomes reflect what Studio recorded on that channel, and each person can count in several outcome columns.</p>
-      <div style={{overflowX: 'auto'}}><table>
+      <Table>
         <thead><tr>{['Channel', 'People', 'Replies', 'Useful replies', 'Referrals offered', 'Referrals confirmed', 'Screens scheduled'].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
         <tbody>{f.outreachByChannel.map((g: any) => <tr key={g.channel}><th scope="row">{g.channel}</th>
           <td>{g.contacted}</td><td>{g.replied}</td><td>{g.useful}</td><td>{g.offered}</td><td>{g.confirmed}</td><td>{g.screens}</td>
         </tr>)}</tbody>
-      </table></div>
+      </Table>
     </FoldRow>}
     <Wordings/>
-    {f.startupOutreach?.length > 0 && <FoldRow label="Startup outreach by signal" title="Startup outreach by signal" say={f.startupOutreach.map((g: any) => `${g.source}: ${g.replied} of ${g.contacted} replied`).join(' · ')}><div style={{overflowX: 'auto'}}><table>
+    {f.startupOutreach?.length > 0 && <FoldRow label="Startup outreach by signal" title="Startup outreach by signal" say={f.startupOutreach.map((g: any) => `${g.source}: ${g.replied} of ${g.contacted} replied`).join(' · ')}><Table>
       <thead><tr><th scope="col">Signal</th><th scope="col">People contacted</th><th scope="col">Message replies</th><th scope="col">Useful replies</th><th scope="col">Referrals</th><th scope="col">Linked applications</th><th scope="col">Interviews</th></tr></thead>
       <tbody>{f.startupOutreach.map((g: any) => <tr key={g.source}><th scope="row">{g.source}</th><td>{g.contacted}</td><td>{g.replied}</td><td>{g.qualified}</td><td>{g.referred}</td><td>{g.applications}</td><td>{g.interviews}</td></tr>)}</tbody>
-    </table></div></FoldRow>}
+    </Table></FoldRow>}
   </Section></Columns>;
 }
 
@@ -164,8 +164,8 @@ export function Autofill() {
   const pct = (n: number, of: number) => `${Math.round(100 * n / Math.max(1, of))}%`;
   const measure = async () => { setBusy(true); try { setR(await fetch('/api/v1/insights/forms').then(x => x.json())); } finally { setBusy(false); } };
   return <><RunMeasures/><h2>Autofill by site</h2>
-    {f && (f.sites.length ? <div style={{overflowX: 'auto'}}><table><thead><tr><th scope="col">Site</th><th scope="col">Fills ({f.days} days)</th><th scope="col">No required question open</th><th scope="col">Fields left for you</th><th scope="col">Left open most</th></tr></thead>
-      <tbody>{f.sites.map((s: any) => <tr key={s.site}><th scope="row">{s.site}</th><td>{s.fills}</td><td>{s.complete} ({pct(s.complete, s.fills)})</td><td>{s.leftForYou}</td><td>{s.top.map((t: any) => `${t.label} (${t.n})`).join(' · ')}</td></tr>)}</tbody></table></div>
+    {f && (f.sites.length ? <Table><thead><tr><th scope="col">Site</th><th scope="col">Fills ({f.days} days)</th><th scope="col">No required question open</th><th scope="col">Fields left for you</th><th scope="col">Left open most</th></tr></thead>
+      <tbody>{f.sites.map((s: any) => <tr key={s.site}><th scope="row">{s.site}</th><td>{s.fills}</td><td>{s.complete} ({pct(s.complete, s.fills)})</td><td>{s.leftForYou}</td><td>{s.top.map((t: any) => `${t.label} (${t.n})`).join(' · ')}</td></tr>)}</tbody></Table>
       : <p className="provenance">No Fills in the last {f.days} days.</p>)}
     <p><button className="secondary" disabled={busy} onClick={() => void measure()}>{busy ? 'Measuring…' : 'Measure every form read with today\'s answers'}</button></p>
     {r && <><p>{r.forms} forms read. Every required question answered: <strong>{r.complete} ({pct(r.complete, r.forms)})</strong> now · {r.afterOnce} ({pct(r.afterOnce, r.forms)}) after you answer {r.reusable} reusable questions once in Needs you · {r.afterOnceAndTicks} ({pct(r.afterOnceAndTicks, r.forms)}) with the consent boxes you tick on the page.</p>
@@ -214,7 +214,7 @@ function MockInterview({jobId, questions, stories, onSaved}: {jobId: string; que
       <button className="primary" onClick={() => ask(0)}>Start practice</button></>}
     {q && <><p><strong>Question {i + 1} of {questions.length}:</strong> {q} <button className="text-button" onClick={() => say(q)}>Hear it again</button></p>
       <textarea aria-label="Your answer" rows={5} style={{width: '100%'}} value={text} onChange={e => setText(e.target.value)} placeholder={listening ? 'Listening… speak your answer' : 'Type or speak your answer'}/>
-      <div className="detail-actions">{SR && (where === 'local' || online) && <button onClick={() => listening ? rec.current?.stop() : listen()}>{listening ? 'Stop listening' : 'Speak'}</button>}
+      <div className="detail-actions">{SR && (where === 'local' || online) && <button className="secondary" onClick={() => listening ? rec.current?.stop() : listen()}>{listening ? 'Stop listening' : 'Speak'}</button>}
         <button className="primary" onClick={next}>{i + 1 < questions.length ? 'Next question' : 'Finish'}</button></div></>}
     {done.length > 0 && <><ul>{done.map((d, k) => <li key={k}><strong>{d.q}</strong><div style={{fontSize: 'var(--type-small)', color: 'var(--ink-muted)'}}>{d.tips.join(' ')}</div></li>)}</ul>
       {!q && <button className="primary" onClick={() => void save()}>Save practice to notes</button>}</>}
@@ -240,6 +240,6 @@ export function InterviewPacket({jobId}: {jobId: string}) {
     <div className="detail-actions"><label>Round <input type="number" min={1} max={20} value={round} onChange={e => setRound(Number(e.target.value))} style={{width: 50}}/></label>
       <label>When <input type="datetime-local" value={when} onChange={e => setWhen(e.target.value)}/></label>
       <textarea aria-label="Note" rows={3} style={{flex: 1, minWidth: 260}} value={note} onChange={e => setNote(e.target.value)} placeholder="Who you met, what they asked, what to follow up"/>
-      <button disabled={!note.trim()} onClick={async () => { await fetch(`/api/v1/jobs/${jobId}/interview/notes`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({round, note, ...(when ? {at: new Date(when).getTime()} : {})})}); setNote(''); setWhen(''); await load(); }}>Save note</button></div>
+      <button className="secondary" disabled={!note.trim()} onClick={async () => { await fetch(`/api/v1/jobs/${jobId}/interview/notes`, {method: 'POST', headers: {'content-type': 'application/json'}, body: JSON.stringify({round, note, ...(when ? {at: new Date(when).getTime()} : {})})}); setNote(''); setWhen(''); await load(); }}>Save note</button></div>
   </section>;
 }

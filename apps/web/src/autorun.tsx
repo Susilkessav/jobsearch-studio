@@ -7,7 +7,7 @@ import {changeRun, ScheduleTime} from './application-actions.tsx';
 import React, {useEffect, useState} from 'react';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
-import {FoldRow, Row, Section} from './pieces.tsx';
+import {FoldRow, Row, Section, Table} from './pieces.tsx';
 import {FieldCheck} from './run-measures.tsx';
 import {clockSeconds, dayOf, dayTime} from './dates.ts';
 
@@ -77,9 +77,9 @@ export function NavMemory() {
   return <FoldRow label="Ways to the application Studio learned" title="Ways to the application Studio learned" say={`${sites.length} site${sites.length === 1 ? '' : 's'} · ${sites.filter(s => !s.approved).length} not approved yet`}>
     <p className="provenance">Where Fill found no form, the navigator chose which link or button opens the application (from the page's words only, never your answers). Approve one and that site no longer asks the model.</p>
     {error && <p role="alert">{error}</p>}
-    <table><thead><tr><th scope="col">Site</th><th scope="col">Pressed</th><th scope="col">Times</th><th scope="col"></th></tr></thead>
+    <Table><thead><tr><th scope="col">Site</th><th scope="col">Pressed</th><th scope="col">Times</th><th scope="col"></th></tr></thead>
       <tbody>{sites.map(s => <tr key={s.host}><th scope="row">{s.host}</th><td>"{s.text}"{s.why ? <small> · {s.why}</small> : null}</td><td>{s.uses}</td>
-        <td>{s.approved ? 'Approved ' : <button className="secondary" onClick={act(s.host, 'approve')}>Approve</button>} <button className="text-button" onClick={act(s.host, 'forget')}>Forget</button></td></tr>)}</tbody></table>
+        <td>{s.approved ? 'Approved ' : <button className="secondary" onClick={act(s.host, 'approve')}>Approve</button>} <button className="text-button" onClick={act(s.host, 'forget')}>Forget</button></td></tr>)}</tbody></Table>
   </FoldRow>;
 }
 
@@ -94,12 +94,12 @@ function SiteHealth({health}: {health: Health[]}) {
   const runs = health.reduce((n, h) => n + h.week.runs, 0), clean = health.reduce((n, h) => n + h.week.clean, 0);
   return <FoldRow label="Site health, last 7 days" title="Site health, last 7 days" say={`${clean} of ${runs} runs clean, on ${health.length} site${health.length === 1 ? '' : 's'}`}>
     <p className="provenance">Clean: the run reached the form and nothing broke on Studio's side (a question waiting for you counts as clean). Broken: no form, a changed page, the resume not shown, the wrong form, or a field that failed to fill.</p>
-    <table><thead><tr><th scope="col">Site</th><th scope="col">Clean</th><th scope="col">Week before</th><th scope="col">By extension version</th><th scope="col">Submitted</th><th scope="col">Top stops</th></tr></thead>
+    <Table><thead><tr><th scope="col">Site</th><th scope="col">Clean</th><th scope="col">Week before</th><th scope="col">By extension version</th><th scope="col">Submitted</th><th scope="col">Top stops</th></tr></thead>
       <tbody>{health.map(h => <tr key={h.site}><th scope="row">{h.site}</th>
         <td>{pct(h.week)} <small>of {h.week.runs}</small></td><td>{pct(h.before)}</td>
         <td>{h.versions.map(v => <small key={v.version}>{v.version}: {v.clean}/{v.runs} </small>)}</td>
         <td>{h.submitted}{h.confirmed ? <small> ({h.confirmed} confirmed)</small> : null}</td>
-        <td><small>{h.codes.map(c => `${c.code.replace(/_/g, ' ')} ${c.n}`).join(', ')}</small></td></tr>)}</tbody></table>
+        <td><small>{h.codes.map(c => `${c.code.replace(/_/g, ' ')} ${c.n}`).join(', ')}</small></td></tr>)}</tbody></Table>
   </FoldRow>;
 }
 
@@ -127,11 +127,11 @@ export function SiteTrust() {
     <SiteHealth health={d.health || []} />
     <FoldRow label="Clean submissions by site" title="Clean submissions by site" say={d.sites.length ? `${d.sites.length} site${d.sites.length === 1 ? '' : 's'} · ${d.need} needed to submit by itself` : 'None yet'}>
     {!d.sites.length ? <p className="provenance">No clean submissions yet. On a site that isn't Tested, Auto-apply fills the form and shows what it would send; approve it, then press Submit on the page yourself.</p>
-    : <table><thead><tr><th scope="col">Site</th><th scope="col">Clean submissions</th><th scope="col"></th></tr></thead>
+    : <Table><thead><tr><th scope="col">Site</th><th scope="col">Clean submissions</th><th scope="col"></th></tr></thead>
       <tbody>{d.sites.map(s => <tr key={s.site}><th scope="row">{s.site}</th>
         <td>{s.clean.length} of {d.need}{s.clean.length ? <small> · {s.clean.slice(-3).map(c => c.company).join(', ')}</small> : null}</td>
         <td>{s.builtIn ? 'Tested' : s.trusted ? <>Trusted {dayOf(s.trusted.at)} <button className="text-button" onClick={act(s.site, 'untrust')}>Stop</button></>
-          : s.suggest ? 'Ready: yours to decide above' : 'not yet'}</td></tr>)}</tbody></table>}</FoldRow>
+          : s.suggest ? 'Ready: yours to decide above' : 'not yet'}</td></tr>)}</tbody></Table>}</FoldRow>
   </Section>;
 }
 
@@ -143,10 +143,10 @@ export function SavedLinks() {
   useEffect(() => { void call('/employer-links').then(d => setLinks(d.links)).catch(() => {}); }, []);
   if (!links.length) return null;
   const open = links.filter(l => l.status === 'open'), rest = links.filter(l => l.status !== 'open'), n = new Set(open.map(l => l.jobId)).size;
-  const table = (rows: SavedLink[]) => <table><thead><tr><th scope="col">Job</th><th scope="col">Saved link</th><th scope="col">Why it isn't used</th></tr></thead>
+  const table = (rows: SavedLink[]) => <Table><thead><tr><th scope="col">Job</th><th scope="col">Saved link</th><th scope="col">Why it isn't used</th></tr></thead>
     <tbody>{rows.map(l => <tr key={`${l.jobId} ${l.link}`}><th scope="row">{l.company} · <a href={`#application/${l.jobId}`}>{l.title}</a>{l.location ? <small> · {l.location}</small> : null}</th>
       <td><a href={l.link} target="_blank" rel="noreferrer">{(() => { try { return new URL(l.link).hostname; } catch { return 'link'; } })()} ↗</a>{l.opened ? null : <small> · no longer opened</small>}</td>
-      <td>{l.why}{l.use ? <> Job: <a href={`#application/${l.use.id}`}>{l.use.title}</a></> : null}{l.status === 'open' ? null : <small> · {l.status}</small>}</td></tr>)}</tbody></table>;
+      <td>{l.why}{l.use ? <> Job: <a href={`#application/${l.use.id}`}>{l.use.title}</a></> : null}{l.status === 'open' ? null : <small> · {l.status}</small>}</td></tr>)}</tbody></Table>;
   return <FoldRow label="Saved employer links to review" title="Saved employer links to review" say={`${n} open job${n === 1 ? '' : 's'}`}>
     <p className="provenance">Two openings can have the same employer, title and place, so a link found that way doesn't prove which job it is. Auto-apply doesn't use these links. Your own Fill can, unless something conflicts. Nothing here is deleted. Run <code>npm run backup</code> before you change any of these jobs.</p>
     {open.length > 0 && table(open)}

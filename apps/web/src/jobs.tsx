@@ -4,7 +4,7 @@
 import React from 'react';
 import type {Job} from '../../../packages/contracts/src/index.ts';
 import {label, originLabel, ORIGINS, sponsorshipLabel} from './labels.ts';
-import {Choice, Columns, Row, SettingRow, SideCard, useWide} from './pieces.tsx';
+import {Choice, Columns, Menu, Row, SettingRow, SideCard, useWide} from './pieces.tsx';
 import {PrepareBar} from './prepare.tsx';
 
 export type Way = 'list' | 'deck' | 'one';
@@ -27,11 +27,7 @@ export function JobControls({inbox, f, set, search, setSearch, way}: {inbox: boo
     {way}
     <label className="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input aria-label="Search jobs" placeholder="Filter this list" value={search} onChange={e => setSearch(e.target.value)}/></label>
-    {/* Closes when you go elsewhere on the page, or with Escape. */}
-    <details className="filters" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false; }}
-      onKeyDown={e => { if (e.key === 'Escape') { e.currentTarget.open = false; e.currentTarget.querySelector('summary')!.focus(); } }}>
-      <summary className={on ? 'on' : undefined}>Filters{on ? ` · ${on} on` : ''}</summary>
-      <div className="filters-panel" role="group" aria-label="Filters" tabIndex={-1}>
+    <Menu label="Filters" title={`Filters${on ? ` · ${on} on` : ''}`} on={!!on}>
         <div className="chips">{(inbox ? [...KINDS, ['skips', 'Fit-check skips'] as [string, string]] : KINDS).map(([k, name]) => chip('tab', k, name, 'all'))}</div>
         <div className="chips">{['data', 'ai', 'backend', 'analytics'].map(r => chip('role', r, label(r)))}</div>
         <div className="chips">{['remote', 'hybrid', 'onsite'].map(a => chip('arrangement', a, a[0].toUpperCase() + a.slice(1)))}</div>
@@ -42,7 +38,7 @@ export function JobControls({inbox, f, set, search, setSearch, way}: {inbox: boo
         <select aria-label="Filter by source" title="Where Studio found the job" value={f.origin} onChange={e => set('origin', e.target.value)}>
           <option value="">Every source</option>{Object.entries(ORIGINS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         <button type="button" className="secondary density" aria-pressed={f.dense} title="One line per job" onClick={() => set('dense', !f.dense)}>{f.dense ? 'Comfortable rows' : 'Compact rows'}</button>
-      </div></details>
+      </Menu>
     <select aria-label="Sort jobs" title={ORDER[f.sort || (inbox ? 'recent' : 'found')]} value={f.sort} onChange={e => set('sort', e.target.value)}>
       <option value="">{inbox ? 'Newest posted' : 'Recently found'}</option><option value="recommended">Most recommended</option>
       {inbox ? <option value="found">Recently found</option> : <option value="recent">Newest posted</option>}<option value="company">Company A–Z</option></select>

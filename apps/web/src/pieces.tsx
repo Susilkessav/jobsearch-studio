@@ -10,15 +10,16 @@ export function PageHeader({parent, title, children}: {parent?: string; title: s
     <div className="topbar-right">{children}</div>
   </header>;
 }
-export type Tab = {key: string; name: string; heading?: string; count?: number; unit?: string; mark?: 'done' | 'now'; current: boolean; open: () => void};
+export type Tab = {key: string; name: string; heading?: string; count?: number; unit?: string; mark?: 'done' | 'now'; tone?: string; current: boolean; open: () => void};
 // A tab with a heading starts a group: the tabs up to the next heading share one tray, with the heading above it.
-export function PageTabs({label, tabs}: {label: string; tabs: Tab[]}) {
-  const button = (t: Tab) => <button key={t.key} aria-current={t.current ? 'page' : undefined} onClick={t.open}>{t.mark && <i className={`tab-mark ${t.mark}`} role="img" aria-label={t.mark === 'done' ? 'done' : 'needs you'}>{t.mark === 'done' ? '✓' : ''}</i>}{t.name}{t.count !== undefined && <span title={t.unit}> {t.count} <small>{t.unit}</small></span>}</button>;
+// tone: the tabs are stages, each in its stage's colour (tones.ts). after: a button that belongs to the tabs.
+export function PageTabs({label, tabs, after}: {label: string; tabs: Tab[]; after?: React.ReactNode}) {
+  const button = (t: Tab) => <button key={t.key} className={t.tone} aria-current={t.current ? 'page' : undefined} onClick={t.open}>{t.tone && <i className="stage-dot" aria-hidden="true"/>}{t.mark && <i className={`tab-mark ${t.mark}`} role="img" aria-label={t.mark === 'done' ? 'done' : 'needs you'}>{t.mark === 'done' ? '✓' : ''}</i>}{t.name}{t.count !== undefined && <span title={t.unit}> {t.count} <small>{t.unit}</small></span>}</button>;
   const groups: Tab[][] = [];
   for (const t of tabs) if (t.heading || !groups.length) groups.push([t]); else groups[groups.length - 1].push(t);
-  return <nav className={tabs.some(t => t.heading) ? 'workspace-subnav grouped' : 'workspace-subnav'} aria-label={label}>{groups.map(g => g[0].heading
+  return <nav className={`workspace-subnav${tabs.some(t => t.heading) ? ' grouped' : tabs.some(t => t.tone) ? ' stages' : ''}`} aria-label={label}>{groups.map(g => g[0].heading
     ? <div key={g[0].key} className="subnav-group" role="group" aria-label={g[0].heading}><b className="subnav-heading" aria-hidden="true">{g[0].heading}</b><div>{g.map(button)}</div></div>
-    : g.map(button))}</nav>;
+    : g.map(button))}{after}</nav>;
 }
 
 // The page's main column with its cards beside it; the cards go below when there's no room.
@@ -46,11 +47,29 @@ export function Row({mark, tone, title, say, jobId, current, pick, children}: {m
 
 // A row that opens in place: a list or a tool too long for the page, one line until you want it.
 // linked: a link points at this row (#outreach/bank), so it opens and comes into view. open: it starts open where it is.
-export function FoldRow({label, title, say, linked, id, open, children}: {label: string; title: React.ReactNode; say?: React.ReactNode; linked?: boolean; id?: string; open?: boolean; children: React.ReactNode}) {
-  const box = useRef<HTMLDetailsElement>(null);
+// lazy: not drawn until it is opened, so a rarely used part costs nothing while shut.
+export function FoldRow({label, title, say, linked, id, open, lazy, children}: {lazy?: boolean; label: string; title: React.ReactNode; say?: React.ReactNode; linked?: boolean; id?: string; open?: boolean; children: React.ReactNode}) {
+  const box = useRef<HTMLDetailsElement>(null), [seen, setSeen] = useState(!lazy || !!open);
   useEffect(() => { if (linked && box.current) { box.current.open = true; box.current.scrollIntoView({block: 'start'}); } }, [linked]);
-  return <section aria-label={label} id={id}><details className="row-fold" ref={box} open={open || undefined}><summary className="row"><div className="row-main"><strong>{title}</strong>{say && <p>{say}</p>}</div><span className="row-go">See</span></summary>
-    <div className="row-inside">{children}</div></details></section>;
+  return <section aria-label={label} id={id}><details className="row-fold" ref={box} open={open || undefined} onToggle={e => { if (e.currentTarget.open) setSeen(true); }}><summary className="row"><div className="row-main"><strong>{title}</strong>{say && <p>{say}</p>}</div><span className="row-go">See</span></summary>
+    <div className="row-inside">{seen && children}</div></details></section>;
+}
+// The choices a row has beyond its first ones; opening one row's closes another's.
+export function More({children}: {children: React.ReactNode}) {
+  return <details className="row-more" name="row-more"><summary>More</summary><div className="detail-actions">{children}</div></details>;
+}
+// A button that opens a small panel beside a list's find box. It closes when you go elsewhere on the page, or with Escape;
+// not when you go to another window to copy something. on: something in it is set.
+export function Menu({label, title, on, opened, children}: {label: string; title: React.ReactNode; on?: boolean; opened?: (open: boolean) => void; children: React.ReactNode}) {
+  return <details className="filters" onToggle={e => opened?.(e.currentTarget.open)}
+    onBlur={e => { if (document.hasFocus() && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false; }}
+    onKeyDown={e => { if (e.key === 'Escape') { e.currentTarget.open = false; e.currentTarget.querySelector('summary')!.focus(); } }}>
+    <summary className={on ? 'on' : undefined}>{title}</summary>
+    <div className="filters-panel" role="group" aria-label={label} tabIndex={-1}>{children}</div></details>;
+}
+// Every table: one look (style.css), and a wide one scrolls inside its own box.
+export function Table({children}: {children: React.ReactNode}) {
+  return <div className="table"><table>{children}</table></div>;
 }
 
 // One setting or fact: its name, its value now (or the control that changes it), and help under the name.

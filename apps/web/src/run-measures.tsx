@@ -1,6 +1,7 @@
 // How automatic applying is doing, in four measures (docs/UNIVERSAL-APPLYING.md §2), and your check of a filled form,
 // which is the only thing that can say its answers were right. Every number opens to its jobs.
 import {useEffect, useState} from 'react';
+import {Table} from './pieces.tsx';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
 import {dayOf} from './dates.ts';
@@ -28,8 +29,8 @@ export function RunMeasures() {
   return <><h2>Automatic runs by site</h2>
     {!m.all.jobs.length ? <p className="provenance">No automatic runs in the last {m.days} days.</p> : <>
       <p className="provenance">The last {m.days} days, each job once: copies of one posting are one job. "Correct" is only what you checked yourself, on a job's page after Fill; a form with nothing left open isn't called correct.</p>
-      <div style={{overflowX: 'auto'}}><table><thead><tr><th scope="col">Site</th><th scope="col">Jobs started</th><th scope="col">Reached the right form</th><th scope="col">Correct on first check</th><th scope="col">Needed you</th><th scope="col">Confirmed</th></tr></thead>
-        <tbody>{[...m.sites, ...(m.sites.length > 1 ? [m.all] : [])].map(s => <tr key={s.site}><th scope="row">{s.site}</th>{cell(s)}</tr>)}</tbody></table></div>
+      <Table><thead><tr><th scope="col">Site</th><th scope="col">Jobs started</th><th scope="col">Reached the right form</th><th scope="col">Correct on first check</th><th scope="col">Needed you</th><th scope="col">Confirmed</th></tr></thead>
+        <tbody>{[...m.sites, ...(m.sites.length > 1 ? [m.all] : [])].map(s => <tr key={s.site}><th scope="row">{s.site}</th>{cell(s)}</tr>)}</tbody></Table>
       {m.sites.map(s => <details key={s.site}><summary>{s.site}: the jobs behind each number</summary>
         <h3>Reached the right form, first run</h3>{all(s.reached.first, k => ({yes: 'Yes', no: 'No', unknown: 'Not known (before this was kept)'})[k]!)}
         <h3>Your first check</h3>{all(s.check, k => CHECK[k])}

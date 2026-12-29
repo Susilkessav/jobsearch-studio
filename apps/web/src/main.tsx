@@ -20,7 +20,6 @@ import {RecipeStudy} from './recipes.tsx';
 import {ApplicationWorkspace} from './workspace.tsx';
 import {WorkingChip, ActivityNow} from './activity.tsx';
 import {ThemeButton, Appearance} from './theme.tsx';
-import {Fold} from './find.tsx';
 import {SourceYield} from './yield.tsx';
 import {BETA} from './beta.ts';
 import {call} from './call.ts';
@@ -37,7 +36,7 @@ import {Answers,NotifySwitch} from './tracking.tsx';
 import {Today} from './today.tsx';
 import {ImportBox} from './import.tsx';
 import {ResumeModeDefault} from './resume.tsx';
-import {Columns, FoldRow, PageHeader, PageTabs, Section} from './pieces.tsx';
+import {Columns, FoldRow, PageHeader, PageTabs, Section, Table} from './pieces.tsx';
 import {System} from './system.tsx';
 import {prepareApplication, preparationMessage} from './prepare.tsx';
 const posts = () => import('./posts.tsx');
@@ -87,13 +86,13 @@ function Activity(){const rows=useRecent();
   return <Section title="Recent">{!rows.length?<p>Nothing yet since you opened Studio.</p>:<ul className="activity" aria-live="polite">{rows.map((r,i)=><li key={r.at+r.kind+i}><a href={`#application/${r.jobId}`}>{r.say}</a> · {r.job} · {clock(r.at)}</li>)}</ul>}</Section>;}
 function SupportTable(){const [t,setT]=useState<any>(null);useEffect(()=>{void fetch('/api/v1/support').then(r=>r.json()).then(setT).catch(()=>{});},[]);
   if(!t?.platforms?.length)return null;
-  return <section><h2>Where Fill works</h2><p className="provenance">Tested: {t.levels.tested} Partial: {t.levels.partial} Unsupported: {t.levels.unsupported}</p><table><thead><tr><th>Site</th><th>Step</th><th>Support</th><th>Evidence</th></tr></thead><tbody>{t.platforms.flatMap((p:any)=>p.steps.map((s:any)=><tr key={p.platform+s.step}><td>{p.platform}</td><td>{s.step}</td><td>{s.level}</td><td>{s.evidence}</td></tr>))}</tbody></table></section>;}
+  return <section><h2>Where Fill works</h2><p className="provenance">Tested: {t.levels.tested} Partial: {t.levels.partial} Unsupported: {t.levels.unsupported}</p><Table><thead><tr><th>Site</th><th>Step</th><th>Support</th><th>Evidence</th></tr></thead><tbody>{t.platforms.flatMap((p:any)=>p.steps.map((s:any)=><tr key={p.platform+s.step}><td>{p.platform}</td><td>{s.step}</td><td>{s.level}</td><td>{s.evidence}</td></tr>))}</tbody></Table></section>;}
 // The job-site accounts Fill created or signed in to, and where each stands (never the password: that is in Keychain).
 const ACCOUNT_STATE:Record<string,string>={created:'Created',waiting_email:'Waiting for the email',verified:'Verified',signed_in:'Signed in',needs_you:'Needs you',failed:'Needs you'};
 function AccountsTable(){const [a,setA]=useState<any[]|null>(null);useEffect(()=>{void fetch('/api/v1/accounts').then(r=>r.json()).then(d=>setA(d.accounts)).catch(()=>{});},[]);
   if(!a?.length)return null;
   const needs=a.filter(x=>ACCOUNT_STATE[x.state]==='Needs you').length;
-  return <FoldRow label="Job-site accounts" title="Job-site accounts" say={`${a.length} site${a.length===1?'':'s'}${needs?` · ${needs} need${needs===1?'s':''} you`:''}`}><p className="provenance">New accounts use a separate password per employer site, kept in macOS Keychain. Older Workday accounts may still use your original shared login.</p><table><thead><tr><th>Site</th><th>Email</th><th>State</th><th>Note</th><th>Updated</th></tr></thead><tbody>{a.map(x=><tr key={x.host}><td>{x.host}</td><td>{x.email}</td><td>{ACCOUNT_STATE[x.state]||x.state}</td><td>{x.note||''}</td><td>{dayTime(x.updatedAt)}</td></tr>)}</tbody></table></FoldRow>;}
+  return <FoldRow label="Job-site accounts" title="Job-site accounts" say={`${a.length} site${a.length===1?'':'s'}${needs?` · ${needs} need${needs===1?'s':''} you`:''}`}><p className="provenance">New accounts use a separate password per employer site, kept in macOS Keychain. Older Workday accounts may still use your original shared login.</p><Table><thead><tr><th>Site</th><th>Email</th><th>State</th><th>Note</th><th>Updated</th></tr></thead><tbody>{a.map(x=><tr key={x.host}><td>{x.host}</td><td>{x.email}</td><td>{ACCOUNT_STATE[x.state]||x.state}</td><td>{x.note||''}</td><td>{dayTime(x.updatedAt)}</td></tr>)}</tbody></Table></FoldRow>;}
 const viewLabels: Record<string, string> = {today:'Today',deck:'To decide',inbox:'To decide',all:'All jobs',targets:'Companies to follow',startups:'Startups',posts:'Hiring posts',applications:'Pipeline',people:'People',insights:'Reports',answers:'Profile & answers',rules:'Auto-apply',outreach:'Outreach',sources:'Sources',settings:'System',activity:'Activity',setup:'Setup'};
 // What each Jobs view is for, in one line under its tabs (the section was hard to understand).
 const VIEW_SAY: Record<string, string> = {
@@ -330,10 +329,10 @@ function Workspace({view,active,part,item,focus}:{view:string;active:boolean;par
     <Section title="Links and accounts">
     <SavedLinks/>
     <NavMemory/>
-    {!BETA&&<AccountsTable/>}{/* Everything about applying in one place (phase 8): the job-site accounts and Fill's diagnostics moved here from System; quiet until opened. */}<Fold className="diagnostics" summary="How Fill is doing: where it works, Fill by site, recipe study and saved page layouts">
+    {!BETA&&<AccountsTable/>}{/* Everything about applying in one place (phase 8): the job-site accounts and Fill's diagnostics moved here from System; quiet until opened. */}<FoldRow lazy label="How Fill is doing" title="How Fill is doing" say="Where it works, Fill by site, recipe study and saved page layouts">
     <SupportTable/>
     <Autofill/>
-    <RecipeStudy/></Fold></Section>
+    <RecipeStudy/></FoldRow></Section>
     <LetterBank/></Columns>:
     view==='outreach'?<Columns>
     <Section title="Outreach" say="How your emails and messages go out. Studio never presses Send on LinkedIn.">
@@ -367,10 +366,14 @@ function Workspace({view,active,part,item,focus}:{view:string;active:boolean;par
   {!loading&&!oneAtATime&&(cursor||jobs.length>shown)&&<button className="secondary load-more" disabled={paging} onClick={()=>void more()}>{paging?'Loading more…':'Load more opportunities'}</button>}
   <div className="footnote"><span className="live-dot"/> Evidence, not guesses. Import time is kept separate from employer publication time.<a href="/api/v1/export">Export inventory ↗</a></div></>}
   </section></React.Suspense></main>
-  {active&&modal&&<WorkspaceDialog labelledBy="modal-title" close={()=>setModal(null)}><section className="modal"><button className="close" aria-label="Close dialog" onClick={()=>setModal(null)}><Icon name="close"/></button><div className="eyebrow">GROW YOUR INBOX</div><h2 id="modal-title">{modal==='source'?'Follow an employer board':'Bring an opportunity in'}</h2><p>{modal==='source'?'Start with the employer’s own careers page. We’ll check its link to the board.':'Paste job links from any careers site. Each is read, fit-checked, and gets a JD file and a resume draft.'}</p>{error&&<div role="alert" className="banner error">{error}</div>}{modal==='source'?<form onSubmit={submit}>{field('company','Company name',{required:true,placeholder:'Example Company'})}{field('careersUrl','Official employer careers URL',{required:true,type:'url',placeholder:'https://company.com/careers'})}{field('board','Job board link (optional)',{required:false,placeholder:'Leave blank: Studio finds it on the careers page'})}<div className="hint">Public collection every 3 hours. An unverified board remains clearly labeled.</div><button className="primary submit" disabled={saving}>{saving?'Queuing…':'Add and collect board'}<Icon name="arrow"/></button></form>:<ImportBox close={()=>setModal(null)} onImported={()=>void load()} openJob={id=>{setModal(null);void open({id} as Job);}}/>}</section></WorkspaceDialog>}
+  {active&&modal&&<WorkspaceDialog labelledBy="modal-title" close={()=>setModal(null)}><section className="modal"><button className="close" aria-label="Close dialog" onClick={()=>setModal(null)}><Icon name="close"/></button><h2 id="modal-title">{modal==='source'?'Follow an employer board':'Bring an opportunity in'}</h2><p>{modal==='source'?'Start with the employer’s own careers page. We’ll check its link to the board.':'Paste job links from any careers site. Each is read, fit-checked, and gets a JD file and a resume draft.'}</p>{error&&<div role="alert" className="banner error">{error}</div>}{modal==='source'?<form onSubmit={submit}>{field('company','Company name',{required:true,placeholder:'Example Company'})}{field('careersUrl','Official employer careers URL',{required:true,type:'url',placeholder:'https://company.com/careers'})}{field('board','Job board link (optional)',{required:false,placeholder:'Leave blank: Studio finds it on the careers page'})}<div className="hint">Public collection every 3 hours. An unverified board remains clearly labeled.</div><button className="primary submit" disabled={saving}>{saving?'Queuing…':'Add and collect board'}<Icon name="arrow"/></button></form>:<ImportBox close={()=>setModal(null)} onImported={()=>void load()} openJob={id=>{setModal(null);void open({id} as Job);}}/>}</section></WorkspaceDialog>}
   </div>;
 }
-function Empty({type,action}:{type:string;action:()=>void}){return <div className="empty"><div className="empty-illustration"><div/><div/><div/><span><Icon name={type==='sources'?'sources':'inbox'}/></span></div><div className="eyebrow">YOUR SEARCH STARTS HERE</div><h2>{type==='sources'?'Go straight to the source.':type==='filtered'?'No matches in this view.':'Make room for the right opportunity.'}</h2><p>{type==='sources'?'Add a Greenhouse, Ashby or Lever employer board to collect public openings and track source health.':type==='filtered'?'Try another queue or loosen your filters. Saved jobs remain in your shortlist.':'Import a job you’ve found, or add an employer board. We’ll keep the original evidence and explain what matches.'}</p><button className="secondary" onClick={action}><Icon name="plus"/>{type==='sources'?'Add your first board':'Import an opportunity'}</button><div className="empty-bottom">No sample jobs. Your inventory begins with real evidence.</div></div>;}
+function Empty({type,action}:{type:string;action:()=>void}){
+  const [title,say]=type==='sources'?['No employer boards yet','Add a Greenhouse, Ashby or Lever board and Studio reads its open jobs for you.']
+    :type==='filtered'?['No jobs in this view','Loosen your filters or try another list. Jobs you saved stay in your shortlist.']
+    :['No jobs yet','Import a job you found, or follow an employer’s board. Studio then checks how well each one fits you.'];
+  return <div className="empty"><h2>{title}</h2><p>{say}</p><button className="secondary" onClick={action}><Icon name="plus"/>{type==='sources'?'Add your first board':'Import a job from a link'}</button></div>;}
 moveButtons();
 createRoot(document.getElementById('root')!).render(<App/>);
 // A newer build is served: a bar to reload, never a reload by itself (see watchForUpdate).

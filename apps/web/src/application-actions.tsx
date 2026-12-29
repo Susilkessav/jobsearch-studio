@@ -25,6 +25,6 @@ export function ResolveSubmission({jobId, dispatchId, busy, saved, failed}: {
     catch (e) { failed((e as Error).message); }
     finally { setSaving(false); }
   };
-  return <button disabled={busy || saving} onClick={() => void resolve()}>
+  return <button className="secondary" disabled={busy || saving} onClick={() => void resolve()}>
     {saving ? 'Recording…' : 'I verified it was not submitted'}</button>;
 }

@@ -127,7 +127,7 @@ export function PacketReview({jobId}: {jobId: string}) {
         {actions.queue && <button className="primary" disabled={busy}
           onClick={() => void update('queue')}>{when ? 'Schedule automatic submission' : 'Queue automatic submission'}</button>}
         {(actions.approveAndQueue || actions.queue) && <ScheduleTime label="Submit at (leave empty for now)" value={when} set={setWhen}/>}
-        {actions.revoke && <button disabled={busy} onClick={() => void update('revoke')}>
+        {actions.revoke && <button className="secondary" disabled={busy} onClick={() => void update('revoke')}>
           {queued ? 'Cancel automatic submission and revoke approval' : 'Revoke approval'}</button>}
 
       </div>}

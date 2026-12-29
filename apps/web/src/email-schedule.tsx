@@ -32,7 +32,7 @@ export function EmailSchedule({id, saved, disabled}: {id:string; saved:()=>Promi
         <label>Choose a later time in your browser time zone (optional)<input type="datetime-local" value={later} onChange={e=>setLater(e.target.value)}/></label>
         <button className="primary" disabled={busy||disabled} onClick={()=>void run(true)}>Approve &amp; schedule</button>
       </>}
-      <button disabled={busy} onClick={()=>setPreview(null)}>Close preview</button>
+      <button className="secondary" disabled={busy} onClick={()=>setPreview(null)}>Close preview</button>
     </>}
     {note && <p role="status">{note} <a href="#startups/outbox">Open Outbox</a></p>}
   </div>;

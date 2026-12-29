@@ -5,25 +5,22 @@
 <title>JobSearch Studio</title>
 <style>
   /* The dashboard's look (apps/web/src/style.css): white or black, soft grey cards, pill buttons, and one dark stage for the
-     job you are on. Green does it, coral says no, blue only looks or waits. Light or dark follows the Mac. */
+     job you are on. Green does it; every other button is grey. Light or dark follows the Mac. */
   :root { --bg:#fff; --fg:#0b0c0b; --muted:#5c625e; --line:#e4e6e4; --ok:#007a43; --warn:#8a5a00; --bad:#b3261e; --chip:#f4f5f4; --hover:#e9ebe9;
-    --go:#00ff81; --people:#f88379; --sky:#82c8e5; --stage:#0b0c0b; --stage-ink:#f5f7f6; --glide:cubic-bezier(.22,1,.36,1); color-scheme: light dark; }
+    --go:#00ff81; --stage:#0b0c0b; --stage-ink:#f5f7f6; --glide:cubic-bezier(.22,1,.36,1); color-scheme: light dark; }
   @media (prefers-color-scheme: dark) { :root { --bg:#0b0c0b; --fg:#f5f7f6; --muted:#a3aaa6; --line:#2a2d2b; --ok:#00ff81; --warn:#ffc24d; --bad:#ff9a8f; --chip:#171918; --hover:#242725; --stage:#171918; } }
   body { margin:0; padding:18px 16px 28px; font:13px/1.5 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--fg); -webkit-font-smoothing:antialiased; }
   h1 { margin:0 0 16px; } .logo { display:block; width:150px; height:auto; } .name { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
   h2 { font-size:15px; font-weight:700; letter-spacing:-.02em; margin:24px 0 8px; }
   button, select, input, textarea { font:inherit; }
   button, a.primary { box-sizing:border-box; min-height:36px; padding:7px 15px; border:0; border-radius:999px; background:var(--chip); color:var(--fg); font-weight:600; cursor:pointer; transition:transform .25s var(--glide), background-color .2s, box-shadow .25s var(--glide); }
-  button.primary, a.primary { background:var(--fg); color:var(--bg); } a.primary { display:inline-flex; align-items:center; text-decoration:none; }
+  :is(button, a).primary { background:var(--go); color:#0b0c0b; font-weight:700; box-shadow:0 3px 0 color-mix(in srgb, var(--go) 52%, #0b0c0b); } a.primary { display:inline-flex; align-items:center; text-decoration:none; }
   button:disabled { opacity:.5; cursor:default; } button.small { min-height:28px; padding:3px 12px; font-size:12px; }
   button:hover:not(:disabled):not(.primary) { background:var(--hover); } button:hover:not(:disabled), a.primary:hover { transform:translateY(-1px); }
   button:active:not(:disabled), a.primary:active { transform:scale(.96); }
   button:focus-visible, a:focus-visible { outline:2px solid var(--ok); outline-offset:3px; }
-  :is(#fill, #fillmore, #tplfill, #savetoken) { background:var(--go); color:#0b0c0b; font-weight:700; box-shadow:0 3px 0 color-mix(in srgb, var(--go) 52%, #0b0c0b); }
-  :is(#fill, #fillmore, #tplfill, #savetoken):active:not(:disabled) { transform:translateY(3px); box-shadow:0 0 0 #0b0c0b; }
+  :is(button, a).primary:active:not(:disabled) { transform:translateY(3px); box-shadow:0 0 0 #0b0c0b; }
   #fill { flex:1; min-height:44px; font-size:15px; } #refresh { min-height:44px; }
-  :is(#manual-match-no, #stopwait), :is(#manual-match-no, #stopwait):hover:not(:disabled) { background:color-mix(in srgb, var(--people) 38%, var(--bg)); }
-  :is(#tell-later, #suggest, #emailcode, #tplcopy), :is(#tell-later, #suggest, #emailcode, #tplcopy):hover:not(:disabled) { background:color-mix(in srgb, var(--sky) 38%, var(--bg)); }
   button.copied, button.copied:hover:not(:disabled) { color:#0b0c0b; background:var(--go); }
   button.copy-failed { color:var(--bad); }
   input, select, textarea { width:100%; box-sizing:border-box; min-height:36px; margin:3px 0; padding:7px 12px; border:1px solid var(--line); border-radius:12px; background:var(--bg); color:var(--fg); }
@@ -32,7 +29,7 @@
   textarea { min-height:72px; resize:vertical; }
   a { color:inherit; text-underline-offset:3px; } summary { cursor:pointer; }
   [hidden] { display:none !important; } /* a row's display:flex must not show what fits another page */
-  nav.row { gap:2px; padding:4px; border-radius:999px; background:var(--chip); } nav.row button { flex:1; min-height:32px; background:none; color:var(--muted); } nav.row button.primary { background:var(--fg); color:var(--bg); }
+  nav.row { gap:2px; padding:4px; border-radius:999px; background:var(--chip); } nav.row button { flex:1; min-height:32px; background:none; color:var(--muted); } nav.row button.primary, nav.row button.primary:active:not(:disabled) { background:var(--fg); color:var(--bg); box-shadow:none; transform:none; }
   .row { display:flex; gap:8px; margin:12px 0; flex-wrap:wrap; align-items:center; } .muted { color:var(--muted); }
   .card { border-radius:18px; padding:16px; margin:12px 0; background:var(--chip); } .card :where(button:not(.primary)) { background:var(--bg); } .card > :first-child { margin-top:0; } .card > :last-child { margin-bottom:0; }
   .startup-card h3 { margin:0 0 4px; font-size:15px; letter-spacing:-.02em; } .startup-card p { margin:4px 0; }

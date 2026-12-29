@@ -1,7 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {Fold} from './find.tsx';
 import {useLive} from './live.ts';
-import {Section, SettingRow} from './pieces.tsx';
+import {FoldRow, Section, SettingRow, Table} from './pieces.tsx';
 import {dayOf, dayTime} from './dates.ts';
 
 // Settings → System: which model each task uses, what may leave your Mac, the month's cap, and every call made.
@@ -42,15 +41,15 @@ export function AIModels() {
         <button className="text-button" disabled={!!running} onClick={() => void bench(t.bench, t.model)}>{running === `${t.bench}|${t.model}` ? 'Running…' : 'Run the benchmark (about a cent)'}</button></p>}
     </SettingRow>)}
     {msg && <p role="alert">{msg}</p>}
-    {d.benchQuestions?.length > 0 && <Fold summary={`The last answers benchmark, question by question (${d.benchQuestions[0].model})`}>
+    {d.benchQuestions?.length > 0 && <FoldRow lazy label="The last answers benchmark" title="The last answers benchmark, question by question" say={d.benchQuestions[0].model}>
       <p className="provenance">Your answer to each wording was held out; "asked you" means it didn't pick. A pick it was sure of (0.9 or more) would have filled without you.</p>
-      <div style={{overflowX: 'auto'}}><table><thead><tr><th scope="col">Question</th><th scope="col">Your answer</th><th scope="col">Rules</th><th scope="col">Model (sure)</th></tr></thead>
+      <Table><thead><tr><th scope="col">Question</th><th scope="col">Your answer</th><th scope="col">Rules</th><th scope="col">Model (sure)</th></tr></thead>
         <tbody>{d.benchQuestions[0].questions.map((q: any, i: number) => { const bad = (x: string | null) => x != null && x !== q.yours;
           return <tr key={i}><th scope="row">{q.label}</th><td>{q.yours}</td><td style={{color: bad(q.rules) ? 'var(--bad-ink)' : undefined}}>{q.rules ?? 'asked you'}</td>
-            <td style={{color: bad(q.model) ? 'var(--bad-ink)' : undefined}}>{q.model ? `${q.model} (${q.sure})` : 'asked you'}</td></tr>; })}</tbody></table></div></Fold>}
-    {d.recent.length > 0 && <Fold summary={`Last ${d.recent.length} calls`}><ul>{d.recent.map((c: any) => <li key={c.id}>
+            <td style={{color: bad(q.model) ? 'var(--bad-ink)' : undefined}}>{q.model ? `${q.model} (${q.sure})` : 'asked you'}</td></tr>; })}</tbody></Table></FoldRow>}
+    {d.recent.length > 0 && <FoldRow lazy label="Last calls" title={`Last ${d.recent.length} calls`}><ul>{d.recent.map((c: any) => <li key={c.id}>
       {dayTime(c.at)} · {c.task || 'other'} · {c.provider === 'cloud' ? `${c.model}, ${c.tokens_in} in / ${c.tokens_out} out, ${usd(c.cost_usd)}` : 'local'}{c.note ? ` · ${c.note}` : ''}
-      {c.hasSent ? <> · <button className="text-button" onClick={() => void fetch(`/api/v1/models/calls/${c.id}`).then(r => r.json()).then(setSent)}>what was sent</button></> : null}</li>)}</ul></Fold>}
+      {c.hasSent ? <> · <button className="text-button" onClick={() => void fetch(`/api/v1/models/calls/${c.id}`).then(r => r.json()).then(setSent)}>what was sent</button></> : null}</li>)}</ul></FoldRow>}
     {sent?.sent && <details open><summary>Sent for {sent.task} to {sent.model}</summary><pre className="description">{sent.sent}</pre></details>}
   </Section>;
 }

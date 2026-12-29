@@ -3,9 +3,9 @@ import {taskHref, taskStatus} from './tasks.tsx';
 import {AddPerson} from './outreach.tsx';
 import React, {useEffect, useState} from 'react';
 import {useLive} from './live.ts';
-import {FindBar, Fold} from './find.tsx';
+import {FindBar} from './find.tsx';
 import {matches} from './find-rules.ts';
-import {FoldRow, Row, Section} from './pieces.tsx';
+import {FoldRow, More, Row, Section, Table} from './pieces.tsx';
 import {dayOf, dayTime} from './dates.ts';
 
 // Jobs → Hiring posts: people's posts about openings, captured from a LinkedIn or X search you opened (side panel →
@@ -130,7 +130,7 @@ export function HiringPosts({postId, xOnly}: {postId?: string; xOnly?: boolean} 
     l.email && !l.posters.some((p: any) => p.contactId && p.email === l.email) ? <a className="secondary" href={`#people/${encodeURIComponent(l.company || '')}`} title="Add them in People with this address (from the post) and draft the email there">Email {l.email}</a> : null,
     <button className="text-button" onClick={() => void mark(l.posters.map((p: any) => p.postId), 'skipped')}>Skip</button>,
   ].filter(Boolean).map((x, i) => <React.Fragment key={i}>{x}</React.Fragment>);
-  const more = (all: React.ReactNode[]) => all.length <= 2 ? all : <>{all.slice(0, 2)}<details className="row-more" name="row-more"><summary>More</summary><div className="detail-actions">{all.slice(2)}</div></details></>;
+  const more = (all: React.ReactNode[]) => all.length <= 2 ? all : <>{all.slice(0, 2)}<More>{all.slice(2)}</More></>;
   return <><Section title={`${xOnly ? 'Openings from X posts' : 'Openings from posts'} · ${leads ? sourceLeads.length : '…'}`}
     action={<div className="detail-actions">{postId && <a href="#posts">Show all hiring posts</a>}<a href={xOnly ? '#posts' : '#posts/x'}>{xOnly ? 'All hiring posts' : 'X hiring posts'}</a>{xOnly && <a href="#startups">Startups</a>}</div>}
     say={<>Collected each day by Apify and Bluesky (<a href="#sources">settings in Settings → Sources</a>). Several people posting about one opening are one row.
@@ -159,16 +159,16 @@ export function HiringPosts({postId, xOnly}: {postId?: string; xOnly?: boolean} 
     </React.Fragment>)}</div> : <p role="status">{!leads ? 'Loading openings…' : q.trim() ? 'No opening matches.' : 'None yet.'}</p>}
     {!q.trim() && found.length > shownN && <button className="show-all" onClick={() => setShownN(n => n + 20)}>Show 20 more ({found.length - shownN} left)</button>}
   </Section>
-  <Fold summary={`Capture posts yourself · ${d.searches.length} role searches on LinkedIn and X`}>
+  <FoldRow lazy label="Capture posts yourself" title="Capture posts yourself" say={`${d.searches.length} role searches on LinkedIn and X`}>
     <p className="sect-say">Open a search, scroll to load posts, then press <strong>Capture hiring posts on this page</strong> in the side panel. Studio reads only that page and keeps each post once.</p>
-    <div style={{overflowX: 'auto'}}><table><thead><tr><th scope="col">Role</th><th scope="col">LinkedIn (latest, 24 hours)</th><th scope="col">X (latest)</th></tr></thead>
-      <tbody>{d.searches.map((s: any) => <tr key={s.role}><th scope="row">{s.role}</th><td><a href={s.linkedin} target="_blank" rel="noreferrer">Open on LinkedIn</a></td><td><a href={s.x} target="_blank" rel="noreferrer">Open on X</a></td></tr>)}</tbody></table></div>
+    <Table><thead><tr><th scope="col">Role</th><th scope="col">LinkedIn (latest, 24 hours)</th><th scope="col">X (latest)</th></tr></thead>
+      <tbody>{d.searches.map((s: any) => <tr key={s.role}><th scope="row">{s.role}</th><td><a href={s.linkedin} target="_blank" rel="noreferrer">Open on LinkedIn</a></td><td><a href={s.x} target="_blank" rel="noreferrer">Open on X</a></td></tr>)}</tbody></Table>
     <details><summary>Edit the roles searched</summary><textarea rows={5} value={roleText} onChange={e => setRoles(e.target.value)} aria-label="Roles, one per line"/>
-      <p><button className="secondary" onClick={() => void save()}>Save</button></p></details></Fold>
-  <Fold open={!!postId} summary={postId ? 'Captured post' : `Every captured post · ${captured.length}`}>
+      <p><button className="secondary" onClick={() => void save()}>Save</button></p></details></FoldRow>
+  <FoldRow lazy open={!!postId} label="Captured posts" title={postId ? 'Captured post' : `Every captured post · ${captured.length}`}>
     {captured.length === 0 ? <p>{postId ? 'This captured post is no longer available.' : 'None yet.'}</p> : captured.map((p: any) =>
       <Row key={p.id} mark={p.author || '?'} title={p.author || 'Someone'} say={<>{[p.headline, p.site === 'x' ? 'X' : p.site === 'bluesky' ? 'Bluesky' : 'LinkedIn', p.posted, p.status === 'reached' && 'Outreach recorded'].filter(Boolean).join(' · ')}
         <span className="post-text">{!postId && p.text.length > 600 ? p.text.slice(0, 600) + '…' : p.text}</span>
         <a href={p.url} target="_blank" rel="noreferrer">The post</a>{p.links.slice(0, 3).map((l: string) => <React.Fragment key={l}> · <a href={l} target="_blank" rel="noreferrer">{l.replace(/^https?:\/\//, '').slice(0, 40)}</a></React.Fragment>)}</>}/>)}
-  </Fold></>;
+  </FoldRow></>;
 }

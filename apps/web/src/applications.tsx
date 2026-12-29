@@ -13,7 +13,7 @@ import {FlipCards} from './flip.tsx';
 import {ResumeQueue} from './resumes.tsx';
 import {WorkingTag} from './activity.tsx';
 import {FindBar, Group} from './find.tsx';
-import {Choice, Row} from './pieces.tsx';
+import {Choice, More, PageTabs, Row} from './pieces.tsx';
 import {matches as textMatches, weekGroup} from './find-rules.ts';
 import {setJobState} from './act.tsx';
 import {DuplicateQueue} from './duplicates.tsx';
@@ -80,9 +80,9 @@ function PipelineStages({stage, search, setSearch}: {stage?: string; search: str
   useEffect(() => { load().catch(e => setError(e.message)); call('/needs').then(setAsks).catch(() => {}); }, []);
   useLive(load, undefined, 3000);
   useEffect(() => {
-    const bar = stages.current, selected = bar?.querySelector<HTMLElement>('[aria-selected=true]');
+    const bar = stages.current?.querySelector('nav'), selected = bar?.querySelector<HTMLElement>('[aria-current=page]');
     if (bar && selected && bar.scrollWidth > bar.clientWidth)
-      bar.scrollLeft = selected.offsetLeft - (bar.clientWidth - selected.offsetWidth) / 2;
+      bar.scrollLeft = selected.offsetLeft - bar.offsetLeft - (bar.clientWidth - selected.offsetWidth) / 2;
   }, [tab, !!d, allStages, search]);
   if (error) return <p role="alert">{error}</p>;
   if (!d) return <p role="status">Loading the pipeline…</p>;
@@ -109,9 +109,9 @@ function PipelineStages({stage, search, setSearch}: {stage?: string; search: str
       <DuplicateQueue/>
       <Choice label="Pipeline view" value={board ? 'board' : 'list'} options={[['list', 'List'], ['board', 'Board']]} set={v => setBoard(v === 'board')}/>
       {/* Stages with nothing in them are hidden; "Show all stages" brings them back. */}
-      {!board && <div ref={stages} className="tabs" role="tablist" aria-label="Stage">{TABS.filter(([key]) => allStages || count(key) || key === current || key === 'needs').map(([key, name]) => <button role="tab" aria-selected={current === key} key={key} className={`${current === key ? 'selected ' : ''}${tone(key)}`}
-        onClick={() => { if (key === 'resume') location.hash = '#applications/resume'; else setTab(key); }}><i className="stage-dot" aria-hidden="true"/>{name} {count(key)}</button>)}
-        {TABS.some(([key]) => !count(key) && key !== current) && <button className="text-button" onClick={() => setAllStages(!allStages)}>{allStages ? 'Hide empty stages' : 'Show all stages'}</button>}</div>}
+      {!board && <div ref={stages}><PageTabs label="Stage" tabs={TABS.filter(([key]) => allStages || count(key) || key === current || key === 'needs').map(([key, name]) => ({key, name, count: count(key), tone: tone(key), current: current === key,
+        open: () => { if (key === 'resume') location.hash = '#applications/resume'; else setTab(key); }}))}
+        after={TABS.some(([key]) => !count(key) && key !== current) && <button className="text-button" onClick={() => setAllStages(!allStages)}>{allStages ? 'Hide empty stages' : 'Show all stages'}</button>}/></div>}
     </FindBar>
     {board && <div className="pipe-board" aria-label="Pipeline board">{BOARD.map(key => { const list = grouped.get(key) || [], name = TABS.find(t => t[0] === key)![1];
       return <section className={`pipe-col ${tone(key)}`} key={key} aria-label={name}><h3>{name} <span>{list.length}</span></h3>
@@ -143,22 +143,22 @@ function PipelineStages({stage, search, setSearch}: {stage?: string; search: str
       const choices = [
         unsure && <ResolveSubmission key="unsure" jobId={r.id} dispatchId={unsure} busy={!!busy}
           saved={async () => { setRecovery('Recorded as not submitted.'); await load(); }} failed={setRecovery}/>,
-        !held && a?.state === 'waiting_outreach' && <button key="reached" disabled={!!busy} onClick={auto(r.id, 'reached_out', 'Noted. It will be filled 10–12 hours from now.')}>I reached out</button>,
-        atLimit(r) && <button key="anyway" disabled={!!busy} title="Send this one too, though you are at your limit for this company"
+        !held && a?.state === 'waiting_outreach' && <button className="secondary" key="reached" disabled={!!busy} onClick={auto(r.id, 'reached_out', 'Noted. It will be filled 10–12 hours from now.')}>I reached out</button>,
+        atLimit(r) && <button className="secondary" key="anyway" disabled={!!busy} title="Send this one too, though you are at your limit for this company"
           onClick={act('anyway' + r.id, () => call(`/jobs/${id}/company-limit`, 'POST', {action: 'override'}), () => 'Noted: Auto-apply will send this one too.')}>Apply anyway</button>,
         !held && a?.state === 'waiting_resume' && <a key="resume" href={`#review/${id}`}>Open the resume</a>,
-        held && r.earlyCareer?.status === 'stretch' && <button key="stretch" disabled={!!busy}
+        held && r.earlyCareer?.status === 'stretch' && <button className="secondary" key="stretch" disabled={!!busy}
           onClick={act('prepare' + r.id, () => call('/prepare', 'POST', {jobIds: [r.id]}), result => result.summary)}>Prepare this stretch</button>,
-        tab === 'ready' && actions.schedule && <button key="now" disabled={!!busy} title="Schedule now under current Auto-apply rules"
+        tab === 'ready' && actions.schedule && <button className="secondary" key="now" disabled={!!busy} title="Schedule now under current Auto-apply rules"
           onClick={act('now' + id, () => changeRun(r.id, 'schedule'), () => 'Scheduled under current Auto-apply settings.')}>Fill / Run now</button>,
         tab === 'needs' && r.next?.section === 'answers' && <a key="answer" href={`#application/${id}/answers`}>Answer</a>,
-        !held && actions.retry && r.next?.again !== false && tab !== 'yourself' && <button key="retry" disabled={!!busy} onClick={auto(r.id, 'retry')}>Run Fill again</button>,
+        !held && actions.retry && r.next?.again !== false && tab !== 'yourself' && <button className="secondary" key="retry" disabled={!!busy} onClick={auto(r.id, 'retry')}>Run Fill again</button>,
         ['ready', 'needs', 'yourself'].includes(tab) && <a key="open" href={href}>Open</a>,
         (tab === 'ready' || a?.packetReview) && <a key="packet" href={`#application/${id}/packet`}>Review what will be sent</a>,
         !held && a?.state === 'waiting_outreach' && r.company && <FindPeople key="people" company={r.company}/>,
         (a?.url || r.url) && <a key="posting" href={a?.url || r.url} target="_blank" rel="noreferrer">Open posting ↗</a>,
-        (tab === 'yourself' || tab === 'needs' && !r.dispatch && actions.remove) && <button key="skip" disabled={!!busy} onClick={skip(r.id)}>Skip job</button>,
-        tab !== 'yourself' && actions.remove && <button key="remove" disabled={!!busy} onClick={auto(r.id, 'remove')}>Remove from Auto-apply</button>,
+        (tab === 'yourself' || tab === 'needs' && !r.dispatch && actions.remove) && <button className="secondary" key="skip" disabled={!!busy} onClick={skip(r.id)}>Skip job</button>,
+        tab !== 'yourself' && actions.remove && <button className="secondary" key="remove" disabled={!!busy} onClick={auto(r.id, 'remove')}>Remove from Auto-apply</button>,
       ].filter(Boolean) as React.ReactElement[];
       const [first, ...more] = choices, [why, ...whys] = a?.reason && ['needs', 'yourself'].includes(tab) ? String(a.reason).split(/;\s+(?![^()]*\))/) : [];
       return <Row key={r.id} jobId={r.id} mark={r.company} tone={tone(tab)} title={<>{r.company} · <a href={href}>{r.title}</a> <WorkingTag jobId={r.id}/></>} say={<>
@@ -168,7 +168,7 @@ function PipelineStages({stage, search, setSearch}: {stage?: string; search: str
         {r.others?.length > 0 && <><br/>Same role, {r.others.length + 1} postings: {r.location || 'this one'}{r.others.map((o: any) => <React.Fragment key={o.id}> · <a href={`#application/${encodeURIComponent(o.id)}${o.next ? '/' + o.next.section : ''}`}>{o.location || 'another posting'}</a></React.Fragment>)}</>}
         {!r.dispatch && ['preparing', 'resume', 'ready', 'needs', 'yourself', 'held'].includes(tab) && r.earlyCareer?.status !== 'target' && r.earlyCareer?.evidence &&
           <><br/><span>{r.earlyCareer.status === 'stretch' ? 'Stretch' : 'Outside your experience range'} · {r.earlyCareer.evidence}</span></>}</>}>
-        {first}{more.length > 0 && <details className="row-more" name="row-more"><summary>More</summary><div className="detail-actions">{more}</div></details>}
+        {first}{more.length > 0 && <More>{more}</More>}
       </Row>; })}/>)}
   </section>;
 }

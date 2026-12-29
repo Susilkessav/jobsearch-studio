@@ -53,7 +53,7 @@ test('Every screen agrees, job by job, and every page keeps its controls', {time
         const tile = page.getByRole('navigation', {name: 'Where things stand'}).getByRole('link', {name: label});
         await page.waitForFunction(() => !/…/.test(document.querySelector('.counts-row')?.textContent || '…'));
         assert.equal(await tile.locator('b').innerText(), String(stages[key]), label);
-        await tile.click(); await page.getByRole('tab', {name: `${label} ${stages[key]}`, selected: true}).waitFor();
+        await tile.click(); await page.locator('.stages [aria-current=page]').filter({hasText: `${label} ${stages[key]}`}).waitFor();
         await page.goBack(); await page.locator('.counts-row').waitFor();
       }
       await page.close();

@@ -70,7 +70,7 @@ export function ResumePanel({jobId, label}: {jobId: string; label: string}) {
     {s.draftTask?.state === 'failed' && <div role="alert" className="banner error">The resume draft failed: {s.draftTask.error}</div>}
     {s.draftMissing && !s.linked && <div role="alert" className="banner error">
       <p>The previous draft files are no longer available.{s.dismissed ? ' This job is skipped; restore it above before preparing a new resume.' : ' Write a new draft to review and approve.'}</p>
-      {!s.dismissed && <button disabled={busy || ['queued', 'running'].includes(s.draftTask?.state) || !!t?.aiBan} onClick={async () => {
+      {!s.dismissed && <button className="secondary" disabled={busy || ['queued', 'running'].includes(s.draftTask?.state) || !!t?.aiBan} onClick={async () => {
         setBusy(true); setMsg('');
         try { await call(`/jobs/${jobId}/draft/regenerate`, 'POST', {}); await load(); }
         catch (e) { setMsg((e as Error).message); } finally { setBusy(false); }

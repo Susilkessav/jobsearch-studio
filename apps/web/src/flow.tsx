@@ -2,7 +2,7 @@
 // lane C picks as few as it does, and what a day's runs left to look at. Today shows one line only when there is something.
 import {useEffect, useState} from 'react';
 import {call} from './call.ts';
-import {FoldRow, Row} from './pieces.tsx';
+import {FoldRow, Row, Table} from './pieces.tsx';
 
 const HOLD: Record<string, [string, string]> = {
   form: ["Only a job board's ad", "Studio looks for the employer's own posting; apply on the employer's site until then"],
@@ -29,9 +29,9 @@ export function HeldBack() {
   const top = [...f.holds].sort((a: any, b: any) => b.jobs - a.jobs)[0], why = Object.entries(f.lane.why as Record<string, number>).sort((a, b) => b[1] - a[1]);
   return <FoldRow label="What holds jobs back" title={`What holds jobs back · ${f.open} open`} say={`${f.clear.jobs} have nothing in the way${top ? ` · most often: ${HOLD[top.key][0].toLowerCase()} (${top.jobs})` : ''}`}>
     <p className="provenance">Open jobs the fit check likes. A job can be held by several things; "only this" means fixing it is enough. 60 a day is a limit, not a target.</p>
-    <div style={{overflowX: 'auto'}}><table><thead><tr><th scope="col">Held by</th><th scope="col">Jobs</th><th scope="col">Only this</th><th scope="col">What helps</th></tr></thead>
+    <Table><thead><tr><th scope="col">Held by</th><th scope="col">Jobs</th><th scope="col">Only this</th><th scope="col">What helps</th></tr></thead>
       <tbody>{f.holds.map((h: any) => <tr key={h.key}><th scope="row">{HOLD[h.key][0]}</th><td>{h.jobs}</td><td>{h.only}</td>
-        <td><details><summary>{HOLD[h.key][1]}</summary><Jobs ids={h.ids} all={h.jobs} names={f.names}/></details></td></tr>)}</tbody></table></div>
+        <td><details><summary>{HOLD[h.key][1]}</summary><Jobs ids={h.ids} all={h.jobs} names={f.names}/></details></td></tr>)}</tbody></Table>
     {f.ads.all > 0 && <p>For {f.ads.found} of the {f.ads.all} ads Studio found what may be the employer's own posting; it is its own job, and you choose one of the two.</p>}
     <h3>Picked by lane C</h3>
     <p>{jobs(f.lane.fresh)} posted in the last 48 hours; {f.lane.picked} fit{f.lane.picked === 1 ? 's' : ''} the rule now.{why.length > 0 && ` Not picked: ${why.map(([k, n]) => `${LANE[k]} (${n})`).join(', ')}.`}</p>

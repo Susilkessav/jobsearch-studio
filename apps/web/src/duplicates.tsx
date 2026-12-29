@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {FoldRow} from './pieces.tsx';
+import {FoldRow, Menu} from './pieces.tsx';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
 import {dayTime} from './dates.ts';
@@ -9,19 +9,18 @@ export function DuplicateQueue(){
   const load=async()=>{const d=await call('/duplicates');setData(d);setError('');};
   useEffect(()=>{if(open)void load().catch(e=>setError(e.message));},[open]);
   useLive(()=>open?load().catch(e=>setError(e.message)):undefined);
-  return <details className="panel" onToggle={e=>setOpen(e.currentTarget.open)}>
-    <summary>Review possible duplicates{data?` · ${data.total} groups`:''}</summary>
+  return <Menu label="Possible duplicates" title={`Review possible duplicates${data?` · ${data.total} groups`:''}`} opened={setOpen}>
     <p>Matching company and title suggest a comparison; they do not prove two listings are the same opening. Groups with approved resumes appear first.</p>
-    {error&&<p role="alert">{error} <button onClick={()=>void load().catch(e=>setError(e.message))}>Retry</button></p>}
+    {error&&<p role="alert">{error} <button className="secondary" onClick={()=>void load().catch(e=>setError(e.message))}>Retry</button></p>}
     {open&&!data&&!error&&<p role="status">Finding records to compare…</p>}
     {data?.groups.map((g:any)=><p key={g.jobId}><a href={`#application/${g.jobId}/duplicates`}>{g.company} · {g.title}</a>
       {' '}· {g.records} records · {g.approvedResumes} approved resume(s)</p>)}
     {data?.total===0&&<p>No unresolved company/title matches.</p>}
-    {data?.nextOffset!==null&&data?.nextOffset!==undefined&&<button onClick={async()=>{
+    {data?.nextOffset!==null&&data?.nextOffset!==undefined&&<button className="secondary" onClick={async()=>{
       try{const next=await call(`/duplicates?offset=${data.nextOffset}`);setData({...next,groups:[...data.groups,...next.groups]});}
       catch(e){setError((e as Error).message);}
     }}>Show more groups</button>}
-  </details>;
+  </Menu>;
 }
 
 export function DuplicateReview({jobId}: {jobId:string}) {
@@ -37,7 +36,7 @@ export function DuplicateReview({jobId}: {jobId:string}) {
     }catch(e){setError((e as Error).message);}finally{setBusy('');}
   };
   if(!data)return error?<FoldRow label="Duplicates" title="Duplicate check unavailable">
-    <p role="alert">{error}</p><button onClick={()=>void load().catch(e=>setError(e.message))}>Retry duplicate check</button></FoldRow>:null;
+    <p role="alert">{error}</p><button className="secondary" onClick={()=>void load().catch(e=>setError(e.message))}>Retry duplicate check</button></FoldRow>:null;
   if(!data.candidates.length&&!data.reconciled.length)return null;
   const title=data.candidates.length?`Possible duplicates: ${data.candidates.length}`:'Duplicate records reconciled';
   return <FoldRow label="Duplicates" title={title} open={location.hash.endsWith('/duplicates')}
@@ -57,9 +56,9 @@ export function DuplicateReview({jobId}: {jobId:string}) {
         This choice does not grant automatic submission permission or prove a new application URL.</p>
       {p.blocked&&<p role="note">{p.blocked}</p>}
       <div className="detail-actions">
-        <button disabled={!!busy||!!p.blocked} onClick={()=>void decide(p,'same')}>Same opening · reconcile</button>
-        <button disabled={!!busy} onClick={()=>void decide(p,'different')}>Different openings</button>
-        <button disabled={!!busy} onClick={()=>void decide(p,'later')}>Decide later</button>
+        <button className="secondary" disabled={!!busy||!!p.blocked} onClick={()=>void decide(p,'same')}>Same opening · reconcile</button>
+        <button className="secondary" disabled={!!busy} onClick={()=>void decide(p,'different')}>Different openings</button>
+        <button className="secondary" disabled={!!busy} onClick={()=>void decide(p,'later')}>Decide later</button>
       </div>
     </article>)}
     {data.reconciled.map((j:any)=><RetainedHistory key={j.id} id={j.id}/>)}

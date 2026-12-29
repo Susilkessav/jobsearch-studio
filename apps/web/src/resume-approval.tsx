@@ -103,8 +103,8 @@ export function ApprovalRecovery() {
   return <aside className="panel approval-recovery" role="status">
     {items.map(d => <p key={d.token}>{missing.includes(d.token) ? 'No approval recorded yet' : 'Checking approval'} for {d.label}.{' '}
       <a href={`#application/${d.jobId}/resume`}>Review resume</a>
-      {missing.includes(d.token) && <button onClick={() => forget(d.token)}>Dismiss status</button>}</p>)}
-    {notice && <p>{notice} <button onClick={() => setNotice('')}>Dismiss</button></p>}
+      {missing.includes(d.token) && <button className="secondary" onClick={() => forget(d.token)}>Dismiss status</button>}</p>)}
+    {notice && <p>{notice} <button className="secondary" onClick={() => setNotice('')}>Dismiss</button></p>}
   </aside>;
 }
 
@@ -130,7 +130,7 @@ export function ManualResume({jobId, texSha256, label, saved}: {
   return <section className="manual-resume">
     <button className="primary" disabled={!ready || saving || !!error} onClick={() => void approve()}>
       {saving ? 'Saving approval…' : 'Approve resume'}</button>
-    {error ? <p role="alert">{error} <button onClick={() => {
+    {error ? <p role="alert">{error} <button className="secondary" onClick={() => {
       setReady(false); setProof(undefined); setError(''); setAttempt(n => n + 1);
     }}>Check again</button></p> : !ready && <p role="status">Checking this resume…</p>}
     {proof?.warnings?.length ? <p>{proof.warnings.join(' · ')}</p> : null}

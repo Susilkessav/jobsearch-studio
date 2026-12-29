@@ -309,7 +309,7 @@ test('a stage has one colour on every screen', {timeout: 60000}, async () => {
     assert.equal(await color('.ring-apply .ring-track', 'stroke'), dot.submitted, 'the Apply ring is the colour of Submitted');
     mark.needs = await color('.row-mark.tone-answer');
     await goTo(page, studio.base, 'applications/needs');
-    assert.equal(await color('.tabs .selected .stage-dot'), dot.needs); assert.equal(await color('.row .row-mark'), mark.needs);
+    assert.equal(await color('.stages [aria-current=page] .stage-dot'), dot.needs); assert.equal(await color('.row .row-mark'), mark.needs);
     await goTo(page, studio.base, `application/${studio.jobs.needs[0]}`);
     assert.equal(await page.locator('.job-pane .pill.tone-answer').count(), 1, 'the job says it in the same colour');
     assert.deepEqual(studio.errors, []);
@@ -379,7 +379,7 @@ test('Today shows What to know with the numbers its buttons open, and a goal of 
     assert.deepEqual(await rows.locator('strong').allInnerTexts(), want.map(k => k.title));
     const way = want.find(k => k.key === 'way')!, n = parseInt(way.title);
     await rows.filter({hasText: way.title}).getByRole('link').click(); await page.waitForURL(`**/${way.href}`);
-    await page.getByRole('tab', {selected: true, name: new RegExp(` ${n}$`)}).waitFor();
+    await page.locator('.stages [aria-current=page]').filter({hasText: new RegExp(` ${n}\\s*$`)}).waitFor();
     const bare = page.locator('.sect').filter({has: page.getByRole('heading', {name: 'What to know'})}); await goTo(page, studio.base, 'today'); await rows.first().waitFor();
     assert.equal(await bare.evaluate(e => { const c = e.cloneNode(true) as HTMLElement; c.querySelectorAll('.row').forEach(r => r.remove()); document.body.append(c); const d = getComputedStyle(c).display; c.remove(); return d; }), 'none', 'no heading without rows');
     const put = (b: object) => page.evaluate(async b => (await fetch('/api/v1/deck/settings', {method: 'PUT', headers: {'content-type': 'application/json'}, body: JSON.stringify(b)})).status, b);

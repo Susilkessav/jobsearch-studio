@@ -52,7 +52,7 @@ Trial fills the form and stops before Submit:
 
 ![Interview practice with likely questions and feedback](docs/images/interview-prep.gif)
 
-The pictures were taken before this preview, so a few show buttons it leaves out.
+Everyone and every job in these pictures is made up.
 
 </details>
 

@@ -146,7 +146,7 @@ export function ApplicationWorkspace({jobId, close}: {jobId: string; close: () =
       <RunPanel jobId={jobId} submitted={!!submitted}/>
       {a?.shot && <p><Preview src={`/api/v1/jobs/${jobId}/auto/shot`} label="the last run's screenshot" image/></p>}
       {a?.state === 'waiting_outreach' && <div className="detail-actions"><FindPeople company={job.company}/>
-        <button disabled={!!busy} onClick={act('reached', async () => { await changeRun(jobId, 'reached_out'); await loadSummary(); })}>I reached out</button></div>}
+        <button className="secondary" disabled={!!busy} onClick={act('reached', async () => { await changeRun(jobId, 'reached_out'); await loadSummary(); })}>I reached out</button></div>}
       {t && early && <CompanyLimit jobId={jobId}/>}
       {!a && early && <p className="provenance">By hand: open the employer page, press Fill in the Chrome side panel, check every field and submit there. Or press Apply above and Studio fills it for you.</p>}
       {submitted?.packet && <p className="provenance">Sent: {submitted.packet.jobVersion ? `job description version ${submitted.packet.jobVersion.number}` : 'job description version unknown'} · resume {submitted.pdfSha256 ? 'the approved PDF' : 'not recorded'} · cover letter {submitted.packet.coverPdfSha256 ? 'the approved letter' : 'not sent'} · {submitted.packet.answers.length} answer(s) on record.</p>}

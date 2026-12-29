@@ -1,6 +1,4 @@
 // One look on every screen: a date, a switch, a tab or a button colour comes from its shared place, never a screen's own.
-// STILL lists the screens not moved yet, each with what it still builds by hand. A new one fails; so does one that has
-// moved and is still listed, so the list only gets shorter. When it is empty the clean-up is done.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
@@ -8,15 +6,22 @@ import {dayOf, dayTime} from '../../apps/web/src/dates.ts';
 
 const dir = 'apps/web/src/', files = readdirSync(dir).filter(f => /\.tsx?$/.test(f) && !['pieces.tsx', 'dates.ts', 'mock.ts'].includes(f));
 const using = (what: RegExp) => files.filter(f => what.test(readFileSync(dir + f, 'utf8'))).sort();
-const STILL = {
-  'its own switch': [/className="segmented/, []],
-  'its own tabs': [/className="(tabs|workspace-subnav)"/, ['applications.tsx']],
+const OWN = {
+  'its own switch': /className="segmented/,
+  'its own tabs': /className="(tabs|workspace-subnav)"|role="tab"/,
   // A part of a page that opens is a row with See (FoldRow); a triangle is only for more inside a row or a card.
-  'its own fold': [/<details[^>]*className="(fold|panel|filters|row-more)[ "]/, ['applications.tsx', 'duplicates.tsx', 'insights.tsx', 'jobs.tsx', 'outreach.tsx', 'posts.tsx', 'startup-insights.tsx']],
-} as const;
+  'its own fold or menu': /<details[^>]*className="(fold|panel|filters|row-more)[ "]/,
+  'its own table': /<table\b/,
+  'capitals spaced out as a heading': /className="eyebrow"/,
+};
 
-test('no screen builds its own switch, tabs or fold, except the ones still to move', () => {
-  for (const [name, [what, still]] of Object.entries(STILL)) assert.deepEqual(using(what), [...still], name);
+test('no screen builds its own switch, tabs, fold, menu or table: pieces.tsx has one of each', () => {
+  for (const [name, what] of Object.entries(OWN)) assert.deepEqual(using(what), [], name);
+});
+
+test('the side panel has the dashboard\'s buttons: green for the main one, never a stage\'s colour', () => {
+  const css = readFileSync('extension/sidepanel.html', 'utf8').match(/<style>([^]*?)<\/style>/)![1];
+  assert.doesNotMatch(css, /f88379|82c8e5|--people|--sky/);
 });
 
 test('every date is written one way', () => {

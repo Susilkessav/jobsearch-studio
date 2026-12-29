@@ -17,7 +17,7 @@ export function RecipeStudy() {
       <ol>{stepsOf(p.proposal).map((s, i) => <li key={i}>{s.loop ? `(${s.loop}) ` : ''}{s.op} {s.say || ''} · {JSON.stringify(s.target)}{s.value ? ` ← ${Array.isArray(s.value) ? s.value.join(' / ') : s.value}` : ''}{s.optional ? ' (optional)' : ''}</li>)}</ol>
       <p>Stops before: {p.proposal?.stopBefore || '?'}</p>
       <div className="detail-actions"><button className="primary" disabled={!!busy || p.problems.length > 0} onClick={act('a' + p.file, () => call(`/recipes/proposals/${p.file}/approve`, 'POST', {}), d => `Approved: ${d.recipe} is in the recipe book now.`)}>Approve</button>
-        <button disabled={!!busy} onClick={act('r' + p.file, () => call(`/recipes/proposals/${p.file}/reject`, 'POST', {}), () => 'Rejected.')}>Reject</button></div></div>)}
+        <button className="secondary" disabled={!!busy} onClick={act('r' + p.file, () => call(`/recipes/proposals/${p.file}/reject`, 'POST', {}), () => 'Rejected.')}>Reject</button></div></div>)}
     {snaps.length > 0 && <><h3>Saved page layouts</h3><ul>{snaps.slice(0, 12).map(s => <li key={s}>{s} <button className="text-button" disabled={!!busy} onClick={act('s' + s, () => call('/recipes/study', 'POST', {snapshot: s}), d => d.problems.length ? `Proposed, with problems to fix: ${d.problems.join('; ')}` : 'Proposed: read its steps above.')}>{busy === 's' + s ? 'Studying…' : 'Study this page'}</button></li>)}</ul></>}
   </section>;
 }

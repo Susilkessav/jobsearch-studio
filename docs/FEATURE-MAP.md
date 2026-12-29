@@ -181,7 +181,7 @@ All stay with their screen.
 | Settings → Reports, and the job page's Interview | `ModePick`, `HowSure`, `Wordings`, `RuleCost`, `WeeklyReview`, `Figures`, `WeekBars`, `MockInterview` |
 | Resume studio, Keywords | `Weave` |
 | Navigation and Settings | `FollowedBoards`, `UpdatingMark`, `Icon`, `NavIcon`, `Activity`, `SupportTable`, `AccountsTable`, `WorkspaceDialog`, `SystemStatus`, `LooksFor`, `System`, `Workspace`, `Empty` |
-| Every screen (shared pieces, `pieces.tsx`) | `PageHeader`, `PageTabs`, `Columns`, `Section`, `Row`, `FoldRow`, `SettingRow`, `SideCard`, `OneAtATime` |
+| Every screen (shared pieces, `pieces.tsx`) | `PageHeader`, `PageTabs`, `Columns`, `Section`, `Row`, `FoldRow`, `SettingRow`, `SideCard`, `OneAtATime`, `More`, `Menu`, `Table` |
 | Pipeline, Needs you | `DraftButton` |
 | People and the job page | `PersonCard`, `SiteCheck`, `TargetSignal` |
 | Job page, Fit | `Meaning`, `Judge`, `Sponsorship`, `Freshness` |

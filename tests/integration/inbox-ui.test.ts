@@ -217,21 +217,21 @@ test('Inbox ignores old sort and pagination responses after the view changes',as
   await page.getByText('No pending or failed work.').waitFor();
   await page.getByRole('navigation',{name:'Workspace',exact:true}).getByRole('button',{name:'Pipeline'}).click();
   // One list by stage: it opens on what needs you, and a job that is only in the Auto-apply queue is a row too.
-  assert.equal(await page.getByRole('tab',{name:/Needs you 2/}).getAttribute('aria-selected'),'true');
+  assert.equal(await page.getByRole('button',{name:/^Needs you 2/}).getAttribute('aria-current'),'page');
   await page.getByRole('link',{name:'Queued role',exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Run Fill again'}).count(),1);
   assert.equal(await page.getByRole('link',{name:'Workspace role',exact:true}).getAttribute('href'),'#application/workspace-test/tracking');
   // Stages with nothing in them are hidden until you ask for them.
-  assert.deepEqual(await page.getByRole('tab').allTextContents(),['Needs you 2','Closed 1','Held for fit 1']);
+  assert.deepEqual((await page.locator('.stages button:not(.text-button)').allTextContents()).map(t=>t.trim()),['Needs you 2','Closed 1','Held for fit 1']);
   await page.getByRole('button',{name:'Show all stages'}).click();
-  assert.equal(await page.getByRole('tab').count(),10); // with Already sent: same role
-  await page.getByRole('tab',{name:'Held for fit 1'}).click();
+  assert.equal(await page.locator('.stages button:not(.text-button)').count(),10); // with Already sent: same role
+  await page.getByRole('button',{name:'Held for fit 1'}).click();
   await page.getByRole('link',{name:'Stretch role',exact:true}).waitFor();
   await page.getByText('Stretch · 3 years of experience.',{exact:true}).waitFor();
   const prepared=page.waitForRequest(r=>r.url().endsWith('/api/v1/prepare')&&r.method()==='POST');
   await page.getByRole('button',{name:'Prepare this stretch',exact:true}).click();
   assert.deepEqual((await prepared).postDataJSON(),{jobIds:['held-job']});
-  await page.getByRole('tab',{name:/Closed 1/}).click();
+  await page.getByRole('button',{name:/^Closed 1/}).click();
   await page.getByRole('link',{name:'Earlier role',exact:true}).waitFor();
   await page.getByLabel('Find an application').fill('Example');
   assert.equal(await page.getByRole('link',{name:'Earlier role',exact:true}).count(),0);
@@ -277,7 +277,7 @@ test('Inbox ignores old sort and pagination responses after the view changes',as
   await board.getByRole('region',{name:'Needs you'}).getByRole('link',{name:/Workspace role/}).waitFor();
   assert.equal(await board.getByText('Earlier role').count(),0,'closed jobs stay in the list');
   await page.getByRole('group',{name:'Pipeline view'}).getByRole('button',{name:'List'}).click();
-  await page.getByRole('tablist',{name:'Stage'}).waitFor();
+  await page.getByRole('navigation',{name:'Stage'}).waitFor();
   // Needs you opens on the applications; the questions are one press away, one application at a time.
   await page.goto('http://studio.test/#applications/needs');
   await page.getByRole('link',{name:'Queued role',exact:true}).waitFor();

@@ -47,8 +47,8 @@ export function Tasks({taskId}: {taskId?: string}) {
       say={<>{r.posting && `${r.posting.title || r.posting.url} · `}{r.attempts} attempt(s){r.state === 'queued' ? ` · next check ${dayTime(r.due_at)}` : ''}{r.error && ` · ${r.error}`}</>}>
         {r.kind === 'import' && r.result?.jobIds?.map(id => <a key={id} href={`#application/${encodeURIComponent(id)}`}>Open imported job</a>)}
         {r.kind === 'collect' && <a href={sourceHref(r.entity_id)}>Open employer board</a>}
-      {r.state === 'queued' && <button disabled={!!busy} onClick={() => void act(r.id, 'cancel')}>Cancel waiting task</button>}
-      {['failed', 'cancelled'].includes(r.state) && <button disabled={!!busy} onClick={() => void act(r.id, 'retry')}>Retry</button>}
+      {r.state === 'queued' && <button className="secondary" disabled={!!busy} onClick={() => void act(r.id, 'cancel')}>Cancel waiting task</button>}
+      {['failed', 'cancelled'].includes(r.state) && <button className="secondary" disabled={!!busy} onClick={() => void act(r.id, 'retry')}>Retry</button>}
     </Row>)}/>
   </Section>;
 }

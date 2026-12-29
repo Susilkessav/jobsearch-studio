@@ -9,7 +9,7 @@ import React, {useEffect, useRef, useState} from 'react';
 import {call} from './call.ts';
 import {useLive} from './live.ts';
 import {FindBar, FirstFew, Fold, Group} from './find.tsx';
-import {Choice, Columns, FoldRow, PageTabs, Row, Section, SettingRow, SideCard, useWide} from './pieces.tsx';
+import {Choice, Columns, FoldRow, Menu, PageTabs, Row, Section, SettingRow, SideCard, useWide} from './pieces.tsx';
 import {DeckSettings} from './deck.tsx';
 import {matches as textMatches, shortRole} from './find-rules.ts';
 import {clock, dayOf, dayTime} from './dates.ts';
@@ -282,7 +282,7 @@ export function People({company, contactId, messageId, inline}: {company?: strin
     <FindBar label="Find a person" value={search} onChange={setSearch} shown={matches.length} total={people?.length}>
       {companies.length > 6 && !company && <select aria-label="Show one company" value={only} onChange={e => { setOnly(e.target.value); setOn(null); }}><option value="">Every company</option>
         {companies.map(co => <option key={co} value={co}>{co}{people!.some(p => p.company === co && isDue(p)) ? ' ● due' : ''}</option>)}</select>}
-      <details className="filters"><summary>Add a person</summary><div className="filters-panel"><AddPerson key={company || ''} company={company} done={load}/></div></details>
+      <Menu label="Add a person" title="Add a person"><AddPerson key={company || ''} company={company} done={load}/></Menu>
       <PageTabs label="People filters" tabs={PEOPLE_FILTERS.map(([name, re]) => ({key: name, name, count: count(re), current: filter === name, open: () => show(name)}))}/>
       {grouped && groups.length > 1 && <button className="secondary" onClick={() => setFolded(open)}>{open ? 'Fold all' : 'Open all'}</button>}
     </FindBar>
