@@ -6,6 +6,7 @@ import {call, remembered} from './call.ts';
 import {onChange} from './live.ts';
 import {MODES, coverageText} from './resume.tsx';
 import {BulkReview} from './resume-batch.tsx';
+import {Choice, Section} from './pieces.tsx';
 import {matches} from './find-rules.ts';
 import {workspaceShortcut} from './shortcuts.ts';
 import {readReviewSession, saveReviewSession, withoutVersion, type ReviewView} from './resume-session.ts';
@@ -236,34 +237,28 @@ export function ResumeQueue({query = ''}: {query?: string}) {
     addEventListener('keydown', key); return () => removeEventListener('keydown', key);
   });
   const warnings = preview?.warnings ?? cur?.warnings ?? [];
-  if (error && !items) return <section className="panel"><p role="alert">{error}</p><button onClick={() => requestRows.current()}>Retry</button></section>;
-  if (!items) return <section className="panel"><p>Loading…</p></section>;
-  const modes = <div className="chips" role="group" aria-label="Review mode">
-    <button type="button" className="chip" aria-pressed={bulk} onClick={() => setBulk(true)}>Review in bulk</button>
-    <button type="button" className="chip" aria-pressed={!bulk} onClick={() => setBulk(false)}>One at a time</button></div>;
-  if (bulk) return <section className="panel resume-queue"><h2>Review resumes</h2>{modes}
+  if (error && !items) return <p role="alert" className="banner error">{error} <button className="secondary" onClick={() => requestRows.current()}>Retry</button></p>;
+  if (!items) return <p role="status">Loading…</p>;
+  const modes = <Choice label="Review mode" value={bulk ? 'bulk' : 'one'} options={[['bulk', 'Review in bulk'], ['one', 'One at a time']]} set={v => setBulk(v === 'bulk')}/>;
+  if (bulk) return <div className="resume-queue"><Section title="Review resumes" action={modes}>
     <BulkReview query={s => matches(s, query)} later={new Set(items.filter(x => deferred[versionOf(x)]).map(x => x.jobId))}
       setLater={ids => setSession(old => ({...old, later: {...old.later, ...Object.fromEntries(items.filter(x => ids.includes(x.jobId)).map(x => [versionOf(x), true]))}}))}/>
-  </section>;
-  return <section className="panel resume-queue"><h2>Review resumes</h2>{modes}
-    <p className="provenance" role="status">{Object.keys(completed).length} reviewed · {items.length} remaining
+  </Section></div>;
+  return <div className="resume-queue"><Section title="Review resumes" action={modes}>
+    <p className="sect-say" role="status">{Object.keys(completed).length} reviewed · {items.length} remaining
       {Object.keys(completed).length > 0 && <> · <button type="button" className="text-button" disabled={!!busy}
         onClick={() => setSession(old => ({...old, completed: {}}))}>Reset reviewed count</button></>}
     </p>
-    <div className="chips" role="group" aria-label="Resume review list">
-      {([['review', 'To review', waiting.length], ['later', 'Later', setAside.length], ['attention', 'Needs attention', attention.length]] as const)
-        .map(([id, label, count]: readonly [ReviewView, string, number]) => <button key={id} type="button" className="chip"
-          aria-pressed={view === id} disabled={!!busy} onClick={() => { setError(''); setMsg(''); setSession(old => ({...old, view: id})); }}>
-          {label} ({count})
-        </button>)}
-    </div>
-    <p className="provenance">{cur ? `${index + 1} of ${visible.length} in this list · U approve, N dismiss, L later, ← → move`
+    <Choice<ReviewView> label="Resume review list" value={view} disabled={!!busy}
+      options={[['review', `To review (${waiting.length})`], ['later', `Later (${setAside.length})`], ['attention', `Needs attention (${attention.length})`]]}
+      set={id => { setError(''); setMsg(''); setSession(old => ({...old, view: id})); }}/>
+    <p className="sect-say">{cur ? `${index + 1} of ${visible.length} in this list · U approve, N dismiss, L later, ← → move`
       : query ? 'No applications match your search here.' : view === 'later' ? 'No resumes set aside.'
       : view === 'attention' ? 'No resumes need attention.' : items.length ? 'Open Later to review the remaining drafts.'
       : 'Nothing to review. New drafts appear here when they are written.'}</p>
-    {msg && <p role="status" className="provenance">{msg}</p>}{error && <p role="alert">{error}</p>}
+    {msg && <p role="status" className="banner notice">{msg}</p>}{error && <p role="alert" className="banner error">{error}</p>}
     {cur && <article className="evidence">
-      <div><strong>{cur.company} · {cur.title}</strong><span>{cur.verdict ? `${cur.verdict.toLowerCase().replace(/-/g, ' ')} · fit ${cur.fit}/100` : 'not triaged'}{cur.autoApply ? ' · Auto-apply is waiting on it' : ''}{cur.pages ? ` · ${cur.pages} page${cur.pages > 1 ? 's' : ''}` : ''}</span></div>
+      <div><strong>{cur.company} · {cur.title}</strong><span>{cur.verdict ? `${cur.verdict[0] + cur.verdict.slice(1).replace(/-/g, ' ').toLowerCase()} · fit ${cur.fit}/100` : 'Not triaged'}{cur.autoApply ? ' · Auto-apply is waiting on it' : ''}{cur.pages ? ` · ${cur.pages} page${cur.pages > 1 ? 's' : ''}` : ''}</span></div>
       {currentKey && problems[currentKey] === 'save' && !error && <p className="provenance">The last decision needs confirmation. Review this draft and try again.</p>}
       {preview?.error && <p role="alert">{preview.error}</p>}
       {!cur.ok && <p role="alert">This resume needs a fix. {(cur.fails || []).slice(0, 3).join('; ')} Open the editor to review it.</p>}
@@ -274,13 +269,13 @@ export function ResumeQueue({query = ''}: {query?: string}) {
       <div className="detail-actions">
         <button className="primary" disabled={!!busy || !checked} onClick={e => { if (e.detail <= 1) void act('use'); }}>{busy === 'use' ? 'Saving approval…' : 'Approve resume'}</button>
         {cur.ok && <span role="status">{preview?.error ? 'Check needed' : checked ? 'Ready to approve' : 'Checking this resume…'}</span>}
-        {(preview?.error || error) && cur.ok && <button disabled={!!busy} onClick={retryCheck}>Check again</button>}
-        <button disabled={!!busy} onClick={() => void act('dismiss')}>Dismiss job</button>
+        {(preview?.error || error) && cur.ok && <button className="secondary" disabled={!!busy} onClick={retryCheck}>Check again</button>}
+        <button className="secondary" disabled={!!busy} onClick={() => void act('dismiss')}>Dismiss job</button>
         {currentKey && deferred[currentKey]
-          ? <button disabled={!!busy} onClick={returnToReview}>Return to review</button>
-          : <button disabled={!!busy} onClick={defer}>Later in this review</button>}
-        <button disabled={!!busy || index === 0} onClick={() => navigate(-1)}>Previous</button>
-        <button disabled={!!busy || index >= visible.length - 1} onClick={() => navigate(1)}>Next</button>
+          ? <button className="secondary" disabled={!!busy} onClick={returnToReview}>Return to review</button>
+          : <button className="secondary" disabled={!!busy} onClick={defer}>Later in this review</button>}
+        <button className="secondary" disabled={!!busy || index === 0} onClick={() => navigate(-1)}>Previous</button>
+        <button className="secondary" disabled={!!busy || index >= visible.length - 1} onClick={() => navigate(1)}>Next</button>
         <a href={`#review/${cur.jobId}`}>Edit in the resume studio</a>
         {!cur.summary && <span>Draft again as {Object.entries(MODES).filter(([m]) => m !== cur.mode).map(([m, [name, hint]]) => <button key={m} className="text-button" title={hint} disabled={!!busy || cur.writing}
           onClick={() => void redraft(m)}>{name}</button>)}</span>}
@@ -309,5 +304,5 @@ export function ResumeQueue({query = ''}: {query?: string}) {
           <iframe key={cur.jobId + 'prev' + cur.prev.at} className="queue-pdf" title={`Earlier resume for ${cur.company}`} src={`/api/v1/jobs/${cur.jobId}/draft.pdf?prev=1&v=${cur.prev.at}#view=FitH&toolbar=0`}/></figure>}
       </div>
     </article>}
-  </section>;
+  </Section></div>;
 }

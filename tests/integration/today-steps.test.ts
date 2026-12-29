@@ -334,8 +334,8 @@ test('Start leads through the work one item at a time, and nothing is lost on th
     // Dismissed: it leaves, the next one takes its place, and the rest of the list is one shorter.
     await one.getByRole('button', {name: 'Dismiss'}).click(); await one.getByText('2 of 59').waitFor();
     assert.notEqual(await name(), second);
-    const list = main.locator('.step-list'); await list.locator('summary').click();
-    assert.equal(await list.locator('.row').count(), 59);
+    const list = main.getByRole('region', {name: /^Every one under/}); await list.locator('summary').click();
+    assert.equal(await list.locator('.row-inside .row').count(), 59);
     assert.equal(await list.getByRole('button', {name: 'Snooze 3 days'}).count(), 59, 'each can still be snoozed from the list');
     assert.equal(await list.getByText(second, {exact: true}).count(), 0);
 
@@ -387,5 +387,17 @@ test('Today shows What to know with the numbers its buttons open, and a goal of 
     await page.getByRole('img', {name: /^Today: Applications \d+ of 7, Jobs picked 0 of 10$/}).waitFor();
     assert.ok((await page.locator('.stage').boundingBox())!.height < 320, 'the top stays short, so Next steps shows');
     assert.deepEqual(studio.errors, []);
+  } finally { await studio.close(); }
+});
+
+test('the counts at the top of bulk review go to their part of the page', async () => {
+  const studio = await openMadeUp({scale: .1});
+  try {
+    const page = await studio.page(); await page.setViewportSize({width: 1280, height: 600});
+    await goTo(page, studio.base, 'people'); await page.evaluate(() => localStorage.setItem('studio.resume-bulk', 'on'));
+    await goTo(page, studio.base, 'applications/resume');
+    await page.getByRole('button', {name: /Open one by one/}).click();
+    await page.waitForFunction(() => document.getElementById('bulk-out')!.getBoundingClientRect().top < 500);
+    assert.equal(new URL(page.url()).hash, '#applications/resume', 'still on the same page');
   } finally { await studio.close(); }
 });

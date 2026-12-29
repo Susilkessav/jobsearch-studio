@@ -19,7 +19,7 @@ import {BETA} from './beta.ts';
 import {useAction} from './outreach.tsx';
 import {FollowupActions} from './outreach-actions.tsx';
 import {YourImports} from './own-imports.tsx';
-import {Columns, OneAtATime, PageTabs, Row, Section} from './pieces.tsx';
+import {Columns, FoldRow, OneAtATime, PageTabs, Row, Section} from './pieces.tsx';
 import {type Goal} from './rings.tsx';
 import {Stage} from './stage.tsx';
 import {MorningSample} from './samples.tsx';
@@ -136,8 +136,8 @@ export function Today({part = ''}: {part?: string}) {
         : <OneItem key={step.key} kind={step}/>}
       {step.key === 'followups' && t.upcoming > 0 && <p className="sect-say">{t.upcoming} later: each one shows here on its day. <a href="#people">See them in People</a></p>}
       {next && <p><a className="secondary next-kind" href={`#today/${next.key}`}>Next: {next.name} ({next.items.length}) →</a></p>}
-      {step.items.length > 0 && <details className="fold step-list"><summary>All {step.items.length} as a list</summary>
-        {step.items.map(x => <Row key={x.key} jobId={x.jobId} title={<a href={x.href}>{x.title}</a>} say={<>{x.tag} {x.say}</>}>{x.actions}</Row>)}</details>}
+      {step.items.length > 0 && <FoldRow label={`Every one under ${step.name}`} title={`All ${step.items.length} as a list`}>
+        {step.items.map(x => <Row key={x.key} jobId={x.jobId} title={<a href={x.href}>{x.title}</a>} say={<>{x.tag} {x.say}</>}>{x.actions}</Row>)}</FoldRow>}
     </>;
   }
 

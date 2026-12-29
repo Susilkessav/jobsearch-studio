@@ -10,7 +10,7 @@ import {useLive} from './live.ts';
 import {useAction} from './outreach.tsx';
 import {answersToSave, needsByApplication} from './next-step.ts';
 import {setJobState} from './act.tsx';
-import {OneAtATime, Row} from './pieces.tsx';
+import {FoldRow, OneAtATime, Row, Section} from './pieces.tsx';
 
 const ACCOUNT: Record<string, string> = {needs_you: 'needs you', failed: 'needs you', waiting_email: 'is waiting for its email'};
 
@@ -23,7 +23,7 @@ export function Needs({query='', skip}: {query?: string; skip?: boolean} = {}) {
   const {busy, msg, act} = useAction(load);
   useEffect(() => { void load().catch(() => {}); }, []);
   useLive(load, undefined, 3000); // what you typed is kept: only the list is replaced
-  if (!d || (!d.questions.length && !d.accounts.length)) return msg ? <p role="status" className="provenance">{msg}</p> : null;
+  if (!d || (!d.questions.length && !d.accounts.length)) return msg ? <p role="status" className="banner notice">{msg}</p> : null;
 
   // One Save per job (owner's ask): every filled box in the card, one after another. Each answer still saves on
   // every application that asks it. A sensitive one becomes your standing approval only if you tick it (it was
@@ -53,8 +53,7 @@ export function Needs({query='', skip}: {query?: string; skip?: boolean} = {}) {
   shown.current = {id: group?.job.jobId || '', at};
 
   return <section className="needs" aria-label="Needs you">
-    <div className="section-title"><h2>Open form questions <span>{visible.size}</span></h2>
-      <span title="Saving applies to every matching question on the listed applications">{plural(groups.length, 'application')} · shared answers ?</span>
+    <Section title="Open form questions" say={`${plural(visible.size, 'question')} on ${plural(groups.length, 'application')}. Saving an answer gives it to every application that asks the same.`} action={
       <button className="secondary" disabled={!!busy} onClick={act('draft-all', async () => {
         let count = 0;
         for (const q of d.questions) {
@@ -67,9 +66,8 @@ export function Needs({query='', skip}: {query?: string; skip?: boolean} = {}) {
           } catch (e) { setNotes(n => ({...n, [q.key]: (e as Error).message})); }
         }
         return count;
-      }, n => `Drafted ${n}. Review before saving.`)}>{busy === 'draft-all' ? 'Drafting…' : 'Draft all open'}</button>
-    </div>
-    {msg && <p role="status" className="provenance">{msg}</p>}
+      }, n => `Drafted ${n}. Review before saving.`)}>{busy === 'draft-all' ? 'Drafting…' : 'Draft all open'}</button>}>
+    {msg && <p role="status" className="banner notice">{msg}</p>}
     {d.accounts.length > 0 && <h3>Sign-ins needing action · {d.accounts.length}</h3>}
     {d.accounts.map((a: any) => <article className="evidence" key={a.host}><div><strong>Sign-in at {a.host} {ACCOUNT[a.state] || a.state}</strong><span>{a.note || ''}</span></div>
       <div className="detail-actions"><a href={`https://${a.host}`} target="_blank" rel="noreferrer">Open the site ↗</a></div></article>)}
@@ -98,10 +96,10 @@ export function Needs({query='', skip}: {query?: string; skip?: boolean} = {}) {
         <button className="primary" disabled={!!busy || !n} onClick={save(job, questions)}>{busy === 'j' + job.jobId ? 'Saving…' : !n ? 'Save' : `Save ${n === here && n > 1 ? 'all ' : ''}${plural(n, 'answer')}`}</button>
         {n < here && <small>{plural(here - n, 'blank question')} stay{here - n === 1 ? 's' : ''} open</small>}</div>; })()}
     </OneAtATime>)}
-    {groups.length > 1 && <details className="fold step-list"><summary>All {groups.length} as a list</summary>
+    {groups.length > 1 && <FoldRow label="Every application with questions" title={`All ${groups.length} as a list`}>
       {groups.map(({job, questions}) => <Row key={job.jobId} jobId={job.jobId} title={<a href={`#application/${job.jobId}/answers`}>{job.company} · {job.title}</a>}
-        say={`${plural(questions.length, 'question')} open`}><button className="secondary" onClick={() => setPick(job.jobId)}>Answer here</button></Row>)}</details>}
-  </section>;
+        say={`${plural(questions.length, 'question')} open`}><button className="secondary" onClick={() => setPick(job.jobId)}>Answer here</button></Row>)}</FoldRow>}
+  </Section></section>;
 }
 
 // The answer sweep (docs/archive/STEADY-APPLYING.md phase 2): every question your open APPLY jobs ask, one meaning each,
@@ -119,8 +117,8 @@ export function AnswerSweep() {
   // One Save per page (owner's ask, as on Needs you): the 10 questions most jobs ask, answered together; saved
   // ones leave the list and the next ones take their place. A blank box stays open until you answer or skip it.
   const page = list.slice(0, 10), ready = answersToSave(page, typed), reading = d?.sweep?.reading;
-  if (!open) return <section className="sweep"><div className="section-title"><h2>Answer once for all your open jobs</h2>
-    <span>Studio reads the forms of every job worth applying to and asks each question once · <button className="secondary" onClick={() => setOpen(true)}>Start the answer sweep</button></span></div></section>;
+  if (!open) return <Row title="Answer once for all your open jobs" say="Studio reads the forms of every job worth applying to and asks each question once">
+    <button className="secondary" onClick={() => setOpen(true)}>Start the answer sweep</button></Row>;
   const save = act('sweep', async () => {
     const okd: string[] = [];
     for (const {q, value} of ready.filter(x => twoWay(x.q))) { await call('/needs/ok', 'POST', {key: q.key, value, all: true}); okd.push(q.key); }
@@ -132,12 +130,11 @@ export function AnswerSweep() {
     + `${r.notAllowed.length ? ` Standing approval needs review: ${r.notAllowed.join(' ')}` : ''}`
     + `${r.failed.length ? ` Still open: ${r.failed.join(' ')}` : ''}`);
   const blank = page.filter((q: any) => !ready.some(a => a.q.key === q.key));
-  return <section className="sweep panel" aria-label="Answer sweep">
-    <div className="section-title"><h2>Answer sweep <span>{done} answered · {list.length} left</span></h2>
-      <span>{reading ? `Reading forms: ${d.sweep.done} of ${d.sweep.total}… ` : ''}<button className="secondary" disabled={!!reading || busy === 'read'}
+  return <section className="sweep" aria-label="Answer sweep">
+    <Section title="Answer sweep" say={`${done} answered · ${list.length} left${reading ? ` · Reading forms: ${d.sweep.done} of ${d.sweep.total}…` : ''}`} action={<div className="detail-actions"><button className="secondary" disabled={!!reading || busy === 'read'}
         onClick={act('read', () => call('/needs/sweep', 'POST', {}), r => r.total ? `Reading ${r.total} forms in the background; questions appear as they're read.` : 'Every open job\'s form is already read.')}>Read the forms of my open jobs</button>
-      {' '}<button className="text-button" onClick={() => setOpen(false)}>Close</button></span></div>
-    {msg && <p role="status" className="provenance">{msg}</p>}
+      <button className="secondary" onClick={() => setOpen(false)}>Close</button></div>}>
+    {msg && <p role="status" className="banner notice">{msg}</p>}
     {!d ? <p role="status">Loading…</p> : !page.length ? <p role="status">{reading ? 'Nothing to ask yet: questions appear as forms are read.' : 'Nothing left to ask. Every open job\'s known questions are answered.'}</p>
       : <>{page.map((q: any) => { const set = (x: string) => setTyped(t => ({...t, [q.key]: x})); return <article className="evidence sweep-card" key={q.key}>
         <div><strong>{q.label}</strong><span>asked by {q.jobs.length} of your open job{q.jobs.length === 1 ? '' : 's'}{q.sensitive ? ' · sensitive' : ''}</span></div>
@@ -157,7 +154,7 @@ export function AnswerSweep() {
         {blank.length > 0 && <button className="secondary" onClick={() => setSkipped(x => [...x, ...blank.map((q: any) => q.key)])}>Skip the {blank.length} blank</button>}
         {list.length > page.length && <small>{list.length - page.length} more after these</small>}
       </div></>}
-  </section>;
+  </Section></section>;
 }
 
 // ✦ Studio draft on a written question here (owner's ask): the same fact-checked writer as the job page's,

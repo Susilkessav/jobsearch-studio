@@ -12,7 +12,7 @@ const STILL = {
   'its own switch': [/className="segmented/, ['startups.tsx']],
   'its own tabs': [/className="(tabs|workspace-subnav)"/, ['applications.tsx', 'outreach.tsx', 'startups.tsx']],
   // A part of a page that opens is a row with See (FoldRow); a triangle is only for more inside a row or a card.
-  'its own fold': [/<details[^>]*className="(fold|panel|filters|row-more)[ "]/, ['applications.tsx', 'duplicates.tsx', 'insights.tsx', 'jobs.tsx', 'needs.tsx', 'outreach.tsx', 'posts.tsx', 'startup-insights.tsx', 'today.tsx']],
+  'its own fold': [/<details[^>]*className="(fold|panel|filters|row-more)[ "]/, ['applications.tsx', 'duplicates.tsx', 'insights.tsx', 'jobs.tsx', 'outreach.tsx', 'posts.tsx', 'startup-insights.tsx']],
 } as const;
 
 test('no screen builds its own switch, tabs or fold, except the ones still to move', () => {

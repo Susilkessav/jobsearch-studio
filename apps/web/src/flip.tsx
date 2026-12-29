@@ -6,7 +6,7 @@ import React, {useEffect, useState} from 'react';
 import {call, remembered} from './call.ts';
 import {useLive} from './live.ts';
 import {matches} from './find-rules.ts';
-import {OneAtATime} from './pieces.tsx';
+import {OneAtATime, Row} from './pieces.tsx';
 import {workspaceShortcut} from './shortcuts.ts';
 
 type Card = {jobId: string; company: string; title: string; url: string | null;
@@ -55,8 +55,8 @@ export function FlipCards({query = '', start = false}: {query?: string; start?: 
     addEventListener('keydown', key); return () => removeEventListener('keydown', key);
   });
 
-  if (!open) return <section className="sweep"><div className="section-title"><h2>Approve one card at a time <span>{cards ? matching.length : ''}</span></h2>
-    <span>Each card shows only what's new: reworded bullets, a letter, answers you haven't given · <button className="primary" onClick={() => setOpen(true)}>Start</button></span></div></section>;
+  if (!open) return <Row title={`Approve one card at a time${cards ? `: ${matching.length}` : ''}`} say="Each card shows only what's new: reworded bullets, a letter, answers you haven't given">
+    <button className="secondary" onClick={() => setOpen(true)}>Start</button></Row>;
   if (!c) return <section className="one" aria-label="Approve one card at a time">{msg && <p role="status" className="banner notice">{msg}</p>}
     <p role="status">{cards ? 'Nothing left to approve.' : msg ? 'Could not load cards.' : 'Loading cards…'}</p>
     <div className="detail-actions"><button className="secondary" onClick={() => setOpen(false)}>Close</button></div></section>;
@@ -69,7 +69,7 @@ export function FlipCards({query = '', start = false}: {query?: string; start?: 
       {blocked && <p className="provenance">Something fails a check: fix it on the job first.</p>}</>}
     actions={<>
       <button className="primary" data-do="go" disabled={busy || (blocked && !progress)} onClick={() => void approve()}>{busy ? 'Approving…' : progress ? willRun ? 'Retry remaining steps and run' : 'Retry remaining steps' : willRun ? 'Approve and run' : 'Approve shown materials'}</button>
-      {progress && <button disabled={busy} onClick={() => void forget()}>Review current version</button>}
+      {progress && <button className="secondary" disabled={busy} onClick={() => void forget()}>Review current version</button>}
       <button className="secondary" data-do="skip" disabled={busy} onClick={skip}>Skip</button>
       <a href={`#application/${c.jobId}`}>Open the job</a>{c.url && <a href={c.url} target="_blank" rel="noreferrer">Posting ↗</a>}
       <button className="text-button" onClick={() => setOpen(false)}>Close</button></>}>
