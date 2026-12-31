@@ -40,6 +40,7 @@ import {beta,leftOut,NOT_YET} from './beta.ts';
 import {requirementRoutes} from './requirements.ts';
 import {judgeRoutes} from './judge.ts';
 import {insightRoutes} from './insights.ts';
+import {researchExportRoutes} from './research-export.ts';
 import {handoffRoutes} from './handoff.ts';
 import {runInsightRoutes} from './run-insights.ts';
 import {flowRoutes} from './flow.ts';
@@ -284,7 +285,7 @@ export async function createApp(store:Store, readTsenta = tsentaListings()){
   briefs(app,store)
   mailReceipts(app,store)
   recipesApi(app,store)
-  learn(app,store);outreach(app,store);autoRoutes(app,store);runnerRoutes(app,store);requirementRoutes(app,store);judgeRoutes(app,store);insightRoutes(app,store);runInsightRoutes(app,store);flowRoutes(app,store);handoffRoutes(app,store);modelRoutes(app,store);prepareRoutes(app,store);postRoutes(app,store);fillHelpRoutes(app,store);recipeStudy(app);sendingRoutes(app,store);finderRoutes(app,store)
+  learn(app,store);outreach(app,store);autoRoutes(app,store);runnerRoutes(app,store);requirementRoutes(app,store);judgeRoutes(app,store);insightRoutes(app,store);researchExportRoutes(app,store);runInsightRoutes(app,store);flowRoutes(app,store);handoffRoutes(app,store);modelRoutes(app,store);prepareRoutes(app,store);postRoutes(app,store);fillHelpRoutes(app,store);recipeStudy(app);sendingRoutes(app,store);finderRoutes(app,store)
   // The event stream (live.ts): one line per change for as long as a tab or the side panel keeps it open. A change
   // worth a line in the activity list also carries its wording and the job's name.
   const streams=new Set<import('node:http').ServerResponse>();

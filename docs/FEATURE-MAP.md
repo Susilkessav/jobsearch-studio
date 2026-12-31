@@ -135,6 +135,7 @@ The job page's steps are tabs under its title; the next step, where each step st
 |---|---|
 | Weekly funnel, breakdowns, rules that stopped, pilot `Insights` | Settings → Reports |
 | Startup results `StartupInsights`, weekly tune-up | Settings → Reports |
+| Study it yourself: download profile, usage and results as one file `Insights` | Settings → Reports |
 | What each source finds `SourceYield` | Settings → Sources |
 | Practice out loud | Settings → Reports; also the job page → Interview |
 
@@ -250,7 +251,7 @@ Only copies: the Deck's own In progress list (Pipeline has it), the To decide pa
 explaining paragraph under each tab (it becomes a `?`). Nothing else.
 
 ## Server addresses
-295 addresses in 47 files, read from the code. All start with `/api/v1`.
+296 addresses in 48 files, read from the code. All start with `/api/v1`.
 
 | File | Addresses |
 |---|---|
@@ -302,4 +303,5 @@ explaining paragraph under each tab (it becomes a `?`). Nothing else.
 | `fill-help.ts` | `GET /jobs/:id/fill-help` |
 | `sponsors.ts` | `GET /jobs/:id/sponsorship` |
 | `timeline.ts` | `GET /jobs/:id/timeline` |
+| `research-export.ts` | `GET /export/research` (Settings → Reports) |
 | `freshness.ts` | `GET /jobs/:id/freshness` |

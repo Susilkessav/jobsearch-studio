@@ -152,7 +152,9 @@ export function Insights() {
       <thead><tr><th scope="col">Signal</th><th scope="col">People contacted</th><th scope="col">Message replies</th><th scope="col">Useful replies</th><th scope="col">Referrals</th><th scope="col">Linked applications</th><th scope="col">Interviews</th></tr></thead>
       <tbody>{f.startupOutreach.map((g: any) => <tr key={g.source}><th scope="row">{g.source}</th><td>{g.contacted}</td><td>{g.replied}</td><td>{g.qualified}</td><td>{g.referred}</td><td>{g.applications}</td><td>{g.interviews}</td></tr>)}</tbody>
     </Table></FoldRow>}
-  </Section></Columns>;
+  </Section>
+  <Section title="Study it yourself" say="One file with your profile, what you did each day, every application and these results, to study yourself or give to an AI. It leaves out your phone, email, address, work authorization, salary, demographic answers, messages and the names of people you wrote to."
+    action={<a className="secondary export" href="/api/v1/export/research">Download my data</a>}>{null}</Section></Columns>;
 }
 
 // Autofill in numbers: the last 30 days of Fills by site, and (on request) every form read replayed with today's answers.

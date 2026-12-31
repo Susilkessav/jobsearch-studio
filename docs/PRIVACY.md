@@ -25,6 +25,10 @@ You can pause any job board in **Settings → Sources**. The public lists are re
 
 It works with Studio on your own Mac and sends nothing anywhere else. On job sites it can read the page and fill in forms. "Allow auto-apply on job sites" lets it do that on other sites too; you can leave it off and allow one site at a time.
 
+## Taking a copy
+
+**Settings → Reports → Download my data** saves one file on this Mac with your work history, what you did each day, your applications and your results. Studio sends it nowhere. It leaves out your phone, email, street address, work authorization, salary, demographic answers, saved form answers, messages and the names of people you wrote to. It does name the companies and roles you applied to, so look it over before you share it.
+
 ## Deleting it
 
 **Uninstall Studio** removes everything if you type `DELETE`: your data, backups, the copy kept from before the last update, and saved keys. What you already sent to an employer stays with them.
